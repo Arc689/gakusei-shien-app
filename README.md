@@ -36,5 +36,8 @@ JavaScript の import / export を使っているので、ファイルをダブ�
 | `js/firebase-config.js` | Firebase の設定値（各自で作る。Git に入れない） |
 | `js/firebase.js` | Firebase の準備。Firebase のバージョンを変えるときはここだけ直す |
 | `js/auth.js` | ログイン・ログアウト |
+| `js/db.js` | Firestore（データベース）の読み書き |
+| `js/state.js` | ログイン中のユーザーや設定など、アプリ全体で共有する状態 |
+| `firestore.rules` | Firestore のセキュリティルール（Firebase コンソールの「ルール」に貼り付けて反映する） |
 | `js/app.js` | 起動と画面の切り替え |
 | `js/views/` | 画面ごとの処理 |

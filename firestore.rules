@@ -1,0 +1,33 @@
+rules_version = '2';
+
+// Firestore のセキュリティルール
+// 「ログインした本人だけが、自分のデータを読み書きできる」ようにする。
+// ここに書いていない読み書きは、すべて拒否される。
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ログインしていて、かつ uid が自分の番号と同じか
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    // 設定のデータとして正しい形か
+    // ・項目は showSaturday と showSunday の2つだけ（ほかの項目は入れられない）
+    // ・どちらも true / false
+    function isValidSettings(data) {
+      return data.keys().hasOnly(['showSaturday', 'showSunday'])
+        && data.keys().hasAll(['showSaturday', 'showSunday'])
+        && data.showSaturday is bool
+        && data.showSunday is bool;
+    }
+
+    // users/{uid}：その人の設定
+    match /users/{uid} {
+      allow read: if isOwner(uid);
+      allow create, update: if isOwner(uid) && isValidSettings(request.resource.data);
+      // 削除は今は使わないので許可しない
+
+      // users/{uid}/courses/{courseId}：その人の科目（段階4で追加する）
+    }
+  }
+}

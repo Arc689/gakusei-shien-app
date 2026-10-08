@@ -1,6 +1,8 @@
 // アプリの入り口。ログイン状態に合わせた画面の切り替えを担当する
 import { isFirebaseConfigured } from "./firebase.js";
-import { watchLoginState } from "./auth.js";
+import { watchLoginState, logout } from "./auth.js";
+import { loadSettings, dataErrorMessage } from "./db.js";
+import { state, DEFAULT_SETTINGS } from "./state.js";
 import { renderLogin } from "./views/login.js";
 import { renderHome } from "./views/home.js";
 import { renderTimetable } from "./views/timetable.js";
@@ -18,9 +20,6 @@ const VIEWS = {
 // URLに画面名がないとき（最初に開いたときなど）に出す画面
 const DEFAULT_VIEW = "home";
 
-// ログイン中のユーザー（ログインしていなければ null）
-let currentUser = null;
-
 // 大きな画面（お知らせ・ログイン・ログイン後）を切り替える
 function showScreen(name) {
   for (const el of document.querySelectorAll("[data-screen]")) {
@@ -29,14 +28,16 @@ function showScreen(name) {
 }
 
 // お知らせ画面に文章を出す
-function showMessage(text) {
+// withLogout が true なら、ログアウトボタンも出す（データを読めないときの逃げ道）
+function showMessage(text, withLogout = false) {
   document.getElementById("message-text").textContent = text;
+  document.getElementById("message-logout").hidden = !withLogout;
   showScreen("message");
 }
 
 // URLの「#〇〇」を見て、その画面を表示する（ログイン中だけ）
 function showCurrentView() {
-  if (!currentUser) return;
+  if (!state.user) return;
 
   const name = location.hash.slice(1); // 「#home」→「home」
   const viewName = VIEWS[name] ? name : DEFAULT_VIEW;
@@ -59,23 +60,38 @@ function showCurrentView() {
   // 見出しを変えて、画面の中身を作る
   document.getElementById("page-title").textContent = view.title;
   document.title = `${view.title} | 授業支援アプリ`;
-  view.render(document.getElementById(`view-${viewName}`), currentUser);
+  view.render(document.getElementById(`view-${viewName}`));
 }
 
 // ログイン状態が変わったときの処理
-function handleLoginState(user) {
-  currentUser = user;
-  if (user) {
-    showScreen("app");
-    showCurrentView();
-  } else {
-    // ログアウトしたら、前の人のデータが残らないように画面の中身を消す
+async function handleLoginState(user) {
+  state.user = user;
+
+  if (!user) {
+    // ログアウトしたら、前の人のデータが残らないように消す
+    state.settings = { ...DEFAULT_SETTINGS };
     for (const section of document.querySelectorAll(".view")) {
       section.replaceChildren();
     }
     renderLogin(document.getElementById("login-screen"));
     showScreen("login");
+    return;
   }
+
+  // ログインしたら、まず設定を読み込む
+  showMessage("読み込み中…");
+  try {
+    const settings = await loadSettings(user.uid);
+    if (state.user !== user) return; // 読み込み中にログアウトされたら何もしない
+    state.settings = settings;
+  } catch (e) {
+    console.error(e);
+    showMessage(dataErrorMessage(e), true);
+    return;
+  }
+
+  showScreen("app");
+  showCurrentView();
 }
 
 // --- ここから実行 ---
@@ -84,5 +100,6 @@ if (!isFirebaseConfigured) {
 } else {
   // タブが押されて URL の「#〇〇」が変わったら、画面を切り替える
   window.addEventListener("hashchange", showCurrentView);
+  document.getElementById("message-logout").addEventListener("click", logout);
   watchLoginState(handleLoginState);
 }

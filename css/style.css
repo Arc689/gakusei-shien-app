@@ -139,6 +139,55 @@ body {
   color: var(--text-sub);
 }
 
+/* ON/OFF の行 */
+.toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  cursor: pointer;
+}
+
+/* ON/OFF のスイッチ（チェックボックスの見た目を変えたもの） */
+.switch {
+  appearance: none;
+  position: relative;
+  flex-shrink: 0;
+  width: 46px;
+  height: 28px;
+  margin: 0;
+  border-radius: 14px;
+  background: var(--border);
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+/* スイッチの丸い部分 */
+.switch::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  transition: transform 0.2s;
+}
+
+.switch:checked {
+  background: var(--accent);
+}
+
+.switch:checked::before {
+  transform: translateX(18px);
+}
+
+.switch:disabled {
+  opacity: 0.6;
+}
+
 .account-name {
   margin: 0;
   font-weight: bold;

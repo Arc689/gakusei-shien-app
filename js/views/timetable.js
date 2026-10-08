@@ -1,12 +1,13 @@
 // 時間割画面
-import { PERIODS, DAY_NAMES, WEEKDAYS } from "../constants.js";
+import { PERIODS, DAY_NAMES } from "../constants.js";
+import { visibleDays } from "../state.js";
 
 // 時間割の表を container の中に表示する
 export function renderTimetable(container) {
   container.replaceChildren(); // 前に表示していた中身を消す
 
-  // 表示する曜日（段階3で、土日の表示設定をここに反映する）
-  const days = WEEKDAYS;
+  // 表示する曜日（月〜金 ＋ 設定でONにした土・日）
+  const days = visibleDays();
 
   const table = document.createElement("table");
   table.className = "timetable";
