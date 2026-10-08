@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <!-- スマホの画面幅に合わせて表示する -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <title>授業支援アプリ</title>
+  <link rel="stylesheet" href="css/style.css">
+  <!-- type="module" にすると、JSファイル同士で import / export が使える -->
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <!-- 画面の上の見出し -->
+  <header class="app-header">
+    <h1 id="page-title">ホーム</h1>
+    <!-- 設定ボタン（歯車）は段階3で追加する -->
+  </header>
+
+  <!-- 各画面。表示する画面以外は hidden で隠す -->
+  <main class="app-main">
+    <section id="view-home" class="view" hidden></section>
+    <section id="view-timetable" class="view" hidden></section>
+    <section id="view-assignments" class="view" hidden></section>
+  </main>
+
+  <!-- 画面の下のタブ。href の「#〇〇」で表示する画面を切り替える -->
+  <nav class="tab-bar" aria-label="メインメニュー">
+    <a class="tab" href="#home" data-view="home">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>
+      <span>ホーム</span>
+    </a>
+    <a class="tab" href="#timetable" data-view="timetable">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M9 9v12M15 9v12"/></svg>
+      <span>時間割</span>
+    </a>
+    <a class="tab" href="#assignments" data-view="assignments">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>
+      <span>課題</span>
+    </a>
+  </nav>
+</body>
+</html>

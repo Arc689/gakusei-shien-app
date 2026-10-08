@@ -1,0 +1,10 @@
+# Firebaseの本物の設定値（各自のPCだけに置き、Gitには入れない）
+js/firebase-config.js
+
+# Claude Code の個人用の設定
+.claude/settings.local.json
+
+# OSが自動で作るファイル
+Thumbs.db
+desktop.ini
+.DS_Store
