@@ -1,0 +1,33 @@
+// ログイン画面
+import { loginWithGoogle, loginErrorMessage } from "../auth.js";
+
+export function renderLogin(container) {
+  const title = document.createElement("h1");
+  title.textContent = "授業支援アプリ";
+
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "btn btn-primary";
+  button.textContent = "Googleでログイン";
+
+  // エラーを出す場所
+  const error = document.createElement("p");
+  error.className = "error-text";
+  error.setAttribute("role", "alert");
+
+  button.addEventListener("click", async () => {
+    button.disabled = true; // 二重に押されないようにする
+    error.textContent = "";
+    try {
+      await loginWithGoogle();
+      // ログインできたらホームへ移動する
+      location.hash = "#home";
+    } catch (e) {
+      error.textContent = loginErrorMessage(e);
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  container.replaceChildren(title, button, error);
+}

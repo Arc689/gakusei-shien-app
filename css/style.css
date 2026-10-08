@@ -31,6 +31,7 @@ body {
   z-index: 10;
   display: flex;
   align-items: center;
+  justify-content: space-between;
   height: var(--header-height);
   padding: 0 16px;
   background: var(--bg);
@@ -40,6 +41,113 @@ body {
 .app-header h1 {
   margin: 0;
   font-size: 18px;
+}
+
+/* 右上の歯車ボタン */
+.icon-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  margin-right: -8px;
+  color: var(--text-sub);
+}
+
+.icon-button svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ===== お知らせ画面・ログイン画面 ===== */
+.message-screen,
+.login-screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 24px 16px;
+  text-align: center;
+}
+
+.message-screen p {
+  color: var(--text-sub);
+}
+
+.login-screen h1 {
+  margin: 0;
+  font-size: 24px;
+  color: var(--accent);
+}
+
+/* hidden の要素は必ず隠す（display: flex より優先させる） */
+[hidden] {
+  display: none !important;
+}
+
+.error-text {
+  min-height: 1.5em;
+  margin: 0;
+  color: #dc2626;
+  font-size: 14px;
+}
+
+/* ===== ボタン ===== */
+.btn {
+  min-width: 220px;
+  padding: 12px 20px;
+  border-radius: 8px;
+  font: inherit;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.btn-primary {
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
+.btn-outline {
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* ===== 設定 ===== */
+.settings-section {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.settings-section h2 {
+  margin: 0 0 8px;
+  font-size: 14px;
+  color: var(--text-sub);
+}
+
+.account-name {
+  margin: 0;
+  font-weight: bold;
+}
+
+.account-email {
+  margin: 0 0 16px;
+  color: var(--text-sub);
+  font-size: 14px;
 }
 
 /* ===== 画面の中身 ===== */
