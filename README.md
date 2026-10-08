@@ -1,14 +1,44 @@
 # 授業支援アプリ
 
-大学の在学生向けの授業支援ウェブアプリです（HTML / CSS / JavaScript のみ。ビルド不要）。
+大学の在学生向けの授業支援ウェブアプリです。
+HTML / CSS / JavaScript だけで作っていて、ビルド（変換の作業）は必要ありません。
+ログインとデータの保存には Firebase（Authentication と Firestore）を使います。
 
-## 最初の準備：Firebase の設定値を入れる
+## できること
+
+| 画面 | 内容 |
+|---|---|
+| ログイン | Google アカウントでログイン。ログイン後はホームへ移動 |
+| ホーム | 今日の授業を時限の順に表示（時限と時間・科目名・教室）。授業がない日は「今日の授業はありません」 |
+| 時間割 | 縦が時限・横が曜日の表。空きマスをタップして登録、登録済みのマスをタップして編集・削除。上の選択欄で学期（1年前期〜4年後期）を切り替え |
+| 課題 | 準備中 |
+| 設定（右上の歯車） | 土曜・日曜の表示 ON/OFF（初期は OFF）、ログアウト |
+
+## 必要なもの
+
+- ブラウザ（Chrome、Edge、Safari など）
+- Python（ローカルの簡易サーバーを動かすため）
+- Git
+- Firebase プロジェクト（チームで1つ。持ち主がメンバーを招待する）
+
+## 最初の準備
+
+### 1. Firebase の設定値を入れる
 
 1. `js/firebase-config.example.js` をコピーして、名前を `js/firebase-config.js` に変える
-2. Firebase コンソール →「プロジェクトの設定」（歯車）→「マイアプリ」にある `firebaseConfig` の値を、
-   `js/firebase-config.js` の `""` の中に入れる
+2. Firebase コンソール →「プロジェクトの設定」（歯車）→「全般」→ 下の「マイアプリ」→「SDK の設定と構成」で「構成」を選ぶ
+3. 出てきた `firebaseConfig` の値を、`js/firebase-config.js` の `""` の中に入れる
+   - 1行目の `export const firebaseConfig = {` は消さない
 
 `js/firebase-config.js` は `.gitignore` に書いてあるので、Git には入りません。
+
+### 2. セキュリティルールを反映する（`firestore.rules` を変えたときも毎回）
+
+1. `firestore.rules` の中身を全部コピーする
+2. Firebase コンソール →「Firestore Database」→「ルール」タブ
+3. 中身を全部置きかえて「公開」を押す
+
+反映していないと、ログイン後に「データを読み書きする権限がありません」と表示されます。
 
 ## ローカルで動かす方法
 
@@ -16,15 +46,39 @@ JavaScript の import / export を使っているので、ファイルをダブ�
 簡易サーバーを起動して、ブラウザで開いてください。
 
 1. このフォルダでターミナル（PowerShell）を開く
-2. 次のコマンドを実行する（Python が必要）
+2. 次のコマンドを実行する
 
    ```
    python -m http.server 8000
    ```
 
 3. ブラウザで http://localhost:8000 を開く
-   （`127.0.0.1` ではなく `localhost` で開く。Firebase の「承認済みドメイン」に入っているのは `localhost` のため）
+   - `127.0.0.1` ではなく `localhost` で開く（Firebase の「承認済みドメイン」に入っているのは `localhost` のため）
+   - スマホの見た目で確認するには、`F12` で開発者ツールを開き、`Ctrl + Shift + M`
 4. 終わるときは、ターミナルで `Ctrl + C` を押す
+
+## よくある変更
+
+| 変えたいもの | 直す場所 |
+|---|---|
+| 時限の時間 | `js/constants.js` の `PERIODS` |
+| 時限の数（6限を足すなど） | `js/constants.js` の `PERIODS` と、`firestore.rules` の `period <= 5` |
+| 入力できる文字数 | `js/constants.js` の `MAX_LENGTH` と、`firestore.rules` の `isValidCourse` |
+| 学期の種類 | `js/constants.js` の `TERMS` と、`firestore.rules` の `isValidTermId` |
+| アクセントカラー | `css/style.css` の最初にある `--accent` と `--accent-light` |
+| Firebase のバージョン | `js/firebase.js` の URL にある `13.0.0`（全部） |
+
+`firestore.rules` を変えたら、上の「セキュリティルールを反映する」をやり直してください。
+
+## うまく動かないとき
+
+| 症状 | 確認すること |
+|---|---|
+| 真っ白な画面 | `js/firebase-config.js` があるか。`F12` →「Console」に赤い文字が出ていないか |
+| 「Firebase の設定値がありません」 | `js/firebase-config.js` に値が入っているか |
+| 「このアドレスからはログインできません」 | `localhost` で開いているか。Authentication →「設定」→「承認済みドメイン」に `localhost` があるか |
+| 「ポップアップがブロックされました」 | ブラウザの設定で、このページのポップアップを許可する |
+| 「データを読み書きする権限がありません」 | 最新の `firestore.rules` を反映したか |
 
 ## ファイル構成
 
@@ -32,15 +86,21 @@ JavaScript の import / export を使っているので、ファイルをダブ�
 |---|---|
 | `index.html` | 画面は1枚。中身を JavaScript で切り替える |
 | `css/style.css` | 見た目 |
-| `js/constants.js` | 時限の時間・曜日名（時間を変えるときはここだけ直す） |
+| `js/app.js` | 起動、ログイン状態に合わせた画面の切り替え、タブ（URL の `#home` など）による切り替え |
+| `js/constants.js` | 時限の時間・曜日名・学期の一覧・文字数の上限 |
+| `js/state.js` | ログイン中のユーザー、設定、今の学期の科目など、アプリ全体で共有する状態 |
 | `js/firebase-config.js` | Firebase の設定値（各自で作る。Git に入れない） |
-| `js/firebase.js` | Firebase の準備。Firebase のバージョンを変えるときはここだけ直す |
+| `js/firebase-config.example.js` | 上のファイルの見本 |
+| `js/firebase.js` | Firebase の準備。Firebase の機能はすべてここ経由で使う |
 | `js/auth.js` | ログイン・ログアウト |
 | `js/db.js` | Firestore（データベース）の読み書き |
-| `js/state.js` | ログイン中のユーザーや設定など、アプリ全体で共有する状態 |
-| `firestore.rules` | Firestore のセキュリティルール（Firebase コンソールの「ルール」に貼り付けて反映する） |
-| `js/app.js` | 起動と画面の切り替え |
-| `js/views/` | 画面ごとの処理（`course-dialog.js` は科目の登録・編集の小窓） |
+| `js/views/login.js` | ログイン画面 |
+| `js/views/home.js` | ホーム（今日の授業） |
+| `js/views/timetable.js` | 時間割（学期の選択欄と表） |
+| `js/views/course-dialog.js` | 科目の登録・編集・削除の小窓 |
+| `js/views/assignments.js` | 課題（準備中） |
+| `js/views/settings.js` | 設定（土日の表示、ログアウト） |
+| `firestore.rules` | Firestore のセキュリティルール |
 
 ## データの形（Firestore）
 
@@ -49,6 +109,29 @@ JavaScript の import / export を使っているので、ファイルをダブ�
 | `users/{uid}` | 設定：`showSaturday`, `showSunday`（true / false。全学期共通）, `currentTerm`（今の学期） |
 | `users/{uid}/terms/{学期}/courses/{曜日-時限}` | 科目：`name`, `day`（0=日〜6=土）, `period`（1〜5）, `room`, `teacher`, `memo`, `syllabusId`, `createdAt`, `updatedAt` |
 
+- `{uid}` は、Firebase がログインした人ごとに付ける番号
 - 学期の ID は `y学年-s学期`（例：2年後期なら `y2-s2`。s1=前期、s2=後期）
 - 科目の ID は「曜日-時限」（例：月曜3限なら `1-3`）。同じ学期の同じコマに2つの科目は入らない
 - `syllabusId` は、シラバスの科目番号を入れるための項目（手で登録した科目は空）
+
+### セキュリティルールの考え方
+
+- ログインした本人だけが、自分の `users/{uid}` 以下を読み書きできる。ほかの場所はすべて拒否
+- 保存できる項目・型・文字数を決めていて、それ以外のデータは保存できない
+- 科目の ID（曜日-時限）と中身の曜日・時限が一致しないと保存できない
+
+## あとで PWA（ホーム画面に追加できるアプリ）にするとき
+
+今の作りは、PWA にしやすいようにしてあります（画面が1枚、ファイルの場所はすべて相対パス、ビルド不要）。
+足すものの目安：
+
+- `manifest.json`（アプリの名前・アイコン・色）と、`index.html` からの読み込み
+- アイコン画像
+- Service Worker（オフラインでも画面を出すための仕組み）
+- 必要なら Firestore のオフライン保存（`js/firebase.js` で設定）
+
+PWA は https で公開する必要があります（`localhost` は例外として試せます）。
+
+## 今はまだ作っていないもの
+
+課題管理、休講・教室変更の共有、PWA 対応、公開（デプロイ）、シラバスからの取り込み
