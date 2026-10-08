@@ -1,6 +1,9 @@
 # Firebaseの本物の設定値（各自のPCだけに置き、Gitには入れない）
 js/firebase-config.js
 
+# 学内向けの資料（教室の割り当ての Excel など）。Git には入れない
+教室/
+
 # Claude Code の個人用の設定
 .claude/settings.local.json
 
