@@ -1,7 +1,7 @@
 // 科目の登録・編集ダイアログ（画面の上に重ねて出す小窓）
 import { PERIODS, DAY_NAMES, MAX_LENGTH } from "../constants.js";
 import { saveCourse, deleteCourse, dataErrorMessage } from "../db.js";
-import { state, courseId, findCourse, visibleDays } from "../state.js";
+import { state, courseId, findCourse, visibleDays, visiblePeriods } from "../state.js";
 
 // ダイアログを開く
 //   day, period：タップしたマスの曜日と時限
@@ -175,9 +175,13 @@ function createDaySelect(selectedDay) {
 }
 
 // 時限の選択欄（例：「1限（8:45〜10:15）」）
+// 表示中の時限。表示OFFの6限・7限でも、今の時限なら選べるようにする
 function createPeriodSelect(selectedPeriod) {
   const select = document.createElement("select");
-  for (const p of PERIODS) {
+  const periods = PERIODS.filter(
+    (p) => visiblePeriods().includes(p) || p.period === selectedPeriod,
+  );
+  for (const p of periods) {
     const text = `${p.period}限（${p.start}〜${p.end}）`;
     select.append(new Option(text, p.period, false, p.period === selectedPeriod));
   }

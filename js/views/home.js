@@ -1,6 +1,6 @@
 // ホーム画面（今日の授業の一覧）
 import { DAY_NAMES, PERIODS, TERMS } from "../constants.js";
-import { state, visibleDays } from "../state.js";
+import { state, visibleDays, visiblePeriods } from "../state.js";
 
 // ホーム画面を container の中に表示する
 export function renderHome(container) {
@@ -40,11 +40,12 @@ export function renderHome(container) {
 }
 
 // 今日の授業を、時限の順に並べて返す
-// 土日で、その曜日の表示がOFFのときは、授業がないものとして扱う
+// 表示がOFFの曜日（土日）や時限（6限・7限）の授業は、ないものとして扱う
 function todayCourses(day) {
   if (!visibleDays().includes(day)) return [];
+  const periods = visiblePeriods().map((p) => p.period);
   return Object.values(state.courses)
-    .filter((course) => course.day === day)
+    .filter((course) => course.day === day && periods.includes(course.period))
     .sort((a, b) => a.period - b.period);
 }
 

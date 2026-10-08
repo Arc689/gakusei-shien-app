@@ -1,6 +1,6 @@
 // 時間割画面
-import { PERIODS, DAY_NAMES, TERMS } from "../constants.js";
-import { state, visibleDays, findCourse } from "../state.js";
+import { DAY_NAMES, TERMS } from "../constants.js";
+import { state, visibleDays, visiblePeriods, findCourse } from "../state.js";
 import { saveSettings, loadCourses, dataErrorMessage } from "../db.js";
 import { openCourseDialog } from "./course-dialog.js";
 
@@ -74,9 +74,9 @@ function createTable(container) {
   }
   thead.append(headRow);
 
-  // --- 2行目以降：時限ごとの行 ---
+  // --- 2行目以降：時限ごとの行（1〜5限 ＋ 設定でONにした6限・7限） ---
   const tbody = document.createElement("tbody");
-  for (const p of PERIODS) {
+  for (const p of visiblePeriods()) {
     const row = document.createElement("tr");
 
     // 左の列：時限と時間

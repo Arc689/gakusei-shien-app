@@ -8,7 +8,7 @@ export function renderSettings(container) {
   container.append(createDisplaySection(), createAccountSection());
 }
 
-// --- 時間割の表示（土曜・日曜のON/OFF） ---
+// --- 時間割の表示（土曜・日曜、6限・7限のON/OFF） ---
 function createDisplaySection() {
   const section = document.createElement("div");
   section.className = "settings-section";
@@ -25,6 +25,8 @@ function createDisplaySection() {
     title,
     createToggle("土曜日を表示する", "showSaturday", error),
     createToggle("日曜日を表示する", "showSunday", error),
+    createToggle("6限を表示する", "showPeriod6", error),
+    createToggle("7限を表示する", "showPeriod7", error),
     error,
   );
   return section;

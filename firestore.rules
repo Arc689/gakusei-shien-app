@@ -18,13 +18,15 @@ service cloud.firestore {
     }
 
     // 設定のデータとして正しい形か
-    // ・項目は showSaturday, showSunday, currentTerm の3つだけ（ほかの項目は入れられない）
-    // ・showSaturday と showSunday は true / false、currentTerm は学期の ID
+    // ・決まった5つの項目だけ（ほかの項目は入れられない）
+    // ・表示のON/OFFは true / false、currentTerm は学期の ID
     function isValidSettings(data) {
-      return data.keys().hasOnly(['showSaturday', 'showSunday', 'currentTerm'])
-        && data.keys().hasAll(['showSaturday', 'showSunday', 'currentTerm'])
+      return data.keys().hasOnly(['showSaturday', 'showSunday', 'showPeriod6', 'showPeriod7', 'currentTerm'])
+        && data.keys().hasAll(['showSaturday', 'showSunday', 'showPeriod6', 'showPeriod7', 'currentTerm'])
         && data.showSaturday is bool
         && data.showSunday is bool
+        && data.showPeriod6 is bool
+        && data.showPeriod7 is bool
         && isValidTermId(data.currentTerm);
     }
 
@@ -35,7 +37,7 @@ service cloud.firestore {
 
     // 科目のデータとして正しい形か
     // ・決まった項目だけ（ほかの項目は入れられない）
-    // ・科目名は1〜50文字、曜日は0〜6、時限は1〜5
+    // ・科目名は1〜50文字、曜日は0〜6、時限は1〜7
     // ・ID（courseId）が「曜日-時限」と一致している（同じコマに2つ入らないようにするため）
     // ・updatedAt はサーバーの今の時刻
     // ※ 文字数や時限の数は js/constants.js と合わせている。変えるときは両方直す
@@ -44,7 +46,7 @@ service cloud.firestore {
         && data.keys().hasAll(['name', 'day', 'period', 'room', 'teacher', 'memo', 'syllabusId', 'createdAt', 'updatedAt'])
         && isShortString(data.name, 50) && data.name.size() >= 1
         && data.day is int && data.day >= 0 && data.day <= 6
-        && data.period is int && data.period >= 1 && data.period <= 5
+        && data.period is int && data.period >= 1 && data.period <= 7
         && courseId == string(data.day) + '-' + string(data.period)
         && isShortString(data.room, 50)
         && isShortString(data.teacher, 50)

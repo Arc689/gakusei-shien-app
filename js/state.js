@@ -1,11 +1,13 @@
 // アプリ全体で共有する「今の状態」（ログイン中のユーザー、設定など）
 // どの画面からでも import して読める
-import { WEEKDAYS, SATURDAY, SUNDAY, DEFAULT_TERM } from "./constants.js";
+import { WEEKDAYS, SATURDAY, SUNDAY, DEFAULT_TERM, PERIODS } from "./constants.js";
 
 // 設定の初期値（まだ一度も保存していない人はこの値になる）
 export const DEFAULT_SETTINGS = {
   showSaturday: false,       // 土曜日を表示するか（全学期で共通）
   showSunday: false,         // 日曜日を表示するか（全学期で共通）
+  showPeriod6: false,        // 6限を表示するか（全学期で共通）
+  showPeriod7: false,        // 7限を表示するか（全学期で共通）
   currentTerm: DEFAULT_TERM, // 今の学期（例："y2-s2" ＝ 2年後期）
 };
 
@@ -31,4 +33,9 @@ export function visibleDays() {
   if (state.settings.showSaturday) days.push(SATURDAY);
   if (state.settings.showSunday) days.push(SUNDAY);
   return days;
+}
+
+// 表示する時限の一覧（1〜5限 ＋ 設定でONにした6限・7限）
+export function visiblePeriods() {
+  return PERIODS.filter((p) => !p.settingKey || state.settings[p.settingKey]);
 }

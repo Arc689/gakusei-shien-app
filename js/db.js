@@ -1,7 +1,7 @@
 // Firestore（データベース）の読み書きをまとめたファイル
 //
 // データの置き場所：
-//   users/{uid}                                  … 設定（showSaturday, showSunday, currentTerm）
+//   users/{uid}                                  … 設定（showSaturday, showSunday, showPeriod6, showPeriod7, currentTerm）
 //   users/{uid}/terms/{学期}/courses/{曜日-時限}  … 科目（例：2年後期の月曜3限なら terms/y2-s2/courses/1-3）
 //   ※ {uid} は、Firebase がログインした人ごとに付ける番号
 //   ※ 科目の ID を「曜日-時限」にしているので、同じ学期の同じコマに2つの科目は入らない
@@ -35,6 +35,8 @@ export async function loadSettings(uid) {
   return {
     showSaturday: saved.showSaturday ?? DEFAULT_SETTINGS.showSaturday,
     showSunday: saved.showSunday ?? DEFAULT_SETTINGS.showSunday,
+    showPeriod6: saved.showPeriod6 ?? DEFAULT_SETTINGS.showPeriod6,
+    showPeriod7: saved.showPeriod7 ?? DEFAULT_SETTINGS.showPeriod7,
     currentTerm: termIsValid ? saved.currentTerm : DEFAULT_SETTINGS.currentTerm,
   };
 }
@@ -44,6 +46,8 @@ export async function saveSettings(uid, settings) {
   await setDoc(userDocRef(uid), {
     showSaturday: settings.showSaturday,
     showSunday: settings.showSunday,
+    showPeriod6: settings.showPeriod6,
+    showPeriod7: settings.showPeriod7,
     currentTerm: settings.currentTerm,
   });
 }

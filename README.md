@@ -12,7 +12,7 @@ HTML / CSS / JavaScript だけで作っていて、ビルド（変換の作業�
 | ホーム | 今日の授業を時限の順に表示（時限と時間・科目名・教室）。授業がない日は「今日の授業はありません」 |
 | 時間割 | 縦が時限・横が曜日の表。空きマスをタップして登録、登録済みのマスをタップして編集・削除。上の選択欄で学期（1年前期〜4年後期）を切り替え |
 | 課題 | 準備中 |
-| 設定（右上の歯車） | 土曜・日曜の表示 ON/OFF（初期は OFF）、ログアウト |
+| 設定（右上の歯車） | 土曜・日曜、6限・7限の表示 ON/OFF（初期はすべて OFF）、ログアウト |
 
 ## 必要なもの
 
@@ -62,7 +62,7 @@ JavaScript の import / export を使っているので、ファイルをダブ�
 | 変えたいもの | 直す場所 |
 |---|---|
 | 時限の時間 | `js/constants.js` の `PERIODS` |
-| 時限の数（6限を足すなど） | `js/constants.js` の `PERIODS` と、`firestore.rules` の `period <= 5` |
+| 時限の数（8限を足すなど） | `js/constants.js` の `PERIODS` と、`firestore.rules` の `period <= 7`（設定で ON/OFF したい時限は、設定の項目も足す） |
 | 入力できる文字数 | `js/constants.js` の `MAX_LENGTH` と、`firestore.rules` の `isValidCourse` |
 | 学期の種類 | `js/constants.js` の `TERMS` と、`firestore.rules` の `isValidTermId` |
 | アクセントカラー | `css/style.css` の最初にある `--accent` と `--accent-light` |
@@ -106,8 +106,8 @@ JavaScript の import / export を使っているので、ファイルをダブ�
 
 | 場所 | 中身 |
 |---|---|
-| `users/{uid}` | 設定：`showSaturday`, `showSunday`（true / false。全学期共通）, `currentTerm`（今の学期） |
-| `users/{uid}/terms/{学期}/courses/{曜日-時限}` | 科目：`name`, `day`（0=日〜6=土）, `period`（1〜5）, `room`, `teacher`, `memo`, `syllabusId`, `createdAt`, `updatedAt` |
+| `users/{uid}` | 設定：`showSaturday`, `showSunday`, `showPeriod6`, `showPeriod7`（true / false。全学期共通）, `currentTerm`（今の学期） |
+| `users/{uid}/terms/{学期}/courses/{曜日-時限}` | 科目：`name`, `day`（0=日〜6=土）, `period`（1〜7）, `room`, `teacher`, `memo`, `syllabusId`, `createdAt`, `updatedAt` |
 
 - `{uid}` は、Firebase がログインした人ごとに付ける番号
 - 学期の ID は `y学年-s学期`（例：2年後期なら `y2-s2`。s1=前期、s2=後期）

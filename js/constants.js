@@ -2,13 +2,16 @@
 // 時限の時間などを変えたいときは、このファイルだけを直せばよい
 
 // 時限ごとの時間（開始・終了）
-// ※ 時限の数を増やすときは、firestore.rules の「period <= 5」も直す
+// settingKey がある時限は、設定で表示のON/OFFを選べる（その設定の項目名）
+// ※ 時限の数を増やすときは、firestore.rules の「period <= 7」も直す
 export const PERIODS = [
   { period: 1, start: "8:45", end: "10:15" },
   { period: 2, start: "10:30", end: "12:00" },
   { period: 3, start: "13:00", end: "14:30" },
   { period: 4, start: "14:45", end: "16:15" },
   { period: 5, start: "16:30", end: "18:00" },
+  { period: 6, start: "18:15", end: "19:45", settingKey: "showPeriod6" },
+  { period: 7, start: "20:00", end: "21:30", settingKey: "showPeriod7" },
 ];
 
 // 曜日の名前。番号は JavaScript の Date.getDay() と同じ（0=日曜 〜 6=土曜）
