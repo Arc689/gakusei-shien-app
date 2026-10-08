@@ -46,8 +46,9 @@ JavaScript の import / export を使っているので、ファイルをダブ�
 
 | 場所 | 中身 |
 |---|---|
-| `users/{uid}` | 設定：`showSaturday`, `showSunday`（true / false） |
-| `users/{uid}/courses/{曜日-時限}` | 科目：`name`, `day`（0=日〜6=土）, `period`（1〜5）, `room`, `teacher`, `memo`, `syllabusId`, `createdAt`, `updatedAt` |
+| `users/{uid}` | 設定：`showSaturday`, `showSunday`（true / false。全学期共通）, `currentTerm`（今の学期） |
+| `users/{uid}/terms/{学期}/courses/{曜日-時限}` | 科目：`name`, `day`（0=日〜6=土）, `period`（1〜5）, `room`, `teacher`, `memo`, `syllabusId`, `createdAt`, `updatedAt` |
 
-- 科目の ID は「曜日-時限」（例：月曜3限なら `1-3`）。同じコマに2つの科目は入らない
+- 学期の ID は `y学年-s学期`（例：2年後期なら `y2-s2`。s1=前期、s2=後期）
+- 科目の ID は「曜日-時限」（例：月曜3限なら `1-3`）。同じ学期の同じコマに2つの科目は入らない
 - `syllabusId` は、シラバスの科目番号を入れるための項目（手で登録した科目は空）

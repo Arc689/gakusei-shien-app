@@ -1,10 +1,10 @@
 // Firestore（データベース）の読み書きをまとめたファイル
 //
 // データの置き場所：
-//   users/{uid}                     … 設定（showSaturday, showSunday）
-//   users/{uid}/courses/{曜日-時限}  … 科目（例：月曜3限なら courses/1-3）
+//   users/{uid}                                  … 設定（showSaturday, showSunday, currentTerm）
+//   users/{uid}/terms/{学期}/courses/{曜日-時限}  … 科目（例：2年後期の月曜3限なら terms/y2-s2/courses/1-3）
 //   ※ {uid} は、Firebase がログインした人ごとに付ける番号
-//   ※ 科目の ID を「曜日-時限」にしているので、同じコマに2つの科目は入らない
+//   ※ 科目の ID を「曜日-時限」にしているので、同じ学期の同じコマに2つの科目は入らない
 import {
   db,
   doc,
@@ -17,6 +17,7 @@ import {
   serverTimestamp,
 } from "./firebase.js";
 import { DEFAULT_SETTINGS, courseId } from "./state.js";
+import { TERMS } from "./constants.js";
 
 // ===== 設定 =====
 
@@ -29,9 +30,12 @@ function userDocRef(uid) {
 export async function loadSettings(uid) {
   const snapshot = await getDoc(userDocRef(uid));
   const saved = snapshot.exists() ? snapshot.data() : {};
+  // 保存されている学期が一覧にないとき（古いデータなど）は、初期値にする
+  const termIsValid = TERMS.some((t) => t.id === saved.currentTerm);
   return {
     showSaturday: saved.showSaturday ?? DEFAULT_SETTINGS.showSaturday,
     showSunday: saved.showSunday ?? DEFAULT_SETTINGS.showSunday,
+    currentTerm: termIsValid ? saved.currentTerm : DEFAULT_SETTINGS.currentTerm,
   };
 }
 
@@ -40,14 +44,15 @@ export async function saveSettings(uid, settings) {
   await setDoc(userDocRef(uid), {
     showSaturday: settings.showSaturday,
     showSunday: settings.showSunday,
+    currentTerm: settings.currentTerm,
   });
 }
 
 // ===== 科目 =====
 
-// users/{uid}/courses/{id} の場所
-function courseDocRef(uid, id) {
-  return doc(db, "users", uid, "courses", id);
+// users/{uid}/terms/{termId}/courses/{id} の場所
+function courseDocRef(uid, termId, id) {
+  return doc(db, "users", uid, "terms", termId, "courses", id);
 }
 
 // 科目の、画面で使う項目だけを取り出す（日時などは除く）
@@ -63,9 +68,9 @@ function pickCourseFields(data) {
   };
 }
 
-// 自分の科目を全部読み込む。{ "1-3": 科目, ... } の形で返す
-export async function loadCourses(uid) {
-  const snapshot = await getDocs(collection(db, "users", uid, "courses"));
+// その学期の科目を全部読み込む。{ "1-3": 科目, ... } の形で返す
+export async function loadCourses(uid, termId) {
+  const snapshot = await getDocs(collection(db, "users", uid, "terms", termId, "courses"));
   const courses = {};
   for (const d of snapshot.docs) {
     courses[d.id] = pickCourseFields(d.data());
@@ -74,13 +79,14 @@ export async function loadCourses(uid) {
 }
 
 // 科目を保存する（登録・編集の両方）
+//   termId：学期（例："y2-s2"）
 //   oldId：編集のときは元の ID（「曜日-時限」）、新しく登録するときは null
 //   course：保存する内容（name, day, period, room, teacher, memo, syllabusId）
 // 保存した科目の新しい ID を返す
-export async function saveCourse(uid, oldId, course) {
+export async function saveCourse(uid, termId, oldId, course) {
   const fields = pickCourseFields(course);
   const newId = courseId(fields.day, fields.period);
-  const newRef = courseDocRef(uid, newId);
+  const newRef = courseDocRef(uid, termId, newId);
 
   // 「新しく作る」か「同じコマのまま書き換える」か
   const isNewDoc = oldId === null || oldId !== newId;
@@ -101,7 +107,7 @@ export async function saveCourse(uid, oldId, course) {
       });
       // 曜日・時限を変えたときは、元のコマの科目を消す（＝移動）
       if (oldId !== null) {
-        tx.delete(courseDocRef(uid, oldId));
+        tx.delete(courseDocRef(uid, termId, oldId));
       }
     } else {
       // 同じコマのまま内容だけ書き換える（createdAt はそのまま残る）
@@ -116,8 +122,8 @@ export async function saveCourse(uid, oldId, course) {
 }
 
 // 科目を削除する
-export async function deleteCourse(uid, id) {
-  await deleteDoc(courseDocRef(uid, id));
+export async function deleteCourse(uid, termId, id) {
+  await deleteDoc(courseDocRef(uid, termId, id));
 }
 
 // ===== エラー =====

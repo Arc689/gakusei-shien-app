@@ -21,6 +21,18 @@ export const SATURDAY = 6;
 // いつも表示する曜日（月〜金）
 export const WEEKDAYS = [1, 2, 3, 4, 5];
 
+// 学期の一覧（1年前期 〜 4年後期 の8つ）
+// id は保存場所の名前に使う（例：2年後期 → "y2-s2"）。s1=前期、s2=後期
+// ※ firestore.rules にも同じ形（y1〜y4、s1〜s2）を書いている。変えるときは両方直す
+export const TERMS = [];
+for (const grade of [1, 2, 3, 4]) {
+  TERMS.push({ id: `y${grade}-s1`, label: `${grade}年 前期` });
+  TERMS.push({ id: `y${grade}-s2`, label: `${grade}年 後期` });
+}
+
+// 初めて使う人の学期
+export const DEFAULT_TERM = "y1-s1";
+
 // 科目の各項目の最大文字数
 // ※ firestore.rules にも同じ数字を書いている。変えるときは両方直す
 export const MAX_LENGTH = {

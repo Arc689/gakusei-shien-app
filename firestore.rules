@@ -11,14 +11,21 @@ service cloud.firestore {
       return request.auth != null && request.auth.uid == uid;
     }
 
+    // 学期の ID として正しい形か（y1-s1 〜 y4-s2。y=学年、s1=前期、s2=後期）
+    // ※ js/constants.js の TERMS と合わせている
+    function isValidTermId(termId) {
+      return termId is string && termId.matches('y[1-4]-s[12]');
+    }
+
     // 設定のデータとして正しい形か
-    // ・項目は showSaturday と showSunday の2つだけ（ほかの項目は入れられない）
-    // ・どちらも true / false
+    // ・項目は showSaturday, showSunday, currentTerm の3つだけ（ほかの項目は入れられない）
+    // ・showSaturday と showSunday は true / false、currentTerm は学期の ID
     function isValidSettings(data) {
-      return data.keys().hasOnly(['showSaturday', 'showSunday'])
-        && data.keys().hasAll(['showSaturday', 'showSunday'])
+      return data.keys().hasOnly(['showSaturday', 'showSunday', 'currentTerm'])
+        && data.keys().hasAll(['showSaturday', 'showSunday', 'currentTerm'])
         && data.showSaturday is bool
-        && data.showSunday is bool;
+        && data.showSunday is bool
+        && isValidTermId(data.currentTerm);
     }
 
     // 文字列で、長さが max 文字以下か
@@ -53,15 +60,15 @@ service cloud.firestore {
       allow create, update: if isOwner(uid) && isValidSettings(request.resource.data);
       // 削除は今は使わないので許可しない
 
-      // users/{uid}/courses/{courseId}：その人の科目
-      match /courses/{courseId} {
-        allow read, delete: if isOwner(uid);
+      // users/{uid}/terms/{termId}/courses/{courseId}：その人の、その学期の科目
+      match /terms/{termId}/courses/{courseId} {
+        allow read, delete: if isOwner(uid) && isValidTermId(termId);
         // 新しく作るとき：createdAt もサーバーの今の時刻
-        allow create: if isOwner(uid)
+        allow create: if isOwner(uid) && isValidTermId(termId)
           && isValidCourse(courseId, request.resource.data)
           && request.resource.data.createdAt == request.time;
         // 書き換えるとき：createdAt は変えられない
-        allow update: if isOwner(uid)
+        allow update: if isOwner(uid) && isValidTermId(termId)
           && isValidCourse(courseId, request.resource.data)
           && request.resource.data.createdAt == resource.data.createdAt;
       }

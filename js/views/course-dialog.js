@@ -98,7 +98,7 @@ export function openCourseDialog(day, period, onChange) {
     setBusy(true);
     error.textContent = "";
     try {
-      const newId = await saveCourse(state.user.uid, oldId, input);
+      const newId = await saveCourse(state.user.uid, state.settings.currentTerm, oldId, input);
       // アプリの中の科目一覧も更新する（もう一度読み込まなくてよいように）
       if (oldId !== null) delete state.courses[oldId];
       state.courses[newId] = input;
@@ -116,7 +116,7 @@ export function openCourseDialog(day, period, onChange) {
     setBusy(true);
     error.textContent = "";
     try {
-      await deleteCourse(state.user.uid, oldId);
+      await deleteCourse(state.user.uid, state.settings.currentTerm, oldId);
       delete state.courses[oldId];
       dialog.close();
       onChange();

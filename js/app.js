@@ -79,13 +79,11 @@ async function handleLoginState(user) {
     return;
   }
 
-  // ログインしたら、まず設定と科目を読み込む（2つ同時に）
+  // ログインしたら、まず設定を読み込み、次に今の学期の科目を読み込む
   showMessage("読み込み中…");
   try {
-    const [settings, courses] = await Promise.all([
-      loadSettings(user.uid),
-      loadCourses(user.uid),
-    ]);
+    const settings = await loadSettings(user.uid);
+    const courses = await loadCourses(user.uid, settings.currentTerm);
     if (state.user !== user) return; // 読み込み中にログアウトされたら何もしない
     state.settings = settings;
     state.courses = courses;

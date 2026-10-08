@@ -1,17 +1,18 @@
 // アプリ全体で共有する「今の状態」（ログイン中のユーザー、設定など）
 // どの画面からでも import して読める
-import { WEEKDAYS, SATURDAY, SUNDAY } from "./constants.js";
+import { WEEKDAYS, SATURDAY, SUNDAY, DEFAULT_TERM } from "./constants.js";
 
 // 設定の初期値（まだ一度も保存していない人はこの値になる）
 export const DEFAULT_SETTINGS = {
-  showSaturday: false, // 土曜日を表示するか
-  showSunday: false,   // 日曜日を表示するか
+  showSaturday: false,       // 土曜日を表示するか（全学期で共通）
+  showSunday: false,         // 日曜日を表示するか（全学期で共通）
+  currentTerm: DEFAULT_TERM, // 今の学期（例："y2-s2" ＝ 2年後期）
 };
 
 export const state = {
   user: null,                       // ログイン中のユーザー（いなければ null）
   settings: { ...DEFAULT_SETTINGS }, // 今の設定
-  courses: {},                      // 登録した科目。キーは「曜日-時限」（例：月曜3限なら "1-3"）
+  courses: {},                      // 今の学期の科目。キーは「曜日-時限」（例：月曜3限なら "1-3"）
 };
 
 // 曜日と時限から、科目の ID（「曜日-時限」）を作る

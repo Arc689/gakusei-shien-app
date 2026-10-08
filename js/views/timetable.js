@@ -1,12 +1,60 @@
 // 時間割画面
-import { PERIODS, DAY_NAMES } from "../constants.js";
-import { visibleDays, findCourse } from "../state.js";
+import { PERIODS, DAY_NAMES, TERMS } from "../constants.js";
+import { state, visibleDays, findCourse } from "../state.js";
+import { saveSettings, loadCourses, dataErrorMessage } from "../db.js";
 import { openCourseDialog } from "./course-dialog.js";
 
-// 時間割の表を container の中に表示する
+// 時間割画面を container の中に表示する
 export function renderTimetable(container) {
   container.replaceChildren(); // 前に表示していた中身を消す
+  container.append(createTermPicker(container), createTable(container));
+}
 
+// 学期の選択欄（「1年 前期 ▼」）を作る
+function createTermPicker(container) {
+  const wrapper = document.createElement("div");
+  wrapper.className = "term-picker";
+
+  const select = document.createElement("select");
+  select.setAttribute("aria-label", "学期");
+  for (const term of TERMS) {
+    select.append(new Option(term.label, term.id, false, term.id === state.settings.currentTerm));
+  }
+
+  // 失敗したときのメッセージを出す場所
+  const error = document.createElement("p");
+  error.className = "error-text";
+  error.setAttribute("role", "alert");
+
+  // 学期を変えたら、その学期の科目を読み込み、「今の学期」として保存する
+  select.addEventListener("change", async () => {
+    const before = state.settings;
+    const newSettings = { ...before, currentTerm: select.value };
+    select.disabled = true; // 読み込みが終わるまで変えられないようにする
+    error.textContent = "";
+    try {
+      const [courses] = await Promise.all([
+        loadCourses(state.user.uid, newSettings.currentTerm),
+        saveSettings(state.user.uid, newSettings),
+      ]);
+      state.settings = newSettings;
+      state.courses = courses;
+      renderTimetable(container); // 表を描き直す
+    } catch (e) {
+      // 失敗したら元の学期に戻す
+      state.settings = before;
+      select.value = before.currentTerm;
+      select.disabled = false;
+      error.textContent = dataErrorMessage(e);
+    }
+  });
+
+  wrapper.append(select, error);
+  return wrapper;
+}
+
+// 時間割の表を作る
+function createTable(container) {
   // 表示する曜日（月〜金 ＋ 設定でONにした土・日）
   const days = visibleDays();
 
@@ -49,7 +97,7 @@ export function renderTimetable(container) {
   }
 
   table.append(thead, tbody);
-  container.append(table);
+  return table;
 }
 
 // 時間割の1マスを作る。タップすると登録・編集のダイアログが開く
@@ -75,7 +123,7 @@ function createCell(day, period, container) {
     cell.setAttribute("aria-label", `${where} 空き（登録）`);
   }
 
-  // 保存・削除したら、表を描き直す
+  // 保存・削除したら、画面を描き直す
   cell.addEventListener("click", () => {
     openCourseDialog(day, period, () => renderTimetable(container));
   });

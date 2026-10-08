@@ -260,6 +260,22 @@ body {
 }
 
 /* ===== 時間割 ===== */
+
+/* 学期の選択欄 */
+.term-picker {
+  margin-bottom: 4px;
+}
+
+.term-picker select {
+  padding: 8px 12px;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--accent);
+  font: inherit;
+  font-weight: bold;
+}
+
 .timetable {
   width: 100%;
   border-collapse: collapse;
