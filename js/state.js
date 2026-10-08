@@ -15,6 +15,7 @@ export const state = {
   user: null,                       // ログイン中のユーザー（いなければ null）
   settings: { ...DEFAULT_SETTINGS }, // 今の設定
   courses: {},                      // 今の学期の科目。キーは「曜日-時限」（例：月曜3限なら "1-3"）
+  intensives: {},                   // 今の学期の集中講義。キーは Firestore が自動で付けた ID
 };
 
 // 曜日と時限から、科目の ID（「曜日-時限」）を作る

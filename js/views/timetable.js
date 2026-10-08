@@ -1,13 +1,18 @@
 // 時間割画面
 import { DAY_NAMES, TERMS } from "../constants.js";
 import { state, visibleDays, visiblePeriods, findCourse } from "../state.js";
-import { saveSettings, loadCourses, dataErrorMessage } from "../db.js";
+import { saveSettings, loadCourses, loadIntensives, dataErrorMessage } from "../db.js";
 import { openCourseDialog } from "./course-dialog.js";
+import { openIntensiveDialog } from "./intensive-dialog.js";
 
 // 時間割画面を container の中に表示する
 export function renderTimetable(container) {
   container.replaceChildren(); // 前に表示していた中身を消す
-  container.append(createTermPicker(container), createTable(container));
+  container.append(
+    createTermPicker(container),
+    createTable(container),
+    createIntensiveSection(container),
+  );
 }
 
 // 学期の選択欄（「1年 前期 ▼」）を作る
@@ -26,19 +31,21 @@ function createTermPicker(container) {
   error.className = "error-text";
   error.setAttribute("role", "alert");
 
-  // 学期を変えたら、その学期の科目を読み込み、「今の学期」として保存する
+  // 学期を変えたら、その学期の科目と集中講義を読み込み、「今の学期」として保存する
   select.addEventListener("change", async () => {
     const before = state.settings;
     const newSettings = { ...before, currentTerm: select.value };
     select.disabled = true; // 読み込みが終わるまで変えられないようにする
     error.textContent = "";
     try {
-      const [courses] = await Promise.all([
+      const [courses, intensives] = await Promise.all([
         loadCourses(state.user.uid, newSettings.currentTerm),
+        loadIntensives(state.user.uid, newSettings.currentTerm),
         saveSettings(state.user.uid, newSettings),
       ]);
       state.settings = newSettings;
       state.courses = courses;
+      state.intensives = intensives;
       renderTimetable(container); // 表を描き直す
     } catch (e) {
       // 失敗したら元の学期に戻す
@@ -98,6 +105,64 @@ function createTable(container) {
 
   table.append(thead, tbody);
   return table;
+}
+
+// 集中講義の欄（表の下）を作る
+function createIntensiveSection(container) {
+  const section = document.createElement("section");
+  section.className = "intensive-section";
+
+  // 見出しと「＋ 追加」ボタン
+  const header = document.createElement("div");
+  header.className = "intensive-header";
+  const title = document.createElement("h2");
+  title.textContent = "集中講義";
+  const addButton = document.createElement("button");
+  addButton.type = "button";
+  addButton.className = "btn-small";
+  addButton.textContent = "＋ 追加";
+  addButton.addEventListener("click", () => {
+    openIntensiveDialog(null, () => renderTimetable(container));
+  });
+  header.append(title, addButton);
+  section.append(header);
+
+  // 一覧（科目名の順）
+  const entries = Object.entries(state.intensives)
+    .sort(([, a], [, b]) => a.name.localeCompare(b.name, "ja"));
+  if (entries.length === 0) {
+    const none = document.createElement("p");
+    none.className = "intensive-none";
+    none.textContent = "集中講義はありません";
+    section.append(none);
+    return section;
+  }
+
+  const list = document.createElement("ul");
+  list.className = "intensive-list";
+  for (const [id, intensive] of entries) {
+    const item = document.createElement("li");
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "intensive-item";
+
+    const name = document.createElement("span");
+    name.className = "intensive-name";
+    name.textContent = intensive.name;
+    // 日程と教室を「・」でつなげて出す（空のものは出さない）
+    const detail = document.createElement("span");
+    detail.className = "intensive-detail";
+    detail.textContent = [intensive.schedule, intensive.room].filter((s) => s !== "").join("・");
+
+    button.append(name, detail);
+    button.addEventListener("click", () => {
+      openIntensiveDialog(id, () => renderTimetable(container));
+    });
+    item.append(button);
+    list.append(item);
+  }
+  section.append(list);
+  return section;
 }
 
 // 時間割の1マスを作る。タップすると登録・編集のダイアログが開く

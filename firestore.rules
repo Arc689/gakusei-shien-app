@@ -56,6 +56,23 @@ service cloud.firestore {
         && data.updatedAt == request.time;
     }
 
+    // 集中講義のデータとして正しい形か
+    // ・決まった項目だけ（ほかの項目は入れられない）
+    // ・科目名は1〜50文字、日程は100文字まで
+    // ・updatedAt はサーバーの今の時刻
+    function isValidIntensive(data) {
+      return data.keys().hasOnly(['name', 'schedule', 'room', 'teacher', 'memo', 'syllabusId', 'createdAt', 'updatedAt'])
+        && data.keys().hasAll(['name', 'schedule', 'room', 'teacher', 'memo', 'syllabusId', 'createdAt', 'updatedAt'])
+        && isShortString(data.name, 50) && data.name.size() >= 1
+        && isShortString(data.schedule, 100)
+        && isShortString(data.room, 50)
+        && isShortString(data.teacher, 50)
+        && isShortString(data.memo, 500)
+        && isShortString(data.syllabusId, 50)
+        && data.createdAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
     // users/{uid}：その人の設定
     match /users/{uid} {
       allow read: if isOwner(uid);
@@ -72,6 +89,19 @@ service cloud.firestore {
         // 書き換えるとき：createdAt は変えられない
         allow update: if isOwner(uid) && isValidTermId(termId)
           && isValidCourse(courseId, request.resource.data)
+          && request.resource.data.createdAt == resource.data.createdAt;
+      }
+
+      // users/{uid}/terms/{termId}/intensives/{intensiveId}：その人の、その学期の集中講義
+      match /terms/{termId}/intensives/{intensiveId} {
+        allow read, delete: if isOwner(uid) && isValidTermId(termId);
+        // 新しく作るとき：createdAt もサーバーの今の時刻
+        allow create: if isOwner(uid) && isValidTermId(termId)
+          && isValidIntensive(request.resource.data)
+          && request.resource.data.createdAt == request.time;
+        // 書き換えるとき：createdAt は変えられない
+        allow update: if isOwner(uid) && isValidTermId(termId)
+          && isValidIntensive(request.resource.data)
           && request.resource.data.createdAt == resource.data.createdAt;
       }
     }

@@ -10,7 +10,7 @@ HTML / CSS / JavaScript だけで作っていて、ビルド（変換の作業�
 |---|---|
 | ログイン | Google アカウントでログイン。ログイン後はホームへ移動 |
 | ホーム | 今日の授業を時限の順に表示（時限と時間・科目名・教室）。授業がない日は「今日の授業はありません」 |
-| 時間割 | 縦が時限・横が曜日の表。空きマスをタップして登録、登録済みのマスをタップして編集・削除。上の選択欄で学期（1年前期〜4年後期）を切り替え |
+| 時間割 | 縦が時限・横が曜日の表。空きマスをタップして登録、登録済みのマスをタップして編集・削除。上の選択欄で学期（1年前期〜4年後期）を切り替え。表の下に、曜日・時限のない「集中講義」の欄 |
 | 課題 | 準備中 |
 | 設定（右上の歯車） | 土曜・日曜、6限・7限の表示 ON/OFF（初期はすべて OFF）、ログアウト |
 
@@ -98,6 +98,10 @@ JavaScript の import / export を使っているので、ファイルをダブ�
 | `js/views/home.js` | ホーム（今日の授業） |
 | `js/views/timetable.js` | 時間割（学期の選択欄と表） |
 | `js/views/course-dialog.js` | 科目の登録・編集・削除の小窓 |
+| `js/views/intensive-dialog.js` | 集中講義の登録・編集・削除の小窓 |
+| `js/views/form-parts.js` | 小窓の入力欄やボタンを作る、共通の部品 |
+| `docs/syllabus-format.md` | シラバスのデータの型（メンバー向け） |
+| `tools/check_syllabus.py` | シラバスのデータが型どおりかをチェックする |
 | `js/views/assignments.js` | 課題（準備中） |
 | `js/views/settings.js` | 設定（土日の表示、ログアウト） |
 | `firestore.rules` | Firestore のセキュリティルール |
@@ -108,6 +112,7 @@ JavaScript の import / export を使っているので、ファイルをダブ�
 |---|---|
 | `users/{uid}` | 設定：`showSaturday`, `showSunday`, `showPeriod6`, `showPeriod7`（true / false。全学期共通）, `currentTerm`（今の学期） |
 | `users/{uid}/terms/{学期}/courses/{曜日-時限}` | 科目：`name`, `day`（0=日〜6=土）, `period`（1〜7）, `room`, `teacher`, `memo`, `syllabusId`, `createdAt`, `updatedAt` |
+| `users/{uid}/terms/{学期}/intensives/{自動ID}` | 集中講義：`name`, `schedule`（日程。自由に書ける）, `room`, `teacher`, `memo`, `syllabusId`, `createdAt`, `updatedAt` |
 
 - `{uid}` は、Firebase がログインした人ごとに付ける番号
 - 学期の ID は `y学年-s学期`（例：2年後期なら `y2-s2`。s1=前期、s2=後期）

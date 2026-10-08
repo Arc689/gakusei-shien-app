@@ -21,6 +21,7 @@ export {
   doc,
   getDoc,
   setDoc,
+  updateDoc,
   collection,
   getDocs,
   deleteDoc,

@@ -36,11 +36,12 @@ for (const grade of [1, 2, 3, 4]) {
 // 初めて使う人の学期
 export const DEFAULT_TERM = "y1-s1";
 
-// 科目の各項目の最大文字数
+// 科目・集中講義の各項目の最大文字数
 // ※ firestore.rules にも同じ数字を書いている。変えるときは両方直す
 export const MAX_LENGTH = {
   name: 50,
   room: 50,
   teacher: 50,
   memo: 500,
+  schedule: 100, // 集中講義の日程
 };

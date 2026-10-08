@@ -2,6 +2,7 @@
 import { PERIODS, DAY_NAMES, MAX_LENGTH } from "../constants.js";
 import { saveCourse, deleteCourse, dataErrorMessage } from "../db.js";
 import { state, courseId, findCourse, visibleDays, visiblePeriods } from "../state.js";
+import { createField, createTextInput, createTextArea, createButton } from "./form-parts.js";
 
 // ダイアログを開く
 //   day, period：タップしたマスの曜日と時限
@@ -27,10 +28,7 @@ export function openCourseDialog(day, period, onChange) {
   const periodSelect = createPeriodSelect(period);
   const roomInput = createTextInput(course?.room, MAX_LENGTH.room);
   const teacherInput = createTextInput(course?.teacher, MAX_LENGTH.teacher);
-  const memoInput = document.createElement("textarea");
-  memoInput.rows = 3;
-  memoInput.maxLength = MAX_LENGTH.memo;
-  memoInput.value = course?.memo ?? "";
+  const memoInput = createTextArea(course?.memo, MAX_LENGTH.memo);
 
   // 曜日と時限は横に並べる
   const dayPeriodRow = document.createElement("div");
@@ -134,34 +132,6 @@ export function openCourseDialog(day, period, onChange) {
 }
 
 // ===== 部品を作る関数 =====
-
-// 「見出し＋入力欄」のまとまりを作る
-function createField(labelText, control) {
-  const label = document.createElement("label");
-  label.className = "field";
-  const text = document.createElement("span");
-  text.textContent = labelText;
-  label.append(text, control);
-  return label;
-}
-
-// 1行の文字入力欄
-function createTextInput(value, maxLength) {
-  const input = document.createElement("input");
-  input.type = "text";
-  input.maxLength = maxLength;
-  input.value = value ?? "";
-  return input;
-}
-
-// ボタン
-function createButton(text, className) {
-  const button = document.createElement("button");
-  button.type = "button";
-  button.className = className;
-  button.textContent = text;
-  return button;
-}
 
 // 曜日の選択欄（表示中の曜日。表示OFFの土日でも、今の曜日なら選べるようにする）
 function createDaySelect(selectedDay) {

@@ -3,6 +3,7 @@
 // データの置き場所：
 //   users/{uid}                                  … 設定（showSaturday, showSunday, showPeriod6, showPeriod7, currentTerm）
 //   users/{uid}/terms/{学期}/courses/{曜日-時限}  … 科目（例：2年後期の月曜3限なら terms/y2-s2/courses/1-3）
+//   users/{uid}/terms/{学期}/intensives/{自動ID}  … 集中講義
 //   ※ {uid} は、Firebase がログインした人ごとに付ける番号
 //   ※ 科目の ID を「曜日-時限」にしているので、同じ学期の同じコマに2つの科目は入らない
 import {
@@ -10,6 +11,7 @@ import {
   doc,
   getDoc,
   setDoc,
+  updateDoc,
   collection,
   getDocs,
   deleteDoc,
@@ -128,6 +130,65 @@ export async function saveCourse(uid, termId, oldId, course) {
 // 科目を削除する
 export async function deleteCourse(uid, termId, id) {
   await deleteDoc(courseDocRef(uid, termId, id));
+}
+
+// ===== 集中講義 =====
+// 曜日・時限がないので、時間割の科目とは別の場所に保存する
+//   users/{uid}/terms/{学期}/intensives/{自動の ID}
+
+// 集中講義の、画面で使う項目だけを取り出す（日時などは除く）
+function pickIntensiveFields(data) {
+  return {
+    name: data.name,
+    schedule: data.schedule, // 日程（自由に書ける。例：2/10〜2/14）
+    room: data.room,
+    teacher: data.teacher,
+    memo: data.memo,
+    syllabusId: data.syllabusId,
+  };
+}
+
+// その学期の集中講義の入れ物（コレクション）
+function intensivesRef(uid, termId) {
+  return collection(db, "users", uid, "terms", termId, "intensives");
+}
+
+// その学期の集中講義を全部読み込む。{ ID: 集中講義, ... } の形で返す
+export async function loadIntensives(uid, termId) {
+  const snapshot = await getDocs(intensivesRef(uid, termId));
+  const intensives = {};
+  for (const d of snapshot.docs) {
+    intensives[d.id] = pickIntensiveFields(d.data());
+  }
+  return intensives;
+}
+
+// 集中講義を保存する（登録・編集の両方）
+//   id：編集のときはその ID、新しく登録するときは null
+// 保存した集中講義の ID を返す
+export async function saveIntensive(uid, termId, id, intensive) {
+  const fields = pickIntensiveFields(intensive);
+  if (id === null) {
+    // 新しく登録：doc(コレクション) で、Firestore に ID を自動で決めてもらう
+    const ref = doc(intensivesRef(uid, termId));
+    await setDoc(ref, {
+      ...fields,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+    return ref.id;
+  }
+  // 編集：内容だけ書き換える（createdAt はそのまま残る）
+  await updateDoc(doc(intensivesRef(uid, termId), id), {
+    ...fields,
+    updatedAt: serverTimestamp(),
+  });
+  return id;
+}
+
+// 集中講義を削除する
+export async function deleteIntensive(uid, termId, id) {
+  await deleteDoc(doc(intensivesRef(uid, termId), id));
 }
 
 // ===== エラー =====
