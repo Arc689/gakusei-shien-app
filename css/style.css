@@ -320,3 +320,115 @@ body {
 .cell:active {
   background: var(--accent-light);
 }
+
+/* 科目が入っているマス */
+.cell-filled {
+  background: var(--accent-light);
+}
+
+.cell-name {
+  /* 長い科目名は3行で切って「…」にする */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  font-weight: bold;
+  line-height: 1.3;
+  word-break: break-all;
+}
+
+.cell-room {
+  display: block;
+  margin-top: 2px;
+  overflow: hidden;
+  color: var(--text-sub);
+  font-size: 10px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* ===== 科目の登録・編集ダイアログ ===== */
+.course-dialog {
+  width: calc(100% - 32px);
+  max-width: 480px;
+  max-height: calc(100dvh - 32px);
+  padding: 20px 16px;
+  border: none;
+  border-radius: 12px;
+  color: var(--text);
+}
+
+/* ダイアログの後ろの暗い部分 */
+.course-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.4);
+}
+
+.course-dialog h2 {
+  margin: 0 0 16px;
+  font-size: 18px;
+}
+
+/* 見出し＋入力欄 */
+.field {
+  display: block;
+  margin-bottom: 12px;
+}
+
+.field > span {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--text-sub);
+  font-size: 13px;
+}
+
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit; /* スマホで入力欄を押したとき、勝手に拡大されないよう16pxにする */
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+
+/* 曜日と時限を横に並べる */
+.field-row {
+  display: flex;
+  gap: 8px;
+}
+
+.field-row .field:first-child {
+  flex: 0 0 40%;
+}
+
+.field-row .field:last-child {
+  flex: 1;
+}
+
+.dialog-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.dialog-buttons .btn,
+.course-dialog .btn-danger {
+  flex: 1;
+  min-width: 0;
+}
+
+.btn-danger {
+  width: 100%;
+  margin-top: 16px;
+  border: 1px solid #dc2626;
+  background: var(--bg);
+  color: #dc2626;
+}

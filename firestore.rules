@@ -21,13 +21,50 @@ service cloud.firestore {
         && data.showSunday is bool;
     }
 
+    // 文字列で、長さが max 文字以下か
+    function isShortString(value, max) {
+      return value is string && value.size() <= max;
+    }
+
+    // 科目のデータとして正しい形か
+    // ・決まった項目だけ（ほかの項目は入れられない）
+    // ・科目名は1〜50文字、曜日は0〜6、時限は1〜5
+    // ・ID（courseId）が「曜日-時限」と一致している（同じコマに2つ入らないようにするため）
+    // ・updatedAt はサーバーの今の時刻
+    // ※ 文字数や時限の数は js/constants.js と合わせている。変えるときは両方直す
+    function isValidCourse(courseId, data) {
+      return data.keys().hasOnly(['name', 'day', 'period', 'room', 'teacher', 'memo', 'syllabusId', 'createdAt', 'updatedAt'])
+        && data.keys().hasAll(['name', 'day', 'period', 'room', 'teacher', 'memo', 'syllabusId', 'createdAt', 'updatedAt'])
+        && isShortString(data.name, 50) && data.name.size() >= 1
+        && data.day is int && data.day >= 0 && data.day <= 6
+        && data.period is int && data.period >= 1 && data.period <= 5
+        && courseId == string(data.day) + '-' + string(data.period)
+        && isShortString(data.room, 50)
+        && isShortString(data.teacher, 50)
+        && isShortString(data.memo, 500)
+        && isShortString(data.syllabusId, 50)
+        && data.createdAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
     // users/{uid}：その人の設定
     match /users/{uid} {
       allow read: if isOwner(uid);
       allow create, update: if isOwner(uid) && isValidSettings(request.resource.data);
       // 削除は今は使わないので許可しない
 
-      // users/{uid}/courses/{courseId}：その人の科目（段階4で追加する）
+      // users/{uid}/courses/{courseId}：その人の科目
+      match /courses/{courseId} {
+        allow read, delete: if isOwner(uid);
+        // 新しく作るとき：createdAt もサーバーの今の時刻
+        allow create: if isOwner(uid)
+          && isValidCourse(courseId, request.resource.data)
+          && request.resource.data.createdAt == request.time;
+        // 書き換えるとき：createdAt は変えられない
+        allow update: if isOwner(uid)
+          && isValidCourse(courseId, request.resource.data)
+          && request.resource.data.createdAt == resource.data.createdAt;
+      }
     }
   }
 }

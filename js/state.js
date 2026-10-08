@@ -11,7 +11,18 @@ export const DEFAULT_SETTINGS = {
 export const state = {
   user: null,                       // ログイン中のユーザー（いなければ null）
   settings: { ...DEFAULT_SETTINGS }, // 今の設定
+  courses: {},                      // 登録した科目。キーは「曜日-時限」（例：月曜3限なら "1-3"）
 };
+
+// 曜日と時限から、科目の ID（「曜日-時限」）を作る
+export function courseId(day, period) {
+  return `${day}-${period}`;
+}
+
+// その曜日・時限の科目を返す（なければ undefined）
+export function findCourse(day, period) {
+  return state.courses[courseId(day, period)];
+}
 
 // 表示する曜日の番号の一覧（月〜金 ＋ 設定でONにした土・日）
 export function visibleDays() {

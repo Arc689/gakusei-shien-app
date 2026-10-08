@@ -2,6 +2,7 @@
 // 時限の時間などを変えたいときは、このファイルだけを直せばよい
 
 // 時限ごとの時間（開始・終了）
+// ※ 時限の数を増やすときは、firestore.rules の「period <= 5」も直す
 export const PERIODS = [
   { period: 1, start: "8:45", end: "10:15" },
   { period: 2, start: "10:30", end: "12:00" },
@@ -19,3 +20,12 @@ export const SATURDAY = 6;
 
 // いつも表示する曜日（月〜金）
 export const WEEKDAYS = [1, 2, 3, 4, 5];
+
+// 科目の各項目の最大文字数
+// ※ firestore.rules にも同じ数字を書いている。変えるときは両方直す
+export const MAX_LENGTH = {
+  name: 50,
+  room: 50,
+  teacher: 50,
+  memo: 500,
+};

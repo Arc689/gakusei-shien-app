@@ -40,4 +40,14 @@ JavaScript の import / export を使っているので、ファイルをダブ�
 | `js/state.js` | ログイン中のユーザーや設定など、アプリ全体で共有する状態 |
 | `firestore.rules` | Firestore のセキュリティルール（Firebase コンソールの「ルール」に貼り付けて反映する） |
 | `js/app.js` | 起動と画面の切り替え |
-| `js/views/` | 画面ごとの処理 |
+| `js/views/` | 画面ごとの処理（`course-dialog.js` は科目の登録・編集の小窓） |
+
+## データの形（Firestore）
+
+| 場所 | 中身 |
+|---|---|
+| `users/{uid}` | 設定：`showSaturday`, `showSunday`（true / false） |
+| `users/{uid}/courses/{曜日-時限}` | 科目：`name`, `day`（0=日〜6=土）, `period`（1〜5）, `room`, `teacher`, `memo`, `syllabusId`, `createdAt`, `updatedAt` |
+
+- 科目の ID は「曜日-時限」（例：月曜3限なら `1-3`）。同じコマに2つの科目は入らない
+- `syllabusId` は、シラバスの科目番号を入れるための項目（手で登録した科目は空）

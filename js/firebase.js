@@ -21,6 +21,11 @@ export {
   doc,
   getDoc,
   setDoc,
+  collection,
+  getDocs,
+  deleteDoc,
+  runTransaction,
+  serverTimestamp,
 } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore.js";
 
 // 設定値が入っているか（apiKey が空なら、まだ入れていないとみなす）

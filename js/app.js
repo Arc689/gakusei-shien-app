@@ -1,7 +1,7 @@
 // アプリの入り口。ログイン状態に合わせた画面の切り替えを担当する
 import { isFirebaseConfigured } from "./firebase.js";
 import { watchLoginState, logout } from "./auth.js";
-import { loadSettings, dataErrorMessage } from "./db.js";
+import { loadSettings, loadCourses, dataErrorMessage } from "./db.js";
 import { state, DEFAULT_SETTINGS } from "./state.js";
 import { renderLogin } from "./views/login.js";
 import { renderHome } from "./views/home.js";
@@ -70,6 +70,7 @@ async function handleLoginState(user) {
   if (!user) {
     // ログアウトしたら、前の人のデータが残らないように消す
     state.settings = { ...DEFAULT_SETTINGS };
+    state.courses = {};
     for (const section of document.querySelectorAll(".view")) {
       section.replaceChildren();
     }
@@ -78,12 +79,16 @@ async function handleLoginState(user) {
     return;
   }
 
-  // ログインしたら、まず設定を読み込む
+  // ログインしたら、まず設定と科目を読み込む（2つ同時に）
   showMessage("読み込み中…");
   try {
-    const settings = await loadSettings(user.uid);
+    const [settings, courses] = await Promise.all([
+      loadSettings(user.uid),
+      loadCourses(user.uid),
+    ]);
     if (state.user !== user) return; // 読み込み中にログアウトされたら何もしない
     state.settings = settings;
+    state.courses = courses;
   } catch (e) {
     console.error(e);
     showMessage(dataErrorMessage(e), true);

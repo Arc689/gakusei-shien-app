@@ -1,6 +1,7 @@
 // 時間割画面
 import { PERIODS, DAY_NAMES } from "../constants.js";
-import { visibleDays } from "../state.js";
+import { visibleDays, findCourse } from "../state.js";
+import { openCourseDialog } from "./course-dialog.js";
 
 // 時間割の表を container の中に表示する
 export function renderTimetable(container) {
@@ -38,16 +39,10 @@ export function renderTimetable(container) {
       + `<span class="period-time">${p.end}</span>`;
     row.append(periodHead);
 
-    // 曜日ごとのマス（タップしたときの動きは段階4で作る）
+    // 曜日ごとのマス
     for (const day of days) {
       const td = document.createElement("td");
-      const cell = document.createElement("button");
-      cell.type = "button";
-      cell.className = "cell";
-      cell.dataset.day = day;
-      cell.dataset.period = p.period;
-      cell.setAttribute("aria-label", `${DAY_NAMES[day]}曜${p.period}限 空き`);
-      td.append(cell);
+      td.append(createCell(day, p.period, container));
       row.append(td);
     }
     tbody.append(row);
@@ -55,4 +50,34 @@ export function renderTimetable(container) {
 
   table.append(thead, tbody);
   container.append(table);
+}
+
+// 時間割の1マスを作る。タップすると登録・編集のダイアログが開く
+function createCell(day, period, container) {
+  const cell = document.createElement("button");
+  cell.type = "button";
+  cell.className = "cell";
+
+  const course = findCourse(day, period);
+  const where = `${DAY_NAMES[day]}曜${period}限`;
+  if (course) {
+    // 登録済み：科目名と教室を出す
+    cell.classList.add("cell-filled");
+    const name = document.createElement("span");
+    name.className = "cell-name";
+    name.textContent = course.name;
+    const room = document.createElement("span");
+    room.className = "cell-room";
+    room.textContent = course.room;
+    cell.append(name, room);
+    cell.setAttribute("aria-label", `${where} ${course.name}（編集）`);
+  } else {
+    cell.setAttribute("aria-label", `${where} 空き（登録）`);
+  }
+
+  // 保存・削除したら、表を描き直す
+  cell.addEventListener("click", () => {
+    openCourseDialog(day, period, () => renderTimetable(container));
+  });
+  return cell;
 }
