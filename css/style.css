@@ -760,7 +760,9 @@ body {
 }
 
 /* ===== シラバスを見る ===== */
-.syllabus-dialog {
+/* クラスを2つ並べて書くのは、あとに書いてある .course-dialog（横幅480px）より優先させるため */
+.course-dialog.syllabus-dialog {
+  max-width: 800px; /* 本文を読みやすいように、PC では登録画面（480px）より広くする。スマホでは画面いっぱい */
   overflow-y: auto; /* 本文が長いので、小窓の中でスクロールする */
 }
 
