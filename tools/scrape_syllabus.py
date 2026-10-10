@@ -63,6 +63,9 @@ DETAIL_FIELDS = {
 # 見出しはあるが、一覧の値を使うので detail には入れないもの（「受講年次」は grades に使う）
 DETAIL_SKIP = {"授業コード", "科目名", "担当教員", "単位数", "開講学期", "受講年次"}
 
+# 受講年次がこの書き方なら、学年の指定なし（grades は []）
+NO_GRADE_TEXTS = ("学年指定なし", "カリキュラムにより異なります")
+
 # 本文の見出しの番号 → detail.sections の項目名
 # （見出しの文字は科目によって少し違う。例：「6．準備学習」「7．成績評価の方法」）
 SECTION_KEYS = {
@@ -331,7 +334,9 @@ def read_detail(page, row, code, seconds):
     notes = []
     if unknown:
         notes.append(f"知らない見出しがありました（集めていません）：{'、'.join(unknown)}")
-    grades = parse_grades(grades_text) if grades_text.strip() else []
+    # 「学年指定なし」「カリキュラムにより異なります。」は、型の「指定なし」として [] にする
+    no_grade = grades_text.strip() == "" or any(w in grades_text for w in NO_GRADE_TEXTS)
+    grades = [] if no_grade else parse_grades(grades_text)
     if grades is None:
         notes.append(f"受講年次が読めません（{grades_text!r}）。grades は [] にしました")
         grades = []
