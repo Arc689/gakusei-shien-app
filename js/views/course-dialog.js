@@ -2,7 +2,10 @@
 import { PERIODS, DAY_NAMES, MAX_LENGTH } from "../constants.js";
 import { saveCourse, deleteCourse, dataErrorMessage } from "../db.js";
 import { state, courseId, findCourse, visibleDays, visiblePeriods } from "../state.js";
-import { createField, createTextInput, createTextArea, createButton } from "./form-parts.js";
+import {
+  createField, createTextInput, createTextArea, createButton,
+  courseNameText, teachersText, roomsText,
+} from "./form-parts.js";
 import { openCourseSearch } from "./course-search-dialog.js";
 
 // ダイアログを開く
@@ -54,12 +57,12 @@ export function openCourseDialog(day, period, onChange) {
   const searchButton = createButton("🔍 授業を探す", "btn btn-outline btn-search");
   let picked = null; // 「授業を探す」で選んだ授業（保存のとき、ほかのコマにも登録するかを聞くため）
   searchButton.addEventListener("click", () => {
-    openCourseSearch(Number(daySelect.value), Number(periodSelect.value), ({ course: found, slot }) => {
+    const target = { day: Number(daySelect.value), period: Number(periodSelect.value) };
+    openCourseSearch(target, ({ course: found, slot }) => {
       picked = found;
       // 選んだ授業の内容を、入力欄に入れる（保存の前に直せる）
-      const name = found.class ? `${found.name}（${found.class}）` : found.name;
-      nameInput.value = name.slice(0, MAX_LENGTH.name);
-      teacherInput.value = found.teachers.join("、").slice(0, MAX_LENGTH.teacher);
+      nameInput.value = courseNameText(found);
+      teacherInput.value = teachersText(found.teachers);
       roomInput.value = roomsText(slot.rooms);
       error.textContent = "";
     });
@@ -171,22 +174,6 @@ function otherSlotsOf(found, day, period) {
   const isSame = (s) => s.day === day && s.period === period;
   if (!found.slots.some(isSame)) return [];
   return found.slots.filter((s) => !isSame(s));
-}
-
-// 教室の一覧を、教室の欄に入る長さの文字にする
-// 入りきらないときは、入るところまで並べて「ほか」を付ける
-//   例：「第2講義棟 301室(PC教室)、第2講義棟 302室(PC教室) ほか」
-function roomsText(rooms) {
-  let text = "";
-  for (let i = 0; i < rooms.length; i++) {
-    const next = text === "" ? rooms[i] : `${text}、${rooms[i]}`;
-    const more = i < rooms.length - 1 ? " ほか" : ""; // まだ残りがあれば「ほか」が付く
-    if ((next + more).length > MAX_LENGTH.room) {
-      return text === "" ? rooms[i].slice(0, MAX_LENGTH.room) : `${text} ほか`;
-    }
-    text = next;
-  }
-  return text;
 }
 
 // コマの一覧を文字にする（例：「木曜5限・金曜1限」）

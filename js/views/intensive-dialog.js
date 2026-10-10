@@ -2,7 +2,11 @@
 import { MAX_LENGTH } from "../constants.js";
 import { saveIntensive, deleteIntensive, dataErrorMessage } from "../db.js";
 import { state } from "../state.js";
-import { createField, createTextInput, createTextArea, createButton } from "./form-parts.js";
+import {
+  createField, createTextInput, createTextArea, createButton,
+  courseNameText, teachersText, roomsText,
+} from "./form-parts.js";
+import { openCourseSearch } from "./course-search-dialog.js";
 
 // ダイアログを開く
 //   id：編集するときはその集中講義の ID、新しく登録するときは null
@@ -42,8 +46,21 @@ export function openIntensiveDialog(id, onChange) {
   buttons.className = "dialog-buttons";
   buttons.append(cancelButton, saveButton);
 
+  // 新しく登録するときだけ「授業を探す」ボタンを出す（大学の時間割データの集中講義から選べる）
+  const searchButton = createButton("🔍 授業を探す", "btn btn-outline btn-search");
+  searchButton.addEventListener("click", () => {
+    openCourseSearch({ intensive: true }, ({ course: found, slot }) => {
+      // 選んだ授業の内容を、入力欄に入れる（日程はデータにないので、自分で入れる）
+      nameInput.value = courseNameText(found);
+      teacherInput.value = teachersText(found.teachers);
+      roomInput.value = roomsText(slot.rooms);
+      error.textContent = "";
+    });
+  });
+
   form.append(
     title,
+    ...(isEdit ? [] : [searchButton]),
     createField("科目名（必須）", nameInput),
     createField("日程", scheduleInput),
     createField("教室", roomInput),

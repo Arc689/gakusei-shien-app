@@ -1,22 +1,27 @@
 // 「授業を探す」ダイアログ
-// 大学の時間割データから、指定したコマ（曜日・時限）の授業を一覧にして、選んでもらう
+// 大学の時間割データから、指定したコマ（曜日・時限）の授業、または集中講義を一覧にして、選んでもらう
 import { DAY_NAMES } from "../constants.js";
 import { loadCatalog } from "../catalog.js";
 import { currentGrade, currentSemester } from "../state.js";
 import { createButton } from "./form-parts.js";
 
 // ダイアログを開く
-//   day, period：探すコマ
+//   target：何を探すか
+//     { day, period }      … そのコマ（曜日・時限）の授業
+//     { intensive: true }  … 集中講義
 //   onSelect：授業を選んだときに呼ぶ関数。({ course, slot }) が渡される
-//     course：時間割データの授業、slot：そのコマの情報（教室など）
-export function openCourseSearch(day, period, onSelect) {
+//     course：時間割データの授業
+//     slot：そのコマの情報（教室など）。集中講義では { rooms: 集中講義の教室 }
+export function openCourseSearch(target, onSelect) {
   const grade = currentGrade();
 
   const dialog = document.createElement("dialog");
   dialog.className = "course-dialog search-dialog";
 
   const title = document.createElement("h2");
-  title.textContent = `${DAY_NAMES[day]}曜${period}限の授業`;
+  title.textContent = target.intensive
+    ? "集中講義"
+    : `${DAY_NAMES[target.day]}曜${target.period}限の授業`;
 
   // データの出どころ（例：2026年度 後期 の時間割より）
   const source = document.createElement("p");
@@ -116,10 +121,15 @@ export function openCourseSearch(day, period, onSelect) {
         return;
       }
       source.textContent = `${catalog.label} の時間割（大学の公開データ）より`;
-      // このコマにある授業を取り出す
+      // 探すものに合う授業を取り出す
       for (const course of catalog.courses) {
+        if (target.intensive) {
+          // 集中講義：曜日・時限がないので、教室は授業全体のもの
+          if (course.intensive) candidates.push({ course, slot: { rooms: course.rooms } });
+          continue;
+        }
         if (course.intensive) continue;
-        const slot = course.slots.find((s) => s.day === day && s.period === period);
+        const slot = course.slots.find((s) => s.day === target.day && s.period === target.period);
         if (slot) candidates.push({ course, slot });
       }
       renderList();
