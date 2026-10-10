@@ -3,6 +3,7 @@ import { PERIODS, DAY_NAMES, MAX_LENGTH } from "../constants.js";
 import { saveCourse, deleteCourse, dataErrorMessage } from "../db.js";
 import { state, courseId, findCourse, visibleDays, visiblePeriods } from "../state.js";
 import { createField, createTextInput, createTextArea, createButton } from "./form-parts.js";
+import { openCourseSearch } from "./course-search-dialog.js";
 
 // ダイアログを開く
 //   day, period：タップしたマスの曜日と時限
@@ -48,8 +49,23 @@ export function openCourseDialog(day, period, onChange) {
   buttons.className = "dialog-buttons";
   buttons.append(cancelButton, saveButton);
 
+  // 新しく登録するときだけ「授業を探す」ボタンを出す
+  // 押すと、今選んでいる曜日・時限の授業を、大学の時間割データから探せる
+  const searchButton = createButton("🔍 授業を探す", "btn btn-outline btn-search");
+  searchButton.addEventListener("click", () => {
+    openCourseSearch(Number(daySelect.value), Number(periodSelect.value), ({ course: found, slot }) => {
+      // 選んだ授業の内容を、入力欄に入れる（保存の前に直せる）
+      const name = found.class ? `${found.name}（${found.class}）` : found.name;
+      nameInput.value = name.slice(0, MAX_LENGTH.name);
+      teacherInput.value = found.teachers.join("、").slice(0, MAX_LENGTH.teacher);
+      roomInput.value = slot.rooms.join("、").slice(0, MAX_LENGTH.room);
+      error.textContent = "";
+    });
+  });
+
   form.append(
     title,
+    ...(isEdit ? [] : [searchButton]),
     createField("科目名（必須）", nameInput),
     dayPeriodRow,
     createField("教室", roomInput),

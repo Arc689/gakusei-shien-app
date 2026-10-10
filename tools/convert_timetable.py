@@ -121,12 +121,17 @@ def convert(path):
     courses = {}   # まとめるときの「科目名＋クラス＋先生（＋集中かどうか）」→ 科目
     together = {}  # 同じキー → 同時履修時限から読み取ったコマ（確認用）
     years, semesters = set(), set()
+    reserved = set()  # 授業ではない、教室の予約の名前
     warnings = []
 
     for row in read_rows(path):
         name = clean(row["name"])
         if name == "":
             continue  # 科目が入っていない教室の行
+        if re.fullmatch(r"\(.*\)", name):
+            # 名前全体がかっこで囲まれた行は、授業ではなく教室の予約（例：「(教務課:会議)」）
+            reserved.add(name)
+            continue
 
         years.add(row["year"])
         semesters.add(clean(row["semester"]))
@@ -202,6 +207,9 @@ def convert(path):
 
     for c in courses.values():
         c["slots"].sort(key=lambda s: ((s["day"] or 7), s["period"]))  # 日曜(0)は最後に
+
+    if reserved:
+        warnings.append(f"授業ではない教室の予約として除きました：{'、'.join(sorted(reserved))}")
 
     result = sorted(courses.values(), key=sort_key)
     return next(iter(years)), SEMESTERS[next(iter(semesters))], result, warnings

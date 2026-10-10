@@ -1,0 +1,130 @@
+// 「授業を探す」ダイアログ
+// 大学の時間割データから、指定したコマ（曜日・時限）の授業を一覧にして、選んでもらう
+import { DAY_NAMES } from "../constants.js";
+import { loadCatalog } from "../catalog.js";
+import { currentGrade, currentSemester } from "../state.js";
+import { createButton } from "./form-parts.js";
+
+// ダイアログを開く
+//   day, period：探すコマ
+//   onSelect：授業を選んだときに呼ぶ関数。({ course, slot }) が渡される
+//     course：時間割データの授業、slot：そのコマの情報（教室など）
+export function openCourseSearch(day, period, onSelect) {
+  const grade = currentGrade();
+
+  const dialog = document.createElement("dialog");
+  dialog.className = "course-dialog search-dialog";
+
+  const title = document.createElement("h2");
+  title.textContent = `${DAY_NAMES[day]}曜${period}限の授業`;
+
+  // データの出どころ（例：2026年度 後期 の時間割より）
+  const source = document.createElement("p");
+  source.className = "search-source";
+
+  // 絞り込み：キーワードと学年
+  const keyword = document.createElement("input");
+  keyword.type = "search";
+  keyword.className = "search-keyword";
+  keyword.placeholder = "科目名・先生・教室で絞り込み";
+  keyword.setAttribute("aria-label", "キーワードで絞り込み");
+
+  const gradeLabel = document.createElement("label");
+  gradeLabel.className = "search-grade";
+  const gradeCheck = document.createElement("input");
+  gradeCheck.type = "checkbox";
+  gradeCheck.checked = true; // 最初は今の学年の授業だけ
+  gradeLabel.append(gradeCheck, `${grade}年向けの授業だけ表示`);
+
+  // 件数やお知らせを出す場所
+  const status = document.createElement("p");
+  status.className = "search-status";
+  status.setAttribute("role", "status");
+  status.textContent = "読み込み中…";
+
+  const list = document.createElement("ul");
+  list.className = "search-list";
+
+  const closeButton = createButton("閉じる", "btn btn-outline search-close");
+  closeButton.addEventListener("click", () => dialog.close());
+
+  dialog.append(title, source, keyword, gradeLabel, status, list, closeButton);
+  document.body.append(dialog);
+  dialog.addEventListener("close", () => dialog.remove());
+  dialog.showModal();
+
+  // このコマにある授業（読み込んだあとに入る）
+  let candidates = [];
+
+  // 絞り込みの条件に合う授業だけを、一覧に出す
+  function renderList() {
+    const words = keyword.value.trim().toLowerCase().split(/\s+/).filter((w) => w !== "");
+    const shown = candidates.filter(({ course, slot }) => {
+      // 学年：対象の学年が書いていない授業は、いつも出す
+      if (gradeCheck.checked && course.grades.length > 0 && !course.grades.includes(grade)) {
+        return false;
+      }
+      // キーワード：全部の言葉が、科目名・クラス・先生・教室のどこかに入っているか
+      const text = [course.name, course.class, ...course.teachers, ...slot.rooms].join(" ").toLowerCase();
+      return words.every((w) => text.includes(w));
+    });
+
+    list.replaceChildren(...shown.map(createItem));
+    status.textContent = shown.length > 0
+      ? `${shown.length}件`
+      : "条件に合う授業がありません。チェックを外したり、キーワードを変えたりしてみてください。";
+  }
+
+  // 一覧の1行を作る
+  function createItem({ course, slot }) {
+    const item = document.createElement("li");
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "search-item";
+
+    const name = document.createElement("span");
+    name.className = "search-name";
+    name.textContent = course.class ? `${course.name}（${course.class}）` : course.name;
+
+    // 先生・教室・その授業のコマ（例：月1/木1）
+    const detail = document.createElement("span");
+    detail.className = "search-detail";
+    const slots = course.slots.map((s) => `${DAY_NAMES[s.day]}${s.period}`).join("/");
+    detail.textContent = [course.teachers.join("、"), slot.rooms.join("、"), slots]
+      .filter((s) => s !== "")
+      .join("・");
+
+    button.append(name, detail);
+    button.addEventListener("click", () => {
+      dialog.close();
+      onSelect({ course, slot });
+    });
+    item.append(button);
+    return item;
+  }
+
+  keyword.addEventListener("input", renderList);
+  gradeCheck.addEventListener("change", renderList);
+
+  // --- 時間割データを読み込む ---
+  loadCatalog(currentSemester())
+    .then((catalog) => {
+      if (catalog === null) {
+        status.textContent = "この学期の時間割データはまだありません。";
+        keyword.disabled = true;
+        gradeCheck.disabled = true;
+        return;
+      }
+      source.textContent = `${catalog.label} の時間割（大学の公開データ）より`;
+      // このコマにある授業を取り出す
+      for (const course of catalog.courses) {
+        if (course.intensive) continue;
+        const slot = course.slots.find((s) => s.day === day && s.period === period);
+        if (slot) candidates.push({ course, slot });
+      }
+      renderList();
+    })
+    .catch((error) => {
+      status.textContent = `${error.message}。ページを読み込み直してください。`;
+    });
+}

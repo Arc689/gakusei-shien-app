@@ -489,6 +489,101 @@ body {
   font-size: 14px;
 }
 
+/* ===== 授業を探す ===== */
+
+/* 登録画面の「授業を探す」ボタン */
+.btn-search {
+  width: 100%;
+  margin-bottom: 16px;
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* 探す画面は、一覧を縦に並べ、画面の高さに収める */
+.search-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.search-source {
+  margin: -12px 0 12px;
+  color: var(--text-sub);
+  font-size: 12px;
+}
+
+.search-keyword {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font: inherit;
+}
+
+.search-grade {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+  font-size: 14px;
+}
+
+.search-grade input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}
+
+.search-status {
+  margin: 0 0 8px;
+  color: var(--text-sub);
+  font-size: 13px;
+}
+
+/* 一覧の部分だけスクロールする */
+.search-list {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  border-top: 1px solid var(--border);
+}
+
+.search-item {
+  display: block;
+  width: 100%;
+  padding: 10px 4px;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.search-item:active {
+  background: var(--accent-light);
+}
+
+.search-name {
+  display: block;
+  font-weight: bold;
+  overflow-wrap: anywhere;
+}
+
+.search-detail {
+  display: block;
+  color: var(--text-sub);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.search-close {
+  margin-top: 12px;
+}
+
 /* ===== 科目の登録・編集ダイアログ ===== */
 .course-dialog {
   width: calc(100% - 32px);

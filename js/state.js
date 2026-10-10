@@ -18,6 +18,16 @@ export const state = {
   intensives: {},                   // 今の学期の集中講義。キーは Firestore が自動で付けた ID
 };
 
+// 今の学期の学年（例："y2-s2" → 2）
+export function currentGrade() {
+  return Number(state.settings.currentTerm.match(/^y(\d)/)[1]);
+}
+
+// 今の学期が前期か後期か（例："y2-s2" → "s2"）
+export function currentSemester() {
+  return state.settings.currentTerm.match(/(s\d)$/)[1];
+}
+
 // 曜日と時限から、科目の ID（「曜日-時限」）を作る
 export function courseId(day, period) {
   return `${day}-${period}`;

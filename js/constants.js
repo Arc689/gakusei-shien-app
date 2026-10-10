@@ -36,6 +36,13 @@ for (const grade of [1, 2, 3, 4]) {
 // 初めて使う人の学期
 export const DEFAULT_TERM = "y1-s1";
 
+// 「授業を探す」で使う時間割データ（大学の公開 Excel から tools/convert_timetable.py で作ったもの）
+// 前期（s1）・後期（s2）ごとに、使うファイルを書く。学年に関係なく、同じファイルを使う
+// 新しい年度のデータを作ったら、ここを書きかえる
+export const CATALOG_FILES = {
+  s2: { file: "data/timetable-2026-s2.json", label: "2026年度 後期" },
+};
+
 // 科目・集中講義の各項目の最大文字数
 // ※ firestore.rules にも同じ数字を書いている。変えるときは両方直す
 export const MAX_LENGTH = {
