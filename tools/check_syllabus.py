@@ -15,7 +15,7 @@ COURSE_FIELDS = {
     "name": str,
     "class": str,
     "teachers": list,
-    "type": str,
+    "type": list,
     "slots": list,
     "grades": list,
     "credits": int,
@@ -83,8 +83,12 @@ def check_course(errors, index, course):
         if isinstance(teacher, str) and "@" in teacher:
             errors.append(f"{where}: teachers にメールアドレスのようなものがあります")
 
-    if course["type"] not in TYPES:
-        errors.append(f"{where}: type は {sorted(TYPES)} のどれかにしてください（{course['type']!r}）")
+    # 開講区分は配列。1つ以上あって、どれも決めた値であること
+    if len(course["type"]) == 0:
+        errors.append(f"{where}: type が空です")
+    for t in course["type"]:
+        if t not in TYPES:
+            errors.append(f"{where}: type の中は {sorted(TYPES)} のどれかにしてください（{t!r}）")
 
     for slot in course["slots"]:
         if not isinstance(slot, dict) or set(slot) != {"day", "period"}:
@@ -94,7 +98,7 @@ def check_course(errors, index, course):
             errors.append(f"{where}: day は 0〜6 にしてください（{slot['day']!r}）")
         if not is_int(slot["period"]) or not 1 <= slot["period"] <= 7:
             errors.append(f"{where}: period は 1〜7 にしてください（{slot['period']!r}）")
-    if course["type"] != "集中講義" and len(course["slots"]) == 0:
+    if "集中講義" not in course["type"] and len(course["slots"]) == 0:
         # エラーではないが、確認してほしいもの
         print(f"確認: {where}: 集中講義ではないのに slots が空です")
 

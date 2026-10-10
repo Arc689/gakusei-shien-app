@@ -9,7 +9,7 @@
       "name": "論理学",
       "class": "",
       "teachers": ["宮平 栄治"],
-      "type": "週間授業",
+      "type": ["週間授業"],
       "slots": [{ "day": 2, "period": 1 }],
       "grades": [1],
       "credits": 2,
@@ -38,7 +38,7 @@
       "name": "教養演習II",
       "class": "国文2",
       "teachers": ["波平 貢司", "小番 達"],
-      "type": "週間授業",
+      "type": ["週間授業"],
       "slots": [{ "day": 3, "period": 1 }],
       "grades": [],
       "credits": 2
@@ -48,7 +48,7 @@
       "name": "プロジェクト学習",
       "class": "観光・民泊",
       "teachers": ["木暮 祐一"],
-      "type": "集中講義",
+      "type": ["集中講義"],
       "slots": [],
       "grades": [],
       "credits": 2
