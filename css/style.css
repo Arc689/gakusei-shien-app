@@ -538,8 +538,20 @@ body {
 .assignment-row {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 2px;
   margin-bottom: 8px;
+}
+
+/* チェック欄を包む枠：押せる範囲を 44×44 にする（スマホで押しやすい大きさの目安） */
+.assignment-check-area {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-left: -11px; /* 広げた分だけ左にずらして、チェック欄の位置は前と同じにする */
+  cursor: pointer;
 }
 
 .assignment-check {

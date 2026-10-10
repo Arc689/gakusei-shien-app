@@ -118,6 +118,11 @@ export function createAssignmentItem(id, assignment, groupKey, onChange) {
   check.setAttribute("aria-label", `「${assignment.title}」を${assignment.done ? "未完了に戻す" : "完了にする"}`);
   check.addEventListener("change", () => toggleDone(id, onChange));
 
+  // チェック欄を包む枠。スマホで押しやすいように、押せる範囲を広くする（見た目の大きさは同じ）
+  const checkArea = document.createElement("label");
+  checkArea.className = "assignment-check-area";
+  checkArea.append(check);
+
   const button = document.createElement("button");
   button.type = "button";
   button.className = `assignment-item due-${groupKey}`;
@@ -133,6 +138,6 @@ export function createAssignmentItem(id, assignment, groupKey, onChange) {
 
   button.append(name, detail);
   button.addEventListener("click", () => openAssignmentDialog(id, onChange));
-  item.append(check, button);
+  item.append(checkArea, button);
   return item;
 }
