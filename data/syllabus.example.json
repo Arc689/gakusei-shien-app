@@ -12,7 +12,26 @@
       "type": "週間授業",
       "slots": [{ "day": 2, "period": 1 }],
       "grades": [1],
-      "credits": 2
+      "credits": 2,
+      "detail": {
+        "nameEn": "Logic",
+        "email": "（ここに先生のメールアドレス）",
+        "capacity": "80名",
+        "office": "研究棟315研究室",
+        "officeHours": "火曜日：4講時(14:45～16:15)",
+        "scheduleText": "火曜日:3講時(13:00～14:30)",
+        "sections": {
+          "overview": "（ここに「１．授業の概要」の本文）",
+          "goals": "（ここに「２．到達目標」の本文）",
+          "dp": "（ここに「3．ディプロマ・ポリシー（DP）との関連性」の本文）",
+          "plan": "第1講　（1回目の内容）\n第2講　（2回目の内容）",
+          "textbooks": "（ここに「5．テキスト・参考文献」の本文）",
+          "preparation": "（ここに「6．準備学習」の本文）",
+          "evaluation": "（ここに「7．成績評価の方法・振り返り」の本文）",
+          "requirements": "",
+          "notes": ""
+        }
+      }
     },
     {
       "code": "jgk0020",

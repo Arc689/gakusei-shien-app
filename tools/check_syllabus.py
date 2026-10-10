@@ -21,6 +21,18 @@ COURSE_FIELDS = {
     "credits": int,
 }
 
+# 書かなくてもよい項目（詳細をまだ集めていない科目は書かない）
+OPTIONAL_FIELDS = {"detail"}
+
+# 詳細（detail）の中の項目。すべて文字列（sections だけはオブジェクト）
+DETAIL_FIELDS = {"nameEn", "email", "capacity", "office", "officeHours", "scheduleText", "sections"}
+
+# 本文（detail.sections）の中の項目。すべて文字列
+SECTION_FIELDS = {
+    "overview", "goals", "dp", "plan", "textbooks",
+    "preparation", "evaluation", "requirements", "notes",
+}
+
 
 def is_int(value):
     # True / False も int の仲間なので、それは除く
@@ -51,7 +63,7 @@ def check_course(errors, index, course):
         elif expected is not int and not isinstance(course[field], expected):
             errors.append(f"{where}: {field} の型がちがいます（{expected.__name__} にしてください）")
     for field in course:
-        if field not in COURSE_FIELDS:
+        if field not in COURSE_FIELDS and field not in OPTIONAL_FIELDS:
             errors.append(f"{where}: 決めていない項目 {field} があります")
     if any(e.startswith(where) for e in errors):
         return  # 型がちがうと、この先のチェックができない
@@ -89,6 +101,40 @@ def check_course(errors, index, course):
     for grade in course["grades"]:
         if not is_int(grade) or not 1 <= grade <= 4:
             errors.append(f"{where}: grades は 1〜4 の数字にしてください（{grade!r}）")
+
+    if "detail" in course:
+        check_detail(errors, where, course["detail"])
+
+
+def check_fields(errors, where, name, value, fields):
+    # { } の形で、決めた項目がそろっていて、余分な項目がないか
+    if not isinstance(value, dict):
+        errors.append(f"{where}: {name} は {{ }} の形にしてください")
+        return False
+    for field in fields - set(value):
+        errors.append(f"{where}: {name}.{field} がありません")
+    for field in set(value) - fields:
+        errors.append(f"{where}: {name} に決めていない項目 {field} があります")
+    return True
+
+
+def check_detail(errors, where, detail):
+    # 詳細（detail）のチェック。本文は改行を含んでよいので、前後の空白だけ確認する
+    if not check_fields(errors, where, "detail", detail, DETAIL_FIELDS):
+        return
+    for field in DETAIL_FIELDS - {"sections"}:
+        value = detail.get(field)
+        if field in detail and not isinstance(value, str):
+            errors.append(f"{where}: detail.{field} は文字列にしてください（ない場合は \"\"）")
+        elif isinstance(value, str) and value != value.strip():
+            errors.append(f"{where}: detail.{field} の前後に空白があります")
+    sections = detail.get("sections")
+    if "sections" in detail and check_fields(errors, where, "detail.sections", sections, SECTION_FIELDS):
+        for field, value in sections.items():
+            if field in SECTION_FIELDS and not isinstance(value, str):
+                errors.append(f"{where}: detail.sections.{field} は文字列にしてください（ない場合は \"\"）")
+            elif isinstance(value, str) and value != value.strip():
+                errors.append(f"{where}: detail.sections.{field} の前後に空白があります")
 
 
 def check_file(path):
