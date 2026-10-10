@@ -4,6 +4,7 @@
 //   users/{uid}                                  … 設定（showSaturday, showSunday, showPeriod6, showPeriod7, currentTerm）
 //   users/{uid}/terms/{学期}/courses/{曜日-時限}  … 科目（例：2年後期の月曜3限なら terms/y2-s2/courses/1-3）
 //   users/{uid}/terms/{学期}/intensives/{自動ID}  … 集中講義
+//   users/{uid}/assignments/{自動ID}              … 課題（学期に関係なく1つのリスト）
 //   ※ {uid} は、Firebase がログインした人ごとに付ける番号
 //   ※ 科目の ID を「曜日-時限」にしているので、同じ学期の同じコマに2つの科目は入らない
 import {
@@ -189,6 +190,64 @@ export async function saveIntensive(uid, termId, id, intensive) {
 // 集中講義を削除する
 export async function deleteIntensive(uid, termId, id) {
   await deleteDoc(doc(intensivesRef(uid, termId), id));
+}
+
+// ===== 課題 =====
+// 学期に関係なく、1つの入れ物に保存する
+//   users/{uid}/assignments/{自動の ID}
+
+// 課題の、画面で使う項目だけを取り出す（日時などは除く）
+function pickAssignmentFields(data) {
+  return {
+    title: data.title,
+    courseName: data.courseName, // 科目名のコピー（科目を消しても残るように）。科目なしは ""
+    courseRef: data.courseRef,   // どの学期のどの科目か（例："y1-s2/courses/2-1"）。科目なしは ""
+    dueDate: data.dueDate,       // 締切の日付 "YYYY-MM-DD"。なしは ""
+    dueTime: data.dueTime,       // 締切の時刻 "HH:MM"。なしは ""
+    memo: data.memo,
+    done: data.done,             // 完了したか
+  };
+}
+
+// 課題の入れ物（コレクション）
+function assignmentsRef(uid) {
+  return collection(db, "users", uid, "assignments");
+}
+
+// 課題を全部読み込む。{ ID: 課題, ... } の形で返す
+export async function loadAssignments(uid) {
+  const snapshot = await getDocs(assignmentsRef(uid));
+  const assignments = {};
+  for (const d of snapshot.docs) {
+    assignments[d.id] = pickAssignmentFields(d.data());
+  }
+  return assignments;
+}
+
+// 課題を保存する（登録・編集の両方）
+//   id：編集のときはその ID、新しく登録するときは null
+// 保存した課題の ID を返す
+export async function saveAssignment(uid, id, assignment) {
+  const fields = pickAssignmentFields(assignment);
+  if (id === null) {
+    const ref = doc(assignmentsRef(uid)); // ID は Firestore に自動で決めてもらう
+    await setDoc(ref, {
+      ...fields,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+    return ref.id;
+  }
+  await updateDoc(doc(assignmentsRef(uid), id), {
+    ...fields,
+    updatedAt: serverTimestamp(),
+  });
+  return id;
+}
+
+// 課題を削除する
+export async function deleteAssignment(uid, id) {
+  await deleteDoc(doc(assignmentsRef(uid), id));
 }
 
 // ===== エラー =====

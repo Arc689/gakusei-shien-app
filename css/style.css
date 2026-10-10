@@ -6,6 +6,7 @@
   --text-sub: #6b7280;      /* 補足の文字の色 */
   --border: #e5e7eb;        /* 線の色 */
   --bg: #ffffff;            /* 背景の色 */
+  --danger: #dc2626;        /* 注意の色（期限切れ・エラー・削除） */
   --header-height: 52px;
   --tab-height: 60px;
 }
@@ -425,14 +426,16 @@ body {
   margin-top: 24px;
 }
 
-.intensive-header {
+.intensive-header,
+.section-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   margin-bottom: 8px;
 }
 
-.intensive-header h2 {
+.intensive-header h2,
+.section-header h2 {
   margin: 0;
   font-size: 16px;
 }
@@ -484,6 +487,61 @@ body {
 }
 
 .intensive-detail {
+  display: block;
+  color: var(--text-sub);
+  font-size: 14px;
+}
+
+/* ===== 課題 ===== */
+
+/* グループの見出し（期限切れ・今日・明日…） */
+.due-heading {
+  margin: 16px 0 6px;
+  color: var(--text-sub);
+  font-size: 14px;
+}
+
+.due-heading.due-overdue {
+  color: var(--danger);
+}
+
+.assignment-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.assignment-item {
+  display: block;
+  width: 100%;
+  margin-bottom: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* 期限切れの課題は赤い線と赤い文字 */
+.assignment-item.due-overdue {
+  border-left-color: var(--danger);
+}
+
+.assignment-item.due-overdue .assignment-detail {
+  color: var(--danger);
+}
+
+.assignment-title {
+  display: block;
+  font-weight: bold;
+  overflow-wrap: anywhere;
+}
+
+.assignment-detail {
   display: block;
   color: var(--text-sub);
   font-size: 14px;

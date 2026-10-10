@@ -43,7 +43,7 @@ export const CATALOG_FILES = {
   s2: { file: "data/timetable-2026-s2.json", label: "2026年度 後期" },
 };
 
-// 科目・集中講義の各項目の最大文字数
+// 科目・集中講義・課題の各項目の最大文字数
 // ※ firestore.rules にも同じ数字を書いている。変えるときは両方直す
 export const MAX_LENGTH = {
   name: 50,
@@ -51,4 +51,5 @@ export const MAX_LENGTH = {
   teacher: 50,
   memo: 500,
   schedule: 100, // 集中講義の日程
+  assignmentTitle: 100, // 課題名
 };

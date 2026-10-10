@@ -73,6 +73,26 @@ service cloud.firestore {
         && data.updatedAt == request.time;
     }
 
+    // 課題のデータとして正しい形か
+    // ・決まった項目だけ（ほかの項目は入れられない）
+    // ・課題名は1〜100文字
+    // ・締切の日付は "YYYY-MM-DD"、時刻は "HH:MM" の形（なしのときは ""）
+    // ・done（完了したか）は true / false
+    // ・updatedAt はサーバーの今の時刻
+    function isValidAssignment(data) {
+      return data.keys().hasOnly(['title', 'courseName', 'courseRef', 'dueDate', 'dueTime', 'memo', 'done', 'createdAt', 'updatedAt'])
+        && data.keys().hasAll(['title', 'courseName', 'courseRef', 'dueDate', 'dueTime', 'memo', 'done', 'createdAt', 'updatedAt'])
+        && isShortString(data.title, 100) && data.title.size() >= 1
+        && isShortString(data.courseName, 60)
+        && isShortString(data.courseRef, 100)
+        && data.dueDate is string && (data.dueDate == '' || data.dueDate.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}'))
+        && data.dueTime is string && (data.dueTime == '' || data.dueTime.matches('[0-2][0-9]:[0-5][0-9]'))
+        && isShortString(data.memo, 500)
+        && data.done is bool
+        && data.createdAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
     // users/{uid}：その人の設定
     match /users/{uid} {
       allow read: if isOwner(uid);
@@ -89,6 +109,19 @@ service cloud.firestore {
         // 書き換えるとき：createdAt は変えられない
         allow update: if isOwner(uid) && isValidTermId(termId)
           && isValidCourse(courseId, request.resource.data)
+          && request.resource.data.createdAt == resource.data.createdAt;
+      }
+
+      // users/{uid}/assignments/{assignmentId}：その人の課題（学期に関係なく1つのリスト）
+      match /assignments/{assignmentId} {
+        allow read, delete: if isOwner(uid);
+        // 新しく作るとき：createdAt もサーバーの今の時刻
+        allow create: if isOwner(uid)
+          && isValidAssignment(request.resource.data)
+          && request.resource.data.createdAt == request.time;
+        // 書き換えるとき：createdAt は変えられない
+        allow update: if isOwner(uid)
+          && isValidAssignment(request.resource.data)
           && request.resource.data.createdAt == resource.data.createdAt;
       }
 

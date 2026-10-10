@@ -11,7 +11,7 @@ HTML / CSS / JavaScript だけで作っていて、ビルド（変換の作業�
 | ログイン | Google アカウントでログイン。ログイン後はホームへ移動 |
 | ホーム | 今日の授業を時限の順に表示（時限と時間・科目名・教室）。授業がない日は「今日の授業はありません」 |
 | 時間割 | 縦が時限・横が曜日の表。空きマスをタップして登録、登録済みのマスをタップして編集・削除。上の選択欄で学期（1年前期〜4年後期）を切り替え。表の下に、曜日・時限のない「集中講義」の欄 |
-| 課題 | 準備中 |
+| 課題 | 課題の登録・編集・削除。未完了の課題を締切の近い順に、「期限切れ」「今日」「明日」「1週間以内」「それ以降」「締切なし」に分けて表示 |
 | 設定（右上の歯車） | 土曜・日曜、6限・7限の表示 ON/OFF（初期はすべて OFF）、ログアウト |
 
 ## 必要なもの
@@ -125,7 +125,9 @@ JavaScript の import / export を使っているので、ファイルをダブ�
 | `tools/check_syllabus.py` | シラバスのデータが型どおりかをチェックする |
 | `tools/convert_timetable.py` | 大学の公開している時間割の Excel を JSON に変換する |
 | `data/timetable-2026-s2.json` | 2026年度後期の時間割（上のプログラムで作ったもの） |
-| `js/views/assignments.js` | 課題（準備中） |
+| `js/views/assignments.js` | 課題の一覧 |
+| `js/views/assignment-dialog.js` | 課題の登録・編集・削除の小窓 |
+| `js/due.js` | 締切の計算（どのグループに入るか、並べる順番、表示の文字） |
 | `js/views/settings.js` | 設定（土日の表示、ログアウト） |
 | `firestore.rules` | Firestore のセキュリティルール |
 
@@ -136,6 +138,7 @@ JavaScript の import / export を使っているので、ファイルをダブ�
 | `users/{uid}` | 設定：`showSaturday`, `showSunday`, `showPeriod6`, `showPeriod7`（true / false。全学期共通）, `currentTerm`（今の学期） |
 | `users/{uid}/terms/{学期}/courses/{曜日-時限}` | 科目：`name`, `day`（0=日〜6=土）, `period`（1〜7）, `room`, `teacher`, `memo`, `syllabusId`, `createdAt`, `updatedAt` |
 | `users/{uid}/terms/{学期}/intensives/{自動ID}` | 集中講義：`name`, `schedule`（日程。自由に書ける）, `room`, `teacher`, `memo`, `syllabusId`, `createdAt`, `updatedAt` |
+| `users/{uid}/assignments/{自動ID}` | 課題（学期に関係なく1つのリスト）：`title`, `courseName`（科目名のコピー）, `courseRef`（例：`y1-s2/courses/2-1`）, `dueDate`（`YYYY-MM-DD`）, `dueTime`（`HH:MM`）, `memo`, `done`, `createdAt`, `updatedAt` |
 
 - `{uid}` は、Firebase がログインした人ごとに付ける番号
 - 学期の ID は `y学年-s学期`（例：2年後期なら `y2-s2`。s1=前期、s2=後期）
@@ -162,4 +165,4 @@ PWA は https で公開する必要があります（`localhost` は例外とし
 
 ## 今はまだ作っていないもの
 
-課題管理、休講・教室変更の共有、PWA 対応、公開（デプロイ）、シラバスの取り込みとアプリ内での表示
+休講・教室変更の共有、PWA 対応、公開（デプロイ）、シラバスの取り込みとアプリ内での表示
