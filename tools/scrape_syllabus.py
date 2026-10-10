@@ -42,6 +42,34 @@ SEARCH_BUTTON = "[id='funcForm:search']"
 YEAR_INPUT = "[id='funcForm:kaikoNendo_input']"
 SEMESTER_SELECT = "[id='funcForm:kaikoGakki_input']"
 TABLE_ROWS = "[id='funcForm:table_data'] > tr"
+DETAIL_DIALOG = "[id='pkx02301:dialog']"         # 詳細（シラバス照会）の小窓
+DETAIL_TABLE = "[id='pkx02301:ch:table']"        # 小窓の中の表
+ERROR_DIALOG = ".ui-dialog:visible >> text=エラーがあります"
+
+# 詳細の小窓の見出し → detail の項目名（型にあるものだけ集める）
+DETAIL_FIELDS = {
+    "科目名（英）": "nameEn",
+    "E-mail": "email",
+    "登録人数": "capacity",
+    "研究室": "office",
+    "オフィスアワー": "officeHours",
+    "時間割": "scheduleText",
+}
+# 見出しはあるが、一覧の値を使うので detail には入れないもの（「受講年次」は grades に使う）
+DETAIL_SKIP = {"授業コード", "科目名", "担当教員", "単位数", "開講学期", "受講年次"}
+
+# 本文の見出しの番号 → detail.sections の項目名
+# （見出しの文字は科目によって少し違う。例：「6．準備学習」「7．成績評価の方法」）
+SECTION_KEYS = {
+    1: "overview", 2: "goals", 3: "dp", 4: "plan", 5: "textbooks",
+    6: "preparation", 7: "evaluation", 8: "requirements", 9: "notes",
+}
+
+# 小窓の表を、行ごとに [["h" か "v", 文字], …] の形で取り出す（ブラウザの中で動かす JavaScript）
+# h＝見出しのマス、v＝値のマス。innerText は <br> を改行にしてくれる
+READ_TABLE_JS = """el => Array.from(el.querySelectorAll(':scope > .rowStyle')).map(row =>
+    Array.from(row.children).filter(c => c.classList.contains('colStyle')).map(c =>
+        [c.classList.contains('ui-widget-header') ? 'h' : 'v', c.innerText]))"""
 
 
 def clean(value):
@@ -190,6 +218,112 @@ def row_to_course(row, year, semester):
     }, None
 
 
+def pair_cells(rows):
+    # 表のマスを「見出し → 値」の組にする。小窓の表は次のような並びになっている
+    #   行1：[見出し 授業コード][見出し 科目名][値][見出し 担当教員][値]
+    #   行2：[値 授業コードの値][見出し 科目名（英）][値][見出し E-mail][値]
+    #   行3：[見出し 単位数][見出し 受講年次]…（見出しだけの行）
+    #   行4：[値][値]…（行3の見出しの値が、同じ順番で並ぶ）
+    # そこで、値は「同じ行のすぐ左の見出し」に、それがなければ
+    # 「まだ値が決まっていない見出しのうち、いちばん古いもの」に付ける
+    pairs = []
+    waiting = []  # まだ値が決まっていない見出し
+    for row in rows:
+        previous = None
+        for kind, text in row:
+            if kind == "h":
+                if previous is not None:
+                    waiting.append(previous)
+                previous = text.strip()
+            elif previous is not None:
+                pairs.append((previous, text))
+                previous = None
+            elif waiting:
+                pairs.append((waiting.pop(0), text))
+        if previous is not None:
+            waiting.append(previous)
+    return pairs
+
+
+def parse_grades(text):
+    # 受講年次（例：「1年」「2・3年」「2年～4年」「3年以上」）→ [1] [2, 3] [2, 3, 4] [3, 4]
+    # 読めなければ None
+    text = clean(text)
+    numbers = [int(n) for n in re.findall(r"[1-4]", text)]
+    if not numbers or re.search(r"[05-9]", text):
+        return None
+    if re.search(r"[～~〜-]", text) and len(numbers) == 2:
+        return list(range(numbers[0], numbers[1] + 1))
+    if "以上" in text and len(numbers) == 1:
+        return list(range(numbers[0], 5))
+    return sorted(set(numbers))
+
+
+def read_detail(page, row, code, seconds):
+    # 一覧の科目名のリンクを押して詳細の小窓を開き、detail と grades を読んで、小窓を閉じる
+    dialog = page.locator(DETAIL_DIALOG)
+    page.click(f"[id='{row['linkId']}']")
+    settle(page, seconds)
+    if page.locator(ERROR_DIALOG).count():
+        raise RuntimeError("サイトがエラーの画面を出しました")
+    dialog.wait_for(state="visible", timeout=30000)
+    rows = page.locator(DETAIL_TABLE).evaluate(READ_TABLE_JS)
+
+    detail = {field: "" for field in DETAIL_FIELDS.values()}
+    sections = {key: "" for key in SECTION_KEYS.values()}
+    shown_code, grades_text, unknown = None, "", []
+    for label, value in pair_cells(rows):
+        value = value.strip()  # 本文は画面に出ているまま。前後の空白だけ消す
+        m = re.match(r"(\d)\s*[.．]", clean(label))
+        if m and int(m.group(1)) in SECTION_KEYS:
+            sections[SECTION_KEYS[int(m.group(1))]] = value
+        elif label in DETAIL_FIELDS:
+            detail[DETAIL_FIELDS[label]] = value
+        elif label == "授業コード":
+            shown_code = clean(value)
+        elif label == "受講年次":
+            grades_text = value
+        elif label not in DETAIL_SKIP:
+            unknown.append(label)
+    detail["sections"] = sections
+
+    # 小窓を閉じる（×ボタン）
+    dialog.locator(".ui-dialog-titlebar-close").click()
+    dialog.wait_for(state="hidden", timeout=30000)
+    wait(1)
+
+    if shown_code != code:
+        # 前の科目の小窓が残っていた、などのとき
+        raise RuntimeError(f"開いた詳細の授業コードがちがいます（{shown_code!r}）")
+    notes = []
+    if unknown:
+        notes.append(f"知らない見出しがありました（集めていません）：{'、'.join(unknown)}")
+    grades = parse_grades(grades_text) if grades_text.strip() else []
+    if grades is None:
+        notes.append(f"受講年次が読めません（{grades_text!r}）。grades は [] にしました")
+        grades = []
+    return detail, grades, notes
+
+
+def add_detail(page, row, course, problems, seconds):
+    # 1件の詳細を読んで course に入れる。失敗したら1回だけやり直す
+    for attempt in (1, 2):
+        try:
+            detail, grades, notes = read_detail(page, row, course["code"], seconds)
+            break
+        except Exception as e:  # 小窓が開かない・閉じない、など
+            if attempt == 2:
+                problems.append((course["code"], f"詳細を読めませんでした（{e}）"))
+                return
+            page.keyboard.press("Escape")  # 開いたままの小窓があれば閉じる
+            wait(seconds * 2)
+    course["grades"] = grades
+    course["detail"] = detail
+    for note in notes:
+        problems.append((course["code"], note))
+    print(f"    詳細：{course['code']} {course['name']}")
+
+
 def collect(args):
     courses = []
     problems = []  # (授業コードか一覧の文字, 理由)
@@ -212,6 +346,8 @@ def collect(args):
                     problems.append((course["code"], "授業コードが一覧に2回以上出てきました（2回目以降は除きました）"))
                     continue
                 seen.add(course["code"])
+                if args.detail:
+                    add_detail(page, row, course, problems, args.wait)
                 courses.append(course)
                 if args.limit and len(courses) >= args.limit:
                     break
@@ -231,6 +367,8 @@ def main():
     parser.add_argument("--limit", type=int, default=0, help="最初の何件だけ集めるか（お試し用。0 は全部）")
     parser.add_argument("--wait", type=float, default=3.0, help="操作ごとに待つ秒数（標準 3秒）")
     parser.add_argument("--show", action="store_true", help="ブラウザの画面を表示しながら動かす")
+    parser.add_argument("--no-detail", dest="detail", action="store_false",
+                        help="詳細を開かず、一覧だけ集める（速い。grades は [] になる）")
     parser.add_argument("--out", help="書き出す JSON ファイル（標準：data/syllabus-{年度}-{学期}.json）")
     args = parser.parse_args()
     out = args.out or f"data/syllabus-{args.year}-{args.semester}.json"
