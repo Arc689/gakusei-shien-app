@@ -5,6 +5,10 @@
 #   python tools/scrape_syllabus.py --year 2026 --semester s2            # 全部集める
 #   python tools/scrape_syllabus.py --year 2026 --semester s2 --limit 5  # 最初の5件だけ（お試し）
 #
+# 詳細まで集めると1時間ほどかかる。集めた詳細は1件ごとに一時ファイル
+# （data/.syllabus-{年度}-{学期}.partial.json）に保存するので、途中で止まっても（Ctrl+C でも）、
+# もう一度同じコマンドを動かせば続きから集める。全部集め終わると一時ファイルは消す。
+#
 # シラバスのサイトは JSF / PrimeFaces という仕組みで、ボタンを押すと画面の一部だけが
 # 裏の通信（Ajax）で書き換わる。URL を開くだけではデータが取れないので、
 # Playwright で本物のブラウザ（Chromium）を動かし、人と同じようにボタンを押して集める。
@@ -12,6 +16,7 @@
 import argparse
 import datetime
 import json
+import os
 import re
 import sys
 import time
@@ -72,6 +77,34 @@ READ_TABLE_JS = """el => Array.from(el.querySelectorAll(':scope > .rowStyle')).m
         [c.classList.contains('ui-widget-header') ? 'h' : 'v', c.innerText]))"""
 
 
+class Stop(Exception):
+    # 集めるのを、その場でやめるとき（メンテナンスの時間になった、など）
+    pass
+
+
+def in_maintenance():
+    return datetime.datetime.now().hour in MAINTENANCE_HOURS
+
+
+def load_partial(path, year, semester):
+    # 途中経過の一時ファイルを読む。なければ空
+    if not os.path.exists(path):
+        return {}
+    with open(path, encoding="utf-8") as f:
+        data = json.load(f)
+    if data.get("year") != year or data.get("semester") != semester:
+        sys.exit(f"一時ファイル {path} の年度・学期がちがいます。--restart で最初からやり直してください。")
+    return data["details"]
+
+
+def save_partial(path, year, semester, details):
+    # 途中経過を保存する。書いている途中で止まっても壊れないよう、別の名前で書いてから置きかえる
+    temp = path + ".tmp"
+    with open(temp, "w", encoding="utf-8", newline="\n") as f:
+        json.dump({"year": year, "semester": semester, "details": details}, f, ensure_ascii=False, indent=1)
+    os.replace(temp, path)
+
+
 def clean(value):
     # 文字の書き方のゆれをそろえ、空白を1つにまとめ、前後の空白を消す
     # NFKC 正規化：「Ⅱ」→「II」、全角スペース・全角英数字→半角、半角カタカナ→全角カタカナ、
@@ -89,7 +122,7 @@ def wait(seconds):
 
 def check_maintenance():
     # メンテナンスの時間なら止める
-    if datetime.datetime.now().hour in MAINTENANCE_HOURS:
+    if in_maintenance():
         sys.exit("今は深夜のメンテナンスの時間（1時〜5時）です。5時をすぎてから動かしてください。")
 
 
@@ -305,26 +338,40 @@ def read_detail(page, row, code, seconds):
     return detail, grades, notes
 
 
-def add_detail(page, row, course, problems, seconds):
-    # 1件の詳細を読んで course に入れる。失敗したら1回だけやり直す
+def add_detail(page, row, course, problems, seconds, saved):
+    # 1件の詳細を course に入れる。前に集めたもの（saved）があれば、それを使う
+    # 新しく読んだときは saved に足す（呼び出し元が一時ファイルに保存する）。失敗したら1回だけやり直す
+    code = course["code"]
+    if code not in saved:
+        if in_maintenance():
+            raise Stop("深夜のメンテナンスの時間（1時〜5時）になりました")
+        result = read_detail_with_retry(page, row, course, problems, seconds)
+        if result is None:
+            return False
+        detail, grades, notes = result
+        saved[code] = {"grades": grades, "detail": detail, "notes": notes}
+        print(f"    詳細：{code} {course['name']}（集めた詳細 {len(saved)}件）")
+    course["grades"] = saved[code]["grades"]
+    course["detail"] = saved[code]["detail"]
+    for note in saved[code]["notes"]:
+        problems.append((code, note))
+    return True
+
+
+def read_detail_with_retry(page, row, course, problems, seconds):
     for attempt in (1, 2):
         try:
-            detail, grades, notes = read_detail(page, row, course["code"], seconds)
-            break
+            return read_detail(page, row, course["code"], seconds)
         except Exception as e:  # 小窓が開かない・閉じない、など
             if attempt == 2:
-                problems.append((course["code"], f"詳細を読めませんでした（{e}）"))
-                return
+                problems.append((course["code"], f"詳細を読めませんでした（{str(e).splitlines()[0]}）"))
+                return None
             page.keyboard.press("Escape")  # 開いたままの小窓があれば閉じる
             wait(seconds * 2)
-    course["grades"] = grades
-    course["detail"] = detail
-    for note in notes:
-        problems.append((course["code"], note))
-    print(f"    詳細：{course['code']} {course['name']}")
 
 
-def collect(args):
+def collect(args, saved, partial_path):
+    # ブラウザを開いて、一覧（と詳細）を集める。saved は前に集めた詳細（一時ファイルの中身）
     courses = []
     problems = []  # (授業コードか一覧の文字, 理由)
     seen = set()
@@ -347,7 +394,10 @@ def collect(args):
                     continue
                 seen.add(course["code"])
                 if args.detail:
-                    add_detail(page, row, course, problems, args.wait)
+                    before = len(saved)
+                    add_detail(page, row, course, problems, args.wait, saved)
+                    if len(saved) != before:
+                        save_partial(partial_path, args.year, args.semester, saved)
                 courses.append(course)
                 if args.limit and len(courses) >= args.limit:
                     break
@@ -369,12 +419,35 @@ def main():
     parser.add_argument("--show", action="store_true", help="ブラウザの画面を表示しながら動かす")
     parser.add_argument("--no-detail", dest="detail", action="store_false",
                         help="詳細を開かず、一覧だけ集める（速い。grades は [] になる）")
+    parser.add_argument("--restart", action="store_true", help="途中経過（一時ファイル）を捨てて、最初から集める")
     parser.add_argument("--out", help="書き出す JSON ファイル（標準：data/syllabus-{年度}-{学期}.json）")
     args = parser.parse_args()
     out = args.out or f"data/syllabus-{args.year}-{args.semester}.json"
 
+    partial_path = f"data/.syllabus-{args.year}-{args.semester}.partial.json"
+
     check_maintenance()
-    courses, problems = collect(args)
+    if args.restart and os.path.exists(partial_path):
+        os.remove(partial_path)
+    saved = load_partial(partial_path, args.year, args.semester) if args.detail else {}
+    if saved:
+        print(f"前に集めた詳細が {len(saved)}件あります。続きから集めます（最初からにするときは --restart）")
+
+    # 通信が切れた・サイトがエラーを出した、などで止まったときは、少し待ってブラウザを開き直す
+    # （集めた詳細は一時ファイルにあるので、続きから）
+    for attempt in range(1, 4):
+        try:
+            courses, problems = collect(args, saved, partial_path)
+            break
+        except Stop as e:
+            sys.exit(f"{e}。集めた詳細は保存しました。5時をすぎてから、同じコマンドで続きを集めてください。")
+        except KeyboardInterrupt:
+            sys.exit("止めました。集めた詳細は保存しました。同じコマンドで続きから集められます。")
+        except Exception as e:
+            if attempt == 3:
+                raise
+            print(f"うまくいかなかったので、60秒待ってからブラウザを開き直します（{str(e).splitlines()[0]}）")
+            wait(60)
 
     data = {
         "year": args.year,
@@ -387,7 +460,11 @@ def main():
         json.dump(data, f, ensure_ascii=False, indent=2)
         f.write("\n")
 
-    print(f"書き出しました：{out}（科目 {len(courses)}件）")
+    print(f"書き出しました：{out}（科目 {len(courses)}件、うち詳細あり {sum('detail' in c for c in courses)}件）")
+    # 全部の科目の詳細を集め終わったら、一時ファイルは消す（次に集めるときは最初から）
+    if args.detail and not args.limit and all("detail" in c for c in courses) and os.path.exists(partial_path):
+        os.remove(partial_path)
+        print(f"全部の詳細を集め終わったので、一時ファイル {partial_path} を消しました")
     if problems:
         print(f"集められなかった・型に合わなかったもの：{len(problems)}件")
         for what, why in problems:

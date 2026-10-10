@@ -13,3 +13,7 @@ js/firebase-config.js
 Thumbs.db
 desktop.ini
 .DS_Store
+
+# シラバスを集めるときの途中経過（tools/scrape_syllabus.py が作る一時ファイル）
+data/.syllabus-*.partial.json
+data/.syllabus-*.partial.json.tmp
