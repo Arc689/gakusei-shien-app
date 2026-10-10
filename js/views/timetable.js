@@ -32,6 +32,7 @@ function createTermPicker(container) {
   error.setAttribute("role", "alert");
 
   // 学期を変えたら、その学期の科目と集中講義を読み込み、「今の学期」として保存する
+  // 読み込みが成功してから保存する（読み込みに失敗したのに、学期だけ保存されないように）
   select.addEventListener("change", async () => {
     const before = state.settings;
     const newSettings = { ...before, currentTerm: select.value };
@@ -41,15 +42,14 @@ function createTermPicker(container) {
       const [courses, intensives] = await Promise.all([
         loadCourses(state.user.uid, newSettings.currentTerm),
         loadIntensives(state.user.uid, newSettings.currentTerm),
-        saveSettings(state.user.uid, newSettings),
       ]);
+      await saveSettings(state.user.uid, newSettings);
       state.settings = newSettings;
       state.courses = courses;
       state.intensives = intensives;
       renderTimetable(container); // 表を描き直す
     } catch (e) {
-      // 失敗したら元の学期に戻す
-      state.settings = before;
+      // 失敗したら元の学期に戻す（state.settings は、まだ書きかえていない）
       select.value = before.currentTerm;
       select.disabled = false;
       error.textContent = dataErrorMessage(e);
