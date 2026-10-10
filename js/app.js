@@ -3,6 +3,7 @@ import { isFirebaseConfigured } from "./firebase.js";
 import { watchLoginState, logout } from "./auth.js";
 import { loadSettings, loadCourses, loadIntensives, loadAssignments, dataErrorMessage } from "./db.js";
 import { state, DEFAULT_SETTINGS } from "./state.js";
+import { dateKey } from "./due.js";
 import { renderLogin } from "./views/login.js";
 import { renderHome } from "./views/home.js";
 import { renderTimetable } from "./views/timetable.js";
@@ -19,6 +20,9 @@ const VIEWS = {
 
 // URLに画面名がないとき（最初に開いたときなど）に出す画面
 const DEFAULT_VIEW = "home";
+
+// 最後に画面を描いた日（"YYYY-MM-DD"）。日付が変わったかを調べるため
+let renderedDate = "";
 
 // 大きな画面（お知らせ・ログイン・ログイン後）を切り替える
 function showScreen(name) {
@@ -61,6 +65,16 @@ function showCurrentView() {
   document.getElementById("page-title").textContent = view.title;
   document.title = `${view.title} | 授業支援アプリ`;
   view.render(document.getElementById(`view-${viewName}`));
+  renderedDate = dateKey(new Date());
+}
+
+// 今の画面を描き直す（「今日の授業」や締切の「今日」「明日」を、今の日時に合わせるため）
+//   onlyIfDateChanged：true なら、日付が変わったときだけ描き直す
+// 小窓（ダイアログ）を開いて入力している途中は、描き直さない
+function refreshView(onlyIfDateChanged) {
+  if (!state.user || document.querySelector("dialog[open]")) return;
+  if (onlyIfDateChanged && dateKey(new Date()) === renderedDate) return;
+  showCurrentView();
 }
 
 // ログイン状態が変わったときの処理
@@ -113,4 +127,12 @@ if (!isFirebaseConfigured) {
   window.addEventListener("hashchange", showCurrentView);
   document.getElementById("message-logout").addEventListener("click", logout);
   watchLoginState(handleLoginState);
+
+  // アプリの画面に戻ってきたとき（スマホで別のアプリから戻ったときなど）は、描き直す
+  // （開いたまま日付が変わったり、締切の時刻を過ぎたりしていることがあるため）
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") refreshView(false);
+  });
+  // 開いたままの画面でも気づけるように、1分ごとに日付が変わっていないか確かめる
+  setInterval(() => refreshView(true), 60 * 1000);
 }
