@@ -120,6 +120,9 @@ async function handleLoginState(user) {
 }
 
 // --- ここから実行 ---
+// ここまで来たら、ほかのファイルの読み込みは成功している（index.html の showLoadError に知らせる）
+window.appStarted = true;
+
 if (!isFirebaseConfigured) {
   showMessage("Firebase の設定値がありません。js/firebase-config.js に値を入れてください（README を参照）。");
 } else {

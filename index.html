@@ -7,8 +7,25 @@
   <meta name="theme-color" content="#ffffff">
   <title>授業支援アプリ</title>
   <link rel="stylesheet" href="css/style.css">
-  <!-- type="module" にすると、JSファイル同士で import / export が使える -->
-  <script type="module" src="js/app.js"></script>
+  <!-- アプリのプログラムを読み込めなかったときのお知らせ
+       （js/firebase-config.js がない・書き方がまちがっている、インターネットにつながらない、など）
+       この部分は import を使わないふつうの書き方なので、ほかのファイルが読めなくても動く -->
+  <script>
+    function showLoadError() {
+      // app.js が動き始めたあと（読み込みは成功している）は、何もしない
+      if (window.appStarted) return;
+      var text = document.getElementById("message-text");
+      if (text) {
+        text.textContent = "アプリを読み込めませんでした。インターネットにつながっているか、"
+          + "js/firebase-config.js があるか（書き方がまちがっていないか）を確認してください。";
+      }
+    }
+    // 書き方のまちがい（文法エラー）は、ここで気づける
+    window.addEventListener("error", showLoadError);
+  </script>
+  <!-- type="module" にすると、JSファイル同士で import / export が使える
+       onerror：app.js や、app.js が読み込むファイルのどれかを取ってこられなかったときに呼ばれる -->
+  <script type="module" src="js/app.js" onerror="showLoadError()"></script>
 </head>
 <body>
   <!-- 大きく3つの画面がある（data-screen）。表示する1つ以外は hidden で隠す -->
