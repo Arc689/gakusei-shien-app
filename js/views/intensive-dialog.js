@@ -48,8 +48,10 @@ export function openIntensiveDialog(id, onChange) {
 
   // 新しく登録するときだけ「授業を探す」ボタンを出す（大学の時間割データの集中講義から選べる）
   const searchButton = createButton("🔍 授業を探す", "btn btn-outline btn-search");
+  let picked = null; // 「授業を探す」で選んだ授業（授業コードを保存するため）
   searchButton.addEventListener("click", () => {
     openCourseSearch({ intensive: true }, ({ course: found, slot }) => {
+      picked = found;
       // 選んだ授業の内容を、入力欄に入れる（日程はデータにないので、自分で入れる）
       nameInput.value = courseNameText(found);
       teacherInput.value = teachersText(found.teachers);
@@ -95,7 +97,8 @@ export function openIntensiveDialog(id, onChange) {
       room: roomInput.value.trim(),
       teacher: teacherInput.value.trim(),
       memo: memoInput.value.trim(),
-      syllabusId: intensive?.syllabusId ?? "",
+      // 授業コード（「シラバスを見る」で使う）。「授業を探す」で選んだときは、その授業のコード
+      syllabusId: picked ? picked.code : (intensive?.syllabusId ?? ""),
     };
     if (input.name === "") {
       error.textContent = "科目名を入力してください。";

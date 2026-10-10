@@ -86,8 +86,8 @@ JavaScript の import / export を使っているので、ファイルをダブ�
    - 「同時履修時限と合いません」は、元の Excel の書き方のゆれや誤りで出ることが多い。
      実際の行（曜日・時限・教室）のほうを正しいものとして使っている
    - 名前全体がかっこで囲まれた行（例：`(教務課:会議)`）は、授業ではない教室の予約として除いている
-4. 新しいファイル名にしたときは、`js/constants.js` の `CATALOG_FILES` を書きかえる
-   （アプリの「授業を探す」は、ここに書いたファイルを使う。前期は `s1`、後期は `s2`）
+4. 下の「アプリ用のファイルを作る」も行う（アプリの「授業を探す」は、そこで作る `data/catalog-*.json` を使う）
+   新しい年度・学期のファイルを作ったら、`js/constants.js` の `CATALOG_FILES` を書きかえる（前期は `s1`、後期は `s2`）
 
 ## シラバスのデータを作る
 
@@ -208,8 +208,8 @@ python tools/build_catalog.py data/syllabus-2026-s2.json data/timetable-2026-s2.
 | `js/views/timetable.js` | 時間割（学期の選択欄と表） |
 | `js/views/course-dialog.js` | 科目の登録・編集・削除の小窓 |
 | `js/views/intensive-dialog.js` | 集中講義の登録・編集・削除の小窓 |
-| `js/views/course-search-dialog.js` | 「授業を探す」の小窓（大学の時間割データから、そのコマの授業を選ぶ） |
-| `js/catalog.js` | 「授業を探す」で使う時間割データ（`data/timetable-*.json`）の読み込み |
+| `js/views/course-search-dialog.js` | 「授業を探す」の小窓（授業の一覧から、そのコマの授業や集中講義を選ぶ。授業コードと開講区分も表示） |
+| `js/catalog.js` | 「授業を探す」で使う授業の一覧（`data/catalog-*.json`）の読み込み |
 | `js/views/form-parts.js` | 小窓の入力欄やボタンを作る、共通の部品 |
 | `docs/syllabus-format.md` | シラバスのデータの型（メンバー向け） |
 | `tools/check_syllabus.py` | シラバスのデータが型どおりかをチェックする |

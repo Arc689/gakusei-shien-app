@@ -1,5 +1,6 @@
 // 「授業を探す」ダイアログ
-// 大学の時間割データから、指定したコマ（曜日・時限）の授業、または集中講義を一覧にして、選んでもらう
+// 授業の一覧（シラバスと大学の公開時間割を照らし合わせたもの）から、
+// 指定したコマ（曜日・時限）の授業、または集中講義（曜日・時限のない授業）を一覧にして、選んでもらう
 import { DAY_NAMES } from "../constants.js";
 import { loadCatalog } from "../catalog.js";
 import { currentGrade, currentSemester } from "../state.js";
@@ -69,8 +70,9 @@ export function openCourseSearch(target, onSelect) {
       if (gradeCheck.checked && course.grades.length > 0 && !course.grades.includes(grade)) {
         return false;
       }
-      // キーワード：全部の言葉が、科目名・クラス・先生・教室のどこかに入っているか
-      const text = [course.name, course.class, ...course.teachers, ...slot.rooms].join(" ").toLowerCase();
+      // キーワード：全部の言葉が、科目名・クラス・先生・教室・授業コードのどこかに入っているか
+      const text = [course.name, course.class, ...course.teachers, ...slot.rooms, course.code]
+        .join(" ").toLowerCase();
       return words.every((w) => text.includes(w));
     });
 
@@ -99,7 +101,27 @@ export function openCourseSearch(target, onSelect) {
       .filter((s) => s !== "")
       .join("・");
 
+    // 授業コードと、開講区分などの印（例：「jgk0480」「集中講義」「遠隔」）
+    // 「週間授業」はほとんどの授業がそうなので、出さない
+    const meta = document.createElement("span");
+    meta.className = "search-meta";
+    if (course.code) {
+      const code = document.createElement("span");
+      code.className = "search-code";
+      code.textContent = course.code;
+      meta.append(code);
+    }
+    const tags = course.type.filter((t) => t !== "週間授業");
+    if (course.remote) tags.push("遠隔");
+    for (const t of tags) {
+      const tag = document.createElement("span");
+      tag.className = "search-tag";
+      tag.textContent = t;
+      meta.append(tag);
+    }
+
     button.append(name, detail);
+    if (meta.childElementCount > 0) button.append(meta);
     button.addEventListener("click", () => {
       dialog.close();
       onSelect({ course, slot });
@@ -111,16 +133,16 @@ export function openCourseSearch(target, onSelect) {
   keyword.addEventListener("input", renderList);
   gradeCheck.addEventListener("change", renderList);
 
-  // --- 時間割データを読み込む ---
+  // --- 授業の一覧を読み込む ---
   loadCatalog(currentSemester())
     .then((catalog) => {
       if (catalog === null) {
-        status.textContent = "この学期の時間割データはまだありません。";
+        status.textContent = "この学期の授業のデータはまだありません。";
         keyword.disabled = true;
         gradeCheck.disabled = true;
         return;
       }
-      source.textContent = `${catalog.label} の時間割（大学の公開データ）より`;
+      source.textContent = `${catalog.label} のシラバスと時間割（大学の公開データ）より`;
       // 探すものに合う授業を取り出す
       for (const course of catalog.courses) {
         if (target.intensive) {

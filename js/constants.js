@@ -36,11 +36,11 @@ for (const grade of [1, 2, 3, 4]) {
 // 初めて使う人の学期
 export const DEFAULT_TERM = "y1-s1";
 
-// 「授業を探す」で使う時間割データ（大学の公開 Excel から tools/convert_timetable.py で作ったもの）
+// 「授業を探す」で使う授業の一覧（シラバスと大学の公開時間割を、tools/build_catalog.py で照らし合わせて作ったもの）
 // 前期（s1）・後期（s2）ごとに、使うファイルを書く。学年に関係なく、同じファイルを使う
 // 新しい年度のデータを作ったら、ここを書きかえる
 export const CATALOG_FILES = {
-  s2: { file: "data/timetable-2026-s2.json", label: "2026年度 後期" },
+  s2: "data/catalog-2026-s2.json",
 };
 
 // 科目・集中講義・課題の各項目の最大文字数

@@ -717,6 +717,28 @@ body {
   overflow-wrap: anywhere;
 }
 
+/* 授業コードと、開講区分などの印 */
+.search-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.search-code {
+  color: var(--text-sub);
+  font-size: 12px;
+  font-family: ui-monospace, Consolas, monospace;
+}
+
+.search-tag {
+  padding: 0 6px;
+  border-radius: 4px;
+  background: var(--accent-light);
+  color: var(--accent);
+  font-size: 12px;
+}
+
 .search-close {
   margin-top: 12px;
 }

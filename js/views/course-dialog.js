@@ -106,7 +106,8 @@ export function openCourseDialog(day, period, onChange) {
       room: roomInput.value.trim(),
       teacher: teacherInput.value.trim(),
       memo: memoInput.value.trim(),
-      syllabusId: course?.syllabusId ?? "",
+      // 授業コード（「シラバスを見る」で使う）。「授業を探す」で選んだときは、その授業のコード
+      syllabusId: picked ? picked.code : (course?.syllabusId ?? ""),
     };
     if (input.name === "") {
       error.textContent = "科目名を入力してください。";
