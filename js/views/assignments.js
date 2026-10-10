@@ -1,7 +1,11 @@
 // 課題画面（課題の一覧）
 import { state } from "../state.js";
 import { DUE_GROUPS, dueGroup, compareDue, dueText } from "../due.js";
+import { saveAssignment, dataErrorMessage } from "../db.js";
 import { openAssignmentDialog } from "./assignment-dialog.js";
+
+// 「完了済み」を開いているか（ほかのタブに移って戻ってきても、開いたままにするため）
+let doneOpen = false;
 
 // 課題の一覧を container の中に表示する
 export function renderAssignments(container) {
@@ -22,17 +26,21 @@ export function renderAssignments(container) {
   header.append(title, addButton);
   container.append(header);
 
+  const rerender = () => renderAssignments(container);
+  const all = Object.entries(state.assignments);
+
   // 未完了の課題を、締切の近い順に並べる
-  const entries = Object.entries(state.assignments)
+  const entries = all
     .filter(([, a]) => !a.done)
     .sort(([, a], [, b]) => compareDue(a, b));
 
   if (entries.length === 0) {
     const none = document.createElement("p");
     none.className = "placeholder";
-    none.textContent = "課題はありません。「＋ 追加」から登録できます。";
+    none.textContent = all.length === 0
+      ? "課題はありません。「＋ 追加」から登録できます。"
+      : "未完了の課題はありません。";
     container.append(none);
-    return;
   }
 
   // グループ（期限切れ・今日・明日…）ごとに表示する
@@ -48,17 +56,68 @@ export function renderAssignments(container) {
     const list = document.createElement("ul");
     list.className = "assignment-list";
     for (const [id, assignment] of items) {
-      list.append(createAssignmentItem(id, assignment, group.key, () => renderAssignments(container)));
+      list.append(createAssignmentItem(id, assignment, group.key, rerender));
     }
     container.append(heading, list);
   }
+
+  // 完了済みの課題（たたんでおき、押すと開く）。締切が新しい順
+  const done = all
+    .filter(([, a]) => a.done)
+    .sort(([, a], [, b]) => compareDue(b, a));
+  if (done.length > 0) {
+    const details = document.createElement("details");
+    details.className = "done-section";
+    details.open = doneOpen;
+    details.addEventListener("toggle", () => {
+      doneOpen = details.open;
+    });
+
+    const summary = document.createElement("summary");
+    summary.textContent = `完了済み（${done.length}）`;
+
+    const list = document.createElement("ul");
+    list.className = "assignment-list";
+    for (const [id, assignment] of done) {
+      list.append(createAssignmentItem(id, assignment, "done", rerender));
+    }
+    details.append(summary, list);
+    container.append(details);
+  }
 }
 
-// 課題1つ分の行を作る。タップすると編集のダイアログが開く（ホーム画面でも使う）
-//   groupKey：締切のグループ（色を変えるため）
+// 完了／未完了を切り替えて保存する
+// 先に画面を変えて、保存に失敗したら元に戻す（すぐに画面が変わるようにするため）
+async function toggleDone(id, onChange) {
+  const before = state.assignments[id];
+  const after = { ...before, done: !before.done };
+  state.assignments[id] = after;
+  onChange();
+  try {
+    await saveAssignment(state.user.uid, id, after);
+  } catch (e) {
+    state.assignments[id] = before;
+    onChange();
+    alert(dataErrorMessage(e));
+  }
+}
+
+// 課題1つ分の行を作る（ホーム画面でも使う）
+//   左のチェックで完了／未完了を切り替え、それ以外の部分をタップすると編集のダイアログが開く
+//   groupKey：締切のグループ（色を変えるため）。完了済みは "done"
 //   onChange：保存・削除したあとに呼ぶ関数（画面を描き直すため）
 export function createAssignmentItem(id, assignment, groupKey, onChange) {
   const item = document.createElement("li");
+  item.className = `assignment-row due-${groupKey}`;
+
+  // 完了のチェック
+  const check = document.createElement("input");
+  check.type = "checkbox";
+  check.className = "assignment-check";
+  check.checked = assignment.done;
+  check.setAttribute("aria-label", `「${assignment.title}」を${assignment.done ? "未完了に戻す" : "完了にする"}`);
+  check.addEventListener("change", () => toggleDone(id, onChange));
+
   const button = document.createElement("button");
   button.type = "button";
   button.className = `assignment-item due-${groupKey}`;
@@ -74,6 +133,6 @@ export function createAssignmentItem(id, assignment, groupKey, onChange) {
 
   button.append(name, detail);
   button.addEventListener("click", () => openAssignmentDialog(id, onChange));
-  item.append(button);
+  item.append(check, button);
   return item;
 }

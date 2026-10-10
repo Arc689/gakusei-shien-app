@@ -511,10 +511,27 @@ body {
   list-style: none;
 }
 
+/* 1行：左に完了のチェック、右に課題 */
+.assignment-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.assignment-check {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
 .assignment-item {
   display: block;
-  width: 100%;
-  margin-bottom: 8px;
+  flex: 1;
+  min-width: 0; /* 長い課題名で横にはみ出さないようにする */
   padding: 10px 12px;
   border: 1px solid var(--border);
   border-left: 4px solid var(--accent);
@@ -539,6 +556,33 @@ body {
   display: block;
   font-weight: bold;
   overflow-wrap: anywhere;
+}
+
+/* 完了済みの課題は、灰色で取り消し線 */
+.assignment-item.due-done {
+  border-left-color: var(--border);
+  color: var(--text-sub);
+}
+
+.assignment-item.due-done .assignment-title {
+  text-decoration: line-through;
+}
+
+/* 「完了済み」のまとまり（押すと開く） */
+.done-section {
+  margin-top: 24px;
+}
+
+.done-section summary {
+  padding: 8px 0;
+  color: var(--text-sub);
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.done-section .assignment-list {
+  margin-top: 8px;
 }
 
 .assignment-detail {
