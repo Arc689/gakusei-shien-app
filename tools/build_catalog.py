@@ -1,0 +1,255 @@
+# シラバスのデータと時間割のデータを照らし合わせて、アプリで使うファイルを作るプログラム
+#
+# 使い方：
+#   python tools/build_catalog.py data/syllabus-2026-s2.json data/timetable-2026-s2.json
+#
+# 作るもの：
+#   data/catalog-{年度}-{学期}.json            … 「授業を探す」で使う軽い一覧（本文・メールなし）
+#   data/syllabus/{年度}-{学期}/{授業コード}.json … 「シラバスを見る」で、1科目ずつ読み込む詳細
+#
+# アプリを公開すると data/ のファイルは誰でもダウンロードできるので、
+# 本文・メールアドレスを入れるかどうかは、ここ（作るとき）で決める：
+#   --no-sections  … 本文（授業の概要など）を入れない
+#   --with-email   … 先生のメールアドレスを入れる（ふつうは入れない）
+#   --with-graduate … 大学院の科目（授業コードが jgy で始まる）も入れる（ふつうは入れない）
+#
+# 照らし合わせ方（docs/syllabus-scraping-notes.md も参照）：
+#   1. 科目名が同じで、先生が1人以上同じ（空白は無視）で、曜日・時限が1つ以上同じ
+#      （候補が2件以上なら、クラスでしぼる）
+#   2. 1 で決まらなければ、科目名とクラスが同じ（クラスはかっこと空白を無視して比べる）
+#   どちらも、候補がちょうど1件のときだけつなぐ（2件以上なら、つながずに別々の科目のままにする）
+import argparse
+import datetime
+import json
+import os
+import re
+import sys
+
+SEMESTER_LABELS = {"s1": "前期", "s2": "後期"}
+
+# 大学院の科目の授業コードの頭
+GRADUATE_PREFIX = "jgy"
+
+
+def load(path):
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def no_space(text):
+    # 空白をすべて除く（先生の名前の「島康貴」と「島 康貴」を同じものとして比べるため）
+    return re.sub(r"\s", "", text)
+
+
+def same_class(a, b):
+    # クラスが同じか。かっこと空白は無視して比べる（シラバス「テニスA」と時間割「(テニス)A」を同じとみなす）
+    strip = lambda s: re.sub(r"[\s()]", "", s)
+    return strip(a) == strip(b)
+
+
+def slot_set(course):
+    return {(s["day"], s["period"]) for s in course["slots"]}
+
+
+def find_match(syl, timetable):
+    # シラバスの科目 syl に合う、時間割の科目の番号を返す。決まらなければ None
+    #   返す2つ目の値：どの方法で決まったか、または決まらなかった理由
+    same_name = [i for i, t in enumerate(timetable) if t["name"] == syl["name"]]
+    if not same_name:
+        return None, "時間割に同じ科目名がない"
+
+    teachers = {no_space(x) for x in syl["teachers"]}
+    by_teacher_slot = [
+        i for i in same_name
+        if teachers & {no_space(x) for x in timetable[i]["teachers"]}
+        and slot_set(syl) & slot_set(timetable[i])
+    ]
+    if len(by_teacher_slot) == 1:
+        return by_teacher_slot[0], "科目名＋先生＋コマ"
+    if len(by_teacher_slot) > 1:
+        # 候補が2件以上なら、クラスでしぼる（同じ先生・同じコマで、クラスだけちがう授業があるため）
+        narrowed = [i for i in by_teacher_slot if same_class(timetable[i]["class"], syl["class"])]
+        if len(narrowed) == 1:
+            return narrowed[0], "科目名＋先生＋コマ＋クラス"
+        return None, f"候補が{len(by_teacher_slot)}件ある（科目名＋先生＋コマ）"
+
+    by_class = [i for i in same_name if same_class(timetable[i]["class"], syl["class"])]
+    if len(by_class) == 1:
+        return by_class[0], "科目名＋クラス"
+    if len(by_class) > 1:
+        return None, f"候補が{len(by_class)}件ある（科目名＋クラス）"
+    return None, "科目名は同じだが、先生・コマ・クラスが合わない"
+
+
+def catalog_entry(syl=None, tt=None):
+    # 「授業を探す」の一覧の1件を作る
+    #   シラバスと時間割の両方があるとき：名前・先生・開講区分・学年・単位はシラバス、コマと教室は時間割のものを使う
+    #   どちらか片方だけのとき：あるほうの情報だけで作る（教室や授業コードは空になる）
+    if tt is not None:
+        slots = tt["slots"]
+        rooms = tt["rooms"]
+        intensive = tt["intensive"]
+        remote = tt["remote"]
+    else:
+        slots = [{"day": s["day"], "period": s["period"], "rooms": []} for s in syl["slots"]]
+        rooms = []
+        # 曜日・時限がない科目（集中講義・実習など）は、集中講義の欄で探せるようにする
+        intensive = len(slots) == 0
+        remote = False
+
+    base = syl if syl is not None else tt
+    if syl is not None:
+        types = syl["type"]
+    else:
+        types = ["集中講義"] if tt["intensive"] else []
+    grades = (syl["grades"] if syl is not None and syl["grades"] else None) or (tt["grades"] if tt else [])
+    credits = syl["credits"] if syl is not None else tt["credits"]
+
+    return {
+        "code": syl["code"] if syl is not None else "",  # 授業コード。時間割にしかない科目は ""
+        "name": base["name"],
+        "class": base["class"],
+        "teachers": base["teachers"],
+        "type": types,
+        "intensive": intensive,
+        "slots": slots,
+        "rooms": rooms,
+        "grades": grades,
+        "credits": credits,
+        "remote": remote,
+    }
+
+
+# メールアドレスの形（例：xxx@meio-u.ac.jp）。「@1,000円」のような書き方は当てはまらない
+EMAIL_PATTERN = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+EMAIL_REPLACEMENT = "［メールアドレス：大学のシラバス照会で確認してください］"
+
+
+def hide_emails(value):
+    # 文字の中のメールアドレスを伏せる（先生が本文やオフィスアワーに書いていることがあるため）
+    if isinstance(value, str):
+        return EMAIL_PATTERN.sub(EMAIL_REPLACEMENT, value)
+    if isinstance(value, dict):
+        return {k: hide_emails(v) for k, v in value.items()}
+    return value
+
+
+def detail_file(syl, with_sections, with_email):
+    # 「シラバスを見る」で読み込む、1科目の詳細
+    detail = dict(syl.get("detail", {}))
+    if not with_email:
+        detail.pop("email", None)
+        detail = hide_emails(detail)
+    if not with_sections:
+        detail.pop("sections", None)
+    return {
+        "code": syl["code"],
+        "name": syl["name"],
+        "class": syl["class"],
+        "teachers": syl["teachers"],
+        "type": syl["type"],
+        "slots": syl["slots"],
+        "grades": syl["grades"],
+        "credits": syl["credits"],
+        "detail": detail,
+    }
+
+
+def write_json(path, data, indent=None):
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        json.dump(data, f, ensure_ascii=False, indent=indent, separators=None if indent else (",", ":"))
+        f.write("\n")
+
+
+def main():
+    parser = argparse.ArgumentParser(description="シラバスと時間割を照らし合わせて、アプリで使うファイルを作る")
+    parser.add_argument("syllabus", help="シラバスのデータ（例：data/syllabus-2026-s2.json）")
+    parser.add_argument("timetable", help="時間割のデータ（例：data/timetable-2026-s2.json）")
+    parser.add_argument("--no-sections", action="store_true", help="本文を入れない")
+    parser.add_argument("--with-email", action="store_true", help="先生のメールアドレスを入れる")
+    parser.add_argument("--with-graduate", action="store_true", help="大学院の科目も入れる")
+    args = parser.parse_args()
+
+    syllabus = load(args.syllabus)
+    timetable = load(args.timetable)
+    if (syllabus["year"], syllabus["semester"]) != (timetable["year"], timetable["semester"]):
+        sys.exit("シラバスと時間割の年度・学期がちがいます。")
+    year, semester = syllabus["year"], syllabus["semester"]
+    tt_courses = timetable["courses"]
+
+    syl_courses = [
+        c for c in syllabus["courses"]
+        if args.with_graduate or not c["code"].startswith(GRADUATE_PREFIX)
+    ]
+    skipped_graduate = len(syllabus["courses"]) - len(syl_courses)
+
+    # --- 照らし合わせ ---
+    entries = []
+    used_tt = set()      # シラバスとつながった時間割の科目の番号
+    counts = {}          # 決まった方法・決まらなかった理由ごとの件数
+    unmatched = []       # つながらなかったシラバスの科目（報告用）
+    for syl in syl_courses:
+        index, reason = find_match(syl, tt_courses)
+        counts[reason] = counts.get(reason, 0) + 1
+        if index is None:
+            entries.append(catalog_entry(syl=syl))
+            unmatched.append((syl, reason))
+        else:
+            entries.append(catalog_entry(syl=syl, tt=tt_courses[index]))
+            used_tt.add(index)
+
+    # シラバスとつながらなかった時間割の科目も、「授業を探す」に出す
+    tt_only = [t for i, t in enumerate(tt_courses) if i not in used_tt]
+    for t in tt_only:
+        entries.append(catalog_entry(tt=t))
+
+    # 並べ替え：ふつうの科目（月曜1限から順）→ 集中講義、同じなら科目名順
+    def sort_key(c):
+        first = min(((s["day"] or 7), s["period"]) for s in c["slots"]) if c["slots"] else (9, 9)
+        return (c["intensive"], first, c["name"], c["class"])
+    entries.sort(key=sort_key)
+
+    # --- 書き出し ---
+    term = f"{year}-{semester}"
+    catalog_path = os.path.join("data", f"catalog-{term}.json")
+    write_json(catalog_path, {
+        "year": year,
+        "semester": semester,
+        "label": f"{year}年度 {SEMESTER_LABELS[semester]}",
+        "builtAt": datetime.date.today().isoformat(),
+        "sources": {
+            "syllabus": {"collectedAt": syllabus["collectedAt"], "source": syllabus["source"]},
+            "timetable": {"sourceUpdatedAt": timetable["sourceUpdatedAt"], "source": timetable["source"]},
+        },
+        "hasSections": not args.no_sections,
+        "courses": entries,
+    })
+
+    # 詳細は1科目1ファイル。前に作った古いファイルが残らないように、先に消してから作る
+    detail_dir = os.path.join("data", "syllabus", term)
+    os.makedirs(detail_dir, exist_ok=True)
+    for name in os.listdir(detail_dir):
+        if name.endswith(".json"):
+            os.remove(os.path.join(detail_dir, name))
+    for syl in syl_courses:
+        write_json(os.path.join(detail_dir, f"{syl['code']}.json"),
+                   detail_file(syl, not args.no_sections, args.with_email))
+
+    # --- 報告 ---
+    matched = len(syl_courses) - len(unmatched)
+    print(f"書き出しました：{catalog_path}（{len(entries)}件、{os.path.getsize(catalog_path) // 1024}KB）")
+    print(f"           ：{detail_dir}/ に {len(syl_courses)}ファイル")
+    print(f"  本文：{'なし' if args.no_sections else 'あり'}　メールアドレス：{'あり' if args.with_email else 'なし'}"
+          f"　大学院の科目：{'あり' if args.with_graduate else f'なし（{skipped_graduate}件を除いた）'}")
+    print(f"照らし合わせ：シラバス {len(syl_courses)}件のうち {matched}件が時間割とつながった")
+    for reason, n in sorted(counts.items(), key=lambda x: -x[1]):
+        print(f"  - {reason}：{n}件")
+    print(f"時間割にしかない科目：{len(tt_only)}件（授業コードなしで一覧に入れた）")
+    print("つながらなかったシラバスの科目（理由が「同じ科目名がない」以外）：")
+    for syl, reason in unmatched:
+        if reason != "時間割に同じ科目名がない":
+            print(f"  - {syl['code']} {syl['name']}（{syl['class'] or 'クラスなし'}）／{'、'.join(syl['teachers'])}：{reason}")
+
+
+if __name__ == "__main__":
+    main()
