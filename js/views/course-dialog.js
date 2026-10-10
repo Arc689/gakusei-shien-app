@@ -52,13 +52,15 @@ export function openCourseDialog(day, period, onChange) {
   // 新しく登録するときだけ「授業を探す」ボタンを出す
   // 押すと、今選んでいる曜日・時限の授業を、大学の時間割データから探せる
   const searchButton = createButton("🔍 授業を探す", "btn btn-outline btn-search");
+  let picked = null; // 「授業を探す」で選んだ授業（保存のとき、ほかのコマにも登録するかを聞くため）
   searchButton.addEventListener("click", () => {
     openCourseSearch(Number(daySelect.value), Number(periodSelect.value), ({ course: found, slot }) => {
+      picked = found;
       // 選んだ授業の内容を、入力欄に入れる（保存の前に直せる）
       const name = found.class ? `${found.name}（${found.class}）` : found.name;
       nameInput.value = name.slice(0, MAX_LENGTH.name);
       teacherInput.value = found.teachers.join("、").slice(0, MAX_LENGTH.teacher);
-      roomInput.value = slot.rooms.join("、").slice(0, MAX_LENGTH.room);
+      roomInput.value = roomsText(slot.rooms);
       error.textContent = "";
     });
   });
@@ -109,6 +111,14 @@ export function openCourseDialog(day, period, onChange) {
       return;
     }
 
+    // 「授業を探す」で選んだ授業に、ほかのコマ（週2回目や、続けての2コマ目）があれば、
+    // まとめて登録するかを聞く
+    const otherSlots = otherSlotsOf(picked, input.day, input.period);
+    const addOthers = otherSlots.length > 0 && confirm(
+      `この授業は ${slotsText(otherSlots)} にもあります。\nまとめて登録しますか？\n`
+      + `（「キャンセル」を押すと、${slotsText([input])} だけ登録します）`,
+    );
+
     setBusy(true);
     error.textContent = "";
     try {
@@ -116,12 +126,17 @@ export function openCourseDialog(day, period, onChange) {
       // アプリの中の科目一覧も更新する（もう一度読み込まなくてよいように）
       if (oldId !== null) delete state.courses[oldId];
       state.courses[newId] = input;
-      dialog.close();
-      onChange();
     } catch (e) {
       error.textContent = dataErrorMessage(e);
       setBusy(false);
+      return;
     }
+
+    if (addOthers) {
+      await saveOtherSlots(input, otherSlots);
+    }
+    dialog.close();
+    onChange();
   });
 
   // 削除
@@ -145,6 +160,65 @@ export function openCourseDialog(day, period, onChange) {
 
   // モーダル（後ろの画面を操作できない状態）で開く
   dialog.showModal();
+}
+
+// ===== 「授業を探す」で選んだ授業を、ほかのコマにも登録する =====
+
+// 選んだ授業の、今登録するコマ以外のコマを返す
+// （今登録するコマが、その授業のコマでないとき＝曜日・時限を変えたときは、何も返さない）
+function otherSlotsOf(found, day, period) {
+  if (!found) return [];
+  const isSame = (s) => s.day === day && s.period === period;
+  if (!found.slots.some(isSame)) return [];
+  return found.slots.filter((s) => !isSame(s));
+}
+
+// 教室の一覧を、教室の欄に入る長さの文字にする
+// 入りきらないときは、入るところまで並べて「ほか」を付ける
+//   例：「第2講義棟 301室(PC教室)、第2講義棟 302室(PC教室) ほか」
+function roomsText(rooms) {
+  let text = "";
+  for (let i = 0; i < rooms.length; i++) {
+    const next = text === "" ? rooms[i] : `${text}、${rooms[i]}`;
+    const more = i < rooms.length - 1 ? " ほか" : ""; // まだ残りがあれば「ほか」が付く
+    if ((next + more).length > MAX_LENGTH.room) {
+      return text === "" ? rooms[i].slice(0, MAX_LENGTH.room) : `${text} ほか`;
+    }
+    text = next;
+  }
+  return text;
+}
+
+// コマの一覧を文字にする（例：「木曜5限・金曜1限」）
+function slotsText(slots) {
+  return slots.map((s) => `${DAY_NAMES[s.day]}曜${s.period}限`).join("・");
+}
+
+// ほかのコマにも登録する。教室はそのコマのものにする
+// すでに科目が入っているコマには登録せず、最後にまとめて知らせる
+async function saveOtherSlots(input, slots) {
+  const skipped = [];
+  for (const s of slots) {
+    const course = {
+      ...input,
+      day: s.day,
+      period: s.period,
+      room: roomsText(s.rooms),
+    };
+    try {
+      const id = await saveCourse(state.user.uid, state.settings.currentTerm, null, course);
+      state.courses[id] = course;
+    } catch (e) {
+      if (e.code !== "slot-taken") {
+        alert(`${slotsText([s])} の登録に失敗しました。${dataErrorMessage(e)}`);
+        return;
+      }
+      skipped.push(s);
+    }
+  }
+  if (skipped.length > 0) {
+    alert(`${slotsText(skipped)} には、すでに科目が登録されているので、登録しませんでした。`);
+  }
 }
 
 // ===== 部品を作る関数 =====
