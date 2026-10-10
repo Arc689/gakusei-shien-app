@@ -7,6 +7,7 @@ import {
   courseNameText, teachersText, roomsText,
 } from "./form-parts.js";
 import { openCourseSearch } from "./course-search-dialog.js";
+import { openSyllabusDialog } from "./syllabus-dialog.js";
 
 // ダイアログを開く
 //   id：編集するときはその集中講義の ID、新しく登録するときは null
@@ -60,9 +61,14 @@ export function openIntensiveDialog(id, onChange) {
     });
   });
 
+  // 授業コードがある集中講義を編集するときは「シラバスを見る」ボタンを出す
+  const syllabusButton = createButton("📄 シラバスを見る", "btn btn-outline btn-search");
+  syllabusButton.addEventListener("click", () => openSyllabusDialog(intensive.syllabusId));
+  const topButton = isEdit ? (intensive.syllabusId ? [syllabusButton] : []) : [searchButton];
+
   form.append(
     title,
-    ...(isEdit ? [] : [searchButton]),
+    ...topButton,
     createField("科目名（必須）", nameInput),
     createField("日程", scheduleInput),
     createField("教室", roomInput),

@@ -739,6 +739,75 @@ body {
   font-size: 12px;
 }
 
+/* 「シラバス」ボタンがある行：左に授業、右にボタン */
+.search-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.search-row .search-item {
+  flex: 1;
+  min-width: 0;
+  border-bottom: none;
+}
+
+.search-syllabus {
+  flex-shrink: 0;
+  padding: 6px 8px;
+  font-size: 12px;
+}
+
+/* ===== シラバスを見る ===== */
+.syllabus-dialog {
+  overflow-y: auto; /* 本文が長いので、小窓の中でスクロールする */
+}
+
+/* 基本の情報：左に見出し、右に値 */
+.syllabus-info {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 12px;
+  margin: 0 0 16px;
+  font-size: 14px;
+}
+
+.syllabus-info dt {
+  color: var(--text-sub);
+}
+
+.syllabus-info dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.syllabus-sections h3 {
+  margin: 16px 0 4px;
+  padding-left: 8px;
+  border-left: 3px solid var(--accent);
+  font-size: 14px;
+}
+
+.syllabus-sections p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap; /* シラバスの改行をそのまま表示する */
+}
+
+.syllabus-site {
+  margin: 16px 0 0;
+  font-size: 13px;
+  color: var(--text-sub);
+}
+
+.syllabus-site a {
+  color: var(--accent);
+}
+
 .search-close {
   margin-top: 12px;
 }

@@ -7,6 +7,7 @@ import {
   courseNameText, teachersText, roomsText,
 } from "./form-parts.js";
 import { openCourseSearch } from "./course-search-dialog.js";
+import { openSyllabusDialog } from "./syllabus-dialog.js";
 
 // ダイアログを開く
 //   day, period：タップしたマスの曜日と時限
@@ -68,9 +69,14 @@ export function openCourseDialog(day, period, onChange) {
     });
   });
 
+  // 授業コードがある科目を編集するときは「シラバスを見る」ボタンを出す
+  const syllabusButton = createButton("📄 シラバスを見る", "btn btn-outline btn-search");
+  syllabusButton.addEventListener("click", () => openSyllabusDialog(course.syllabusId));
+  const topButton = isEdit ? (course.syllabusId ? [syllabusButton] : []) : [searchButton];
+
   form.append(
     title,
-    ...(isEdit ? [] : [searchButton]),
+    ...topButton,
     createField("科目名（必須）", nameInput),
     dayPeriodRow,
     createField("教室", roomInput),

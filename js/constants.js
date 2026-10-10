@@ -36,12 +36,17 @@ for (const grade of [1, 2, 3, 4]) {
 // 初めて使う人の学期
 export const DEFAULT_TERM = "y1-s1";
 
-// 「授業を探す」で使う授業の一覧（シラバスと大学の公開時間割を、tools/build_catalog.py で照らし合わせて作ったもの）
-// 前期（s1）・後期（s2）ごとに、使うファイルを書く。学年に関係なく、同じファイルを使う
+// 「授業を探す」「シラバスを見る」で使うファイル（tools/build_catalog.py で作ったもの）
+// 前期（s1）・後期（s2）ごとに書く。学年に関係なく、同じファイルを使う
+//   catalog：授業の一覧（シラバスと大学の公開時間割を照らし合わせたもの）
+//   syllabusDir：シラバスの詳細が1科目1ファイルで入っているフォルダ（ファイル名は「授業コード.json」）
 // 新しい年度のデータを作ったら、ここを書きかえる
 export const CATALOG_FILES = {
-  s2: "data/catalog-2026-s2.json",
+  s2: { catalog: "data/catalog-2026-s2.json", syllabusDir: "data/syllabus/2026-s2" },
 };
+
+// 大学のシラバス照会のページ（アプリにない情報は、ここで見てもらう）
+export const SYLLABUS_SITE_URL = "https://mup.meio-u.ac.jp/uprx/up/pk/pky001/Pky00101.xhtml?guestlogin=Kmh006";
 
 // 科目・集中講義・課題の各項目の最大文字数
 // ※ firestore.rules にも同じ数字を書いている。変えるときは両方直す

@@ -5,6 +5,7 @@ import { DAY_NAMES } from "../constants.js";
 import { loadCatalog } from "../catalog.js";
 import { currentGrade, currentSemester } from "../state.js";
 import { createButton } from "./form-parts.js";
+import { openSyllabusDialog } from "./syllabus-dialog.js";
 
 // ダイアログを開く
 //   target：何を探すか
@@ -127,6 +128,15 @@ export function openCourseSearch(target, onSelect) {
       onSelect({ course, slot });
     });
     item.append(button);
+
+    // 授業コードがある授業には、右に「シラバス」ボタンを付ける（選ぶ前に中身を確かめられる）
+    if (course.code) {
+      item.className = "search-row";
+      const syllabusButton = createButton("シラバス", "btn-small search-syllabus");
+      syllabusButton.setAttribute("aria-label", `${name.textContent}のシラバスを見る`);
+      syllabusButton.addEventListener("click", () => openSyllabusDialog(course.code));
+      item.append(syllabusButton);
+    }
     return item;
   }
 
