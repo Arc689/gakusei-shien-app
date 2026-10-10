@@ -70,6 +70,22 @@ JavaScript の import / export を使っているので、ファイルをダブ�
 
 `firestore.rules` を変えたら、上の「セキュリティルールを反映する」をやり直してください。
 
+## 時間割データ（大学の公開 Excel）を作り直す
+
+大学のホームページで公開されている時間割の Excel から、`data/timetable-{年度}-{学期}.json` を作ります。
+学期が変わったときや、大学が Excel を更新したときに行います（Python と openpyxl が必要）。
+
+1. 大学のホームページから時間割の Excel をダウンロードし、`教室/` に置く（`教室/` は Git に入らない）
+2. 次を実行する（ファイル名・更新日は、そのときのものに変える）
+
+   ```
+   python tools/convert_timetable.py 教室/【R8年度後学期時間割】.xlsx data/timetable-2026-s2.json --source-updated 2026-10-07
+   ```
+
+3. 「確認してほしいこと」が出たら、元の Excel を見て確認する
+   - 「同時履修時限と合いません」は、元の Excel の書き方のゆれや誤りで出ることが多い。
+     実際の行（曜日・時限・教室）のほうを正しいものとして使っている
+
 ## うまく動かないとき
 
 | 症状 | 確認すること |
@@ -102,6 +118,8 @@ JavaScript の import / export を使っているので、ファイルをダブ�
 | `js/views/form-parts.js` | 小窓の入力欄やボタンを作る、共通の部品 |
 | `docs/syllabus-format.md` | シラバスのデータの型（メンバー向け） |
 | `tools/check_syllabus.py` | シラバスのデータが型どおりかをチェックする |
+| `tools/convert_timetable.py` | 大学の公開している時間割の Excel を JSON に変換する |
+| `data/timetable-2026-s2.json` | 2026年度後期の時間割（上のプログラムで作ったもの） |
 | `js/views/assignments.js` | 課題（準備中） |
 | `js/views/settings.js` | 設定（土日の表示、ログアウト） |
 | `firestore.rules` | Firestore のセキュリティルール |
