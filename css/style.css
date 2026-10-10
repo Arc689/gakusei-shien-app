@@ -810,7 +810,10 @@ body {
   color: var(--accent);
 }
 
+/* 「授業を探す」「シラバスを見る」の「閉じる」ボタン：小窓の横幅いっぱいにする */
 .search-close {
+  display: block;
+  width: 100%;
   margin-top: 12px;
 }
 
