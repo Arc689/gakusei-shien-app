@@ -1,7 +1,9 @@
 # Firebaseの本物の設定値（各自のPCだけに置き、Gitには入れない）
 js/firebase-config.js
 
-# 学内向けの資料（教室の割り当ての Excel など）。Git には入れない
+# 大学が公開している時間割の Excel など（元のファイル）。Git には入れない
+# 取得元：https://www.meio-u.ac.jp/student/assets/r8_jikanwari_1006.xlsx
+# 大学のサイトからいつでも取れるので、Git には変換した JSON（data/）だけを入れる
 教室/
 
 # Claude Code の個人用の設定
