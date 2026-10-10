@@ -1,6 +1,11 @@
-// ホーム画面（今日の授業の一覧）
+// ホーム画面（今日の授業と、締切が近い課題）
 import { DAY_NAMES, PERIODS, TERMS } from "../constants.js";
 import { state, visibleDays, visiblePeriods } from "../state.js";
+import { dueGroup, compareDue } from "../due.js";
+import { createAssignmentItem } from "./assignments.js";
+
+// ホームに出す課題のグループ（期限切れ・今日・明日）
+const HOME_DUE_GROUPS = ["overdue", "today", "tomorrow"];
 
 // ホーム画面を container の中に表示する
 export function renderHome(container) {
@@ -19,15 +24,22 @@ export function renderHome(container) {
   term.className = "today-term";
   term.textContent = TERMS.find((t) => t.id === state.settings.currentTerm)?.label ?? "";
 
-  container.append(heading, term);
+  container.append(
+    heading,
+    term,
+    createCoursesSection(day),
+    createAssignmentsSection(today, () => renderHome(container)),
+  );
+}
 
+// --- 今日の授業 ---
+function createCoursesSection(day) {
   const courses = todayCourses(day);
   if (courses.length === 0) {
     const none = document.createElement("p");
-    none.className = "placeholder";
+    none.className = "home-none";
     none.textContent = "今日の授業はありません";
-    container.append(none);
-    return;
+    return none;
   }
 
   // 授業の一覧
@@ -36,7 +48,44 @@ export function renderHome(container) {
   for (const course of courses) {
     list.append(createItem(course));
   }
-  container.append(list);
+  return list;
+}
+
+// --- 締切が近い課題（期限切れ・今日・明日の、未完了の課題） ---
+//   onChange：課題を完了にしたり編集したりしたあとに呼ぶ関数（ホームを描き直すため）
+function createAssignmentsSection(now, onChange) {
+  const section = document.createElement("section");
+  section.className = "home-assignments";
+
+  const title = document.createElement("h2");
+  title.textContent = "締切が近い課題";
+  section.append(title);
+
+  const entries = Object.entries(state.assignments)
+    .filter(([, a]) => !a.done && HOME_DUE_GROUPS.includes(dueGroup(a, now)))
+    .sort(([, a], [, b]) => compareDue(a, b));
+
+  if (entries.length === 0) {
+    const none = document.createElement("p");
+    none.className = "home-none";
+    none.textContent = "期限切れ・今日・明日が締切の課題はありません";
+    section.append(none);
+  } else {
+    const list = document.createElement("ul");
+    list.className = "assignment-list";
+    for (const [id, assignment] of entries) {
+      list.append(createAssignmentItem(id, assignment, dueGroup(assignment, now), onChange));
+    }
+    section.append(list);
+  }
+
+  // 課題タブへのリンク
+  const link = document.createElement("a");
+  link.className = "home-more";
+  link.href = "#assignments";
+  link.textContent = "すべての課題を見る";
+  section.append(link);
+  return section;
 }
 
 // 今日の授業を、時限の順に並べて返す
