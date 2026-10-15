@@ -1,11 +1,69 @@
 // 設定画面（右上の歯車から開く）
 import { logout, confirmIdentity, deleteLoginAccount, loginErrorMessage } from "../auth.js";
 import { saveSettings, deleteAllUserData, dataErrorMessage } from "../db.js";
-import { state } from "../state.js";
+import { state, normalizeItems } from "../state.js";
+import { MAX_LENGTH } from "../constants.js";
+import { createTextArea } from "./form-parts.js";
 
 export function renderSettings(container) {
   container.replaceChildren(); // 前に表示していた中身を消す
-  container.append(createDisplaySection(), createAccountSection(), createDeleteSection());
+  container.append(
+    createDisplaySection(),
+    createCommonItemsSection(),
+    createAccountSection(),
+    createDeleteSection(),
+  );
+}
+
+// --- いつもの持ち物（授業がある日は毎日、ホームの「持ち物」に出る） ---
+// 文字を入力する欄なので、スイッチのようにすぐ保存せず、「保存」ボタンを押したときに保存する
+function createCommonItemsSection() {
+  const section = document.createElement("div");
+  section.className = "settings-section";
+
+  const title = document.createElement("h2");
+  title.textContent = "いつもの持ち物";
+
+  const text = document.createElement("p");
+  text.className = "delete-text";
+  text.textContent = "授業がある日は毎日、ホームの「持ち物」に出ます。1行に1つ書いてください。";
+
+  const input = createTextArea(state.settings.commonItems, MAX_LENGTH.items);
+  input.className = "common-items-input";
+  input.placeholder = "（例）\n学生証\nPC\n充電器";
+  input.setAttribute("aria-label", "いつもの持ち物（1行に1つ）");
+
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "btn-small";
+  button.textContent = "保存";
+
+  // 保存の結果を出す場所（「保存しました」・エラー）
+  const status = document.createElement("p");
+  status.className = "common-items-status";
+  status.setAttribute("role", "status");
+
+  button.addEventListener("click", async () => {
+    const before = state.settings;
+    state.settings = { ...before, commonItems: normalizeItems(input.value) };
+    button.disabled = true;
+    status.textContent = "";
+    status.classList.remove("error-text");
+    try {
+      await saveSettings(state.user.uid, state.settings);
+      input.value = state.settings.commonItems; // 空の行や重なりを消した形を見せる
+      status.textContent = "保存しました";
+    } catch (e) {
+      state.settings = before; // 保存に失敗したら元に戻す
+      status.textContent = dataErrorMessage(e);
+      status.classList.add("error-text");
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  section.append(title, text, input, button, status);
+  return section;
 }
 
 // --- データの削除（このアプリをやめるとき） ---

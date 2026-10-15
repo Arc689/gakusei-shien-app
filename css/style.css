@@ -256,6 +256,28 @@ body {
   opacity: 0.6;
 }
 
+/* いつもの持ち物 */
+.common-items-input {
+  display: block;
+  width: 100%;
+  margin-bottom: 8px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font: inherit;
+}
+
+.common-items-status {
+  min-height: 1.5em;
+  margin: 6px 0 0;
+  color: var(--text-sub);
+  font-size: 13px;
+}
+
+.common-items-status.error-text {
+  color: var(--danger);
+}
+
 /* 設定画面のリンク（プライバシーポリシー） */
 .settings-link {
   margin: 16px 0 0;
