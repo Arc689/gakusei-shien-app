@@ -29,5 +29,13 @@ export function renderLogin(container) {
     }
   });
 
-  container.replaceChildren(title, button, error);
+  // ログインの前に読めるように、プライバシーポリシーへのリンクを出す
+  const note = document.createElement("p");
+  note.className = "login-note";
+  const link = document.createElement("a");
+  link.href = "privacy.html";
+  link.textContent = "プライバシーポリシー";
+  note.append("ログインすると、", link, "に同意したものとします。");
+
+  container.replaceChildren(title, button, error, note);
 }

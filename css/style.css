@@ -25,6 +25,42 @@ body {
   line-height: 1.5;
 }
 
+/* ===== 文章のページ（プライバシーポリシーなど） ===== */
+.doc-page {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 16px 16px 48px;
+  line-height: 1.8;
+}
+
+.doc-page h1 {
+  font-size: 22px;
+}
+
+.doc-page h2 {
+  margin-top: 28px;
+  font-size: 17px;
+}
+
+.doc-page a {
+  color: var(--accent);
+}
+
+.doc-page ul {
+  padding-left: 1.4em;
+}
+
+.doc-date {
+  margin-top: 32px;
+  color: var(--text-sub);
+}
+
+/* チームで決めて書きかえるところ（書きかえたら class="todo" を外す） */
+.todo {
+  background: #fff3bf;
+  font-weight: bold;
+}
+
 /* ===== 上の見出し ===== */
 .app-header {
   position: sticky;
@@ -187,6 +223,24 @@ body {
 
 .switch:disabled {
   opacity: 0.6;
+}
+
+/* 設定画面のリンク（プライバシーポリシー） */
+.settings-link {
+  margin: 16px 0 0;
+  font-size: 14px;
+}
+
+.settings-link a,
+.login-note a {
+  color: var(--accent);
+}
+
+/* ログイン画面の注意書き */
+.login-note {
+  margin: 0;
+  color: var(--text-sub);
+  font-size: 13px;
 }
 
 /* データの削除 */

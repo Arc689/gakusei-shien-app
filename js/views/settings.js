@@ -165,6 +165,14 @@ function createAccountSection() {
     // ログアウトすると、app.js がログイン画面に切り替える
   });
 
-  section.append(title, name, email, logoutButton);
+  // プライバシーポリシーへのリンク
+  const privacy = document.createElement("p");
+  privacy.className = "settings-link";
+  const link = document.createElement("a");
+  link.href = "privacy.html";
+  link.textContent = "プライバシーポリシー";
+  privacy.append(link);
+
+  section.append(title, name, email, logoutButton, privacy);
   return section;
 }
