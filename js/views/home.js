@@ -1,8 +1,9 @@
-// ホーム画面（今日の授業と、締切が近い課題）
+// ホーム画面（今日の授業、持ち物、締切が近い課題）
 import { DAY_NAMES, PERIODS, TERMS } from "../constants.js";
-import { state, visibleDays, visiblePeriods } from "../state.js";
+import { state, coursesOfDay } from "../state.js";
 import { dueGroup, compareDue } from "../due.js";
 import { createAssignmentItem } from "./assignments.js";
+import { createItemsSection } from "./home-items.js";
 
 // ホームに出す課題のグループ（期限切れ・今日・明日）
 const HOME_DUE_GROUPS = ["overdue", "today", "tomorrow"];
@@ -28,13 +29,14 @@ export function renderHome(container) {
     heading,
     term,
     createCoursesSection(day),
+    createItemsSection(today, () => renderHome(container)),
     createAssignmentsSection(today, () => renderHome(container)),
   );
 }
 
 // --- 今日の授業 ---
 function createCoursesSection(day) {
-  const courses = todayCourses(day);
+  const courses = coursesOfDay(day);
   if (courses.length === 0) {
     const none = document.createElement("p");
     none.className = "home-none";
@@ -86,16 +88,6 @@ function createAssignmentsSection(now, onChange) {
   link.textContent = "すべての課題を見る";
   section.append(link);
   return section;
-}
-
-// 今日の授業を、時限の順に並べて返す
-// 表示がOFFの曜日（土日）や時限（6限・7限）の授業は、ないものとして扱う
-function todayCourses(day) {
-  if (!visibleDays().includes(day)) return [];
-  const periods = visiblePeriods().map((p) => p.period);
-  return Object.values(state.courses)
-    .filter((course) => course.day === day && periods.includes(course.period))
-    .sort((a, b) => a.period - b.period);
 }
 
 // 授業1つ分の行を作る（時限と時間、科目名、教室）

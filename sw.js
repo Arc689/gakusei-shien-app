@@ -42,6 +42,7 @@ const APP_FILES = [
   "js/views/course-search-dialog.js",
   "js/views/form-parts.js",
   "js/views/home.js",
+  "js/views/home-items.js",
   "js/views/intensive-dialog.js",
   "js/views/login.js",
   "js/views/settings.js",

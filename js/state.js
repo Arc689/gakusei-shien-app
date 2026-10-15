@@ -30,6 +30,16 @@ export function currentSemester() {
   return state.settings.currentTerm.match(/(s\d)$/)[1];
 }
 
+// その曜日の授業を、時限の順に並べて返す（ホームの「今日の授業」と「持ち物」で使う）
+// 表示がOFFの曜日（土日）や時限（6限・7限）の授業は、ないものとして扱う
+export function coursesOfDay(day) {
+  if (!visibleDays().includes(day)) return [];
+  const periods = visiblePeriods().map((p) => p.period);
+  return Object.values(state.courses)
+    .filter((course) => course.day === day && periods.includes(course.period))
+    .sort((a, b) => a.period - b.period);
+}
+
 // 持ち物の文字（1行に1つ）を、そろえた形にする
 //   前後の空白と空の行を消し、同じものは1つにする。例：" 運動靴\n\nタオル\n運動靴" → "運動靴\nタオル"
 export function normalizeItems(text) {
