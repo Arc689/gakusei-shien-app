@@ -194,7 +194,7 @@ python tools/build_catalog.py data/syllabus-2026-s2.json data/timetable-2026-s2.
 | ファイル | 役割 |
 |---|---|
 | `index.html` | 画面は1枚。中身を JavaScript で切り替える |
-| `privacy.html` | プライバシーポリシー（ログインしていなくても読める別のページ）。【 】（`class="todo"`）の部分はチームで決めて書きかえる |
+| `privacy.html` | プライバシーポリシー（ログインしていなくても読める別のページ）。問い合わせ先：gakuseishien.app@gmail.com。内容を変えたら「決めた日」も書きかえる |
 | `css/style.css` | 見た目 |
 | `js/app.js` | 起動、ログイン状態に合わせた画面の切り替え、タブ（URL の `#home` など）による切り替え |
 | `js/constants.js` | 時限の時間・曜日名・学期の一覧・文字数の上限 |
