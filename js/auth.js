@@ -5,6 +5,8 @@ import {
   signInWithPopup,
   signOut,
   onAuthStateChanged,
+  reauthenticateWithPopup,
+  deleteUser,
 } from "./firebase.js";
 
 // ログイン状態が変わるたびに callback を呼ぶ
@@ -27,6 +29,21 @@ export async function logout() {
   await signOut(auth);
 }
 
+// 本人かどうかを、もう一度 Google でログインして確かめる
+// （ログインの記録を消すような大事な操作の前に、Firebase がこれを求める）
+// ボタンを押した直後に呼ぶこと（時間がたつと、ブラウザにポップアップを止められることがある）
+export async function confirmIdentity() {
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: "select_account" });
+  await reauthenticateWithPopup(auth.currentUser, provider);
+}
+
+// Firebase に残っているログインの記録（Google アカウントの名前・メールアドレスなど）を消す
+// 消すと、自動でログアウトした状態になる
+export async function deleteLoginAccount() {
+  await deleteUser(auth.currentUser);
+}
+
 // ログインに失敗したときのエラーを、日本語のメッセージに変える
 export function loginErrorMessage(error) {
   switch (error.code) {
@@ -39,6 +56,8 @@ export function loginErrorMessage(error) {
       return "このアドレスからはログインできません。http://localhost:8000 で開いているか確認してください。";
     case "auth/network-request-failed":
       return "通信に失敗しました。インターネットの接続を確認してください。";
+    case "auth/user-mismatch":
+      return "今ログインしているのとは別の Google アカウントが選ばれました。同じアカウントを選んでください。";
     default:
       return `ログインに失敗しました（${error.code ?? "原因不明"}）。`;
   }

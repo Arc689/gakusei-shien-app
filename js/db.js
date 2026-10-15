@@ -18,6 +18,7 @@ import {
   deleteDoc,
   runTransaction,
   serverTimestamp,
+  writeBatch,
 } from "./firebase.js";
 import { DEFAULT_SETTINGS, courseId } from "./state.js";
 import { TERMS } from "./constants.js";
@@ -248,6 +249,32 @@ export async function saveAssignment(uid, id, assignment) {
 // 課題を削除する
 export async function deleteAssignment(uid, id) {
   await deleteDoc(doc(assignmentsRef(uid), id));
+}
+
+// ===== 自分のデータを全部消す =====
+
+// その人のデータを全部消す（設定、全学期の時間割と集中講義、課題）
+// Firestore には、ブラウザから「どんな学期のフォルダがあるか」を調べる機能がないので、
+// 決まっている8つの学期（TERMS）を1つずつ見て消す
+export async function deleteAllUserData(uid) {
+  const refs = [];
+  for (const term of TERMS) {
+    for (const name of ["courses", "intensives"]) {
+      const snapshot = await getDocs(collection(db, "users", uid, "terms", term.id, name));
+      refs.push(...snapshot.docs.map((d) => d.ref));
+    }
+  }
+  const assignments = await getDocs(assignmentsRef(uid));
+  refs.push(...assignments.docs.map((d) => d.ref));
+  refs.push(userDocRef(uid)); // 最後に設定
+
+  // まとめて消す（1回にまとめられるのは500件までなので、分けて送る）
+  for (let i = 0; i < refs.length; i += 500) {
+    const batch = writeBatch(db);
+    for (const ref of refs.slice(i, i + 500)) batch.delete(ref);
+    await batch.commit();
+  }
+  return refs.length;
 }
 
 // ===== エラー =====

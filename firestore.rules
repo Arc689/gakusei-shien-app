@@ -97,7 +97,8 @@ service cloud.firestore {
     match /users/{uid} {
       allow read: if isOwner(uid);
       allow create, update: if isOwner(uid) && isValidSettings(request.resource.data);
-      // 削除は今は使わないので許可しない
+      // 削除は「データをすべて削除する」で使う（本人だけ）
+      allow delete: if isOwner(uid);
 
       // users/{uid}/terms/{termId}/courses/{courseId}：その人の、その学期の科目
       match /terms/{termId}/courses/{courseId} {

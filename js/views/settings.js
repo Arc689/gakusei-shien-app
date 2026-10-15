@@ -1,11 +1,82 @@
 // 設定画面（右上の歯車から開く）
-import { logout } from "../auth.js";
-import { saveSettings, dataErrorMessage } from "../db.js";
+import { logout, confirmIdentity, deleteLoginAccount, loginErrorMessage } from "../auth.js";
+import { saveSettings, deleteAllUserData, dataErrorMessage } from "../db.js";
 import { state } from "../state.js";
 
 export function renderSettings(container) {
   container.replaceChildren(); // 前に表示していた中身を消す
-  container.append(createDisplaySection(), createAccountSection());
+  container.append(createDisplaySection(), createAccountSection(), createDeleteSection());
+}
+
+// --- データの削除（このアプリをやめるとき） ---
+// 消すもの：Firestore のデータ全部（設定・時間割・集中講義・課題）と、Firebase に残るログインの記録
+// 消す前に、もう一度 Google でログインして本人か確かめる
+function createDeleteSection() {
+  const section = document.createElement("div");
+  section.className = "settings-section delete-section";
+
+  const title = document.createElement("h2");
+  title.textContent = "データの削除";
+
+  const text = document.createElement("p");
+  text.className = "delete-text";
+  text.textContent = "このアプリに保存した、すべての学期の時間割・集中講義・課題・設定と、"
+    + "ログインの記録（Google アカウントの名前・メールアドレス）を削除します。削除すると元に戻せません。"
+    + "削除の前に、もう一度 Google アカウントを選んでもらいます。";
+
+  // 確認のチェック。チェックを入れたときだけ、削除のボタンを押せる
+  const confirmLabel = document.createElement("label");
+  confirmLabel.className = "delete-confirm";
+  const check = document.createElement("input");
+  check.type = "checkbox";
+  confirmLabel.append(check, "元に戻せないことを理解しました");
+
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "btn btn-danger";
+  button.textContent = "データをすべて削除する";
+  button.disabled = true;
+  check.addEventListener("change", () => {
+    button.disabled = !check.checked;
+  });
+
+  // 進み具合やエラーを出す場所
+  const status = document.createElement("p");
+  status.className = "error-text";
+  status.setAttribute("role", "alert");
+
+  button.addEventListener("click", async () => {
+    button.disabled = true;
+    check.disabled = true;
+    status.textContent = "";
+
+    // ① 本人の確認（ボタンを押した直後にポップアップを開く）
+    try {
+      await confirmIdentity();
+    } catch (e) {
+      status.textContent = loginErrorMessage(e);
+      button.disabled = false;
+      check.disabled = false;
+      return;
+    }
+
+    // ② データを消す → ③ ログインの記録を消す（消すと自動でログイン画面に戻る）
+    // データはログインしていないと消せないので、この順番にする
+    try {
+      status.textContent = "削除しています…";
+      await deleteAllUserData(state.user.uid);
+      await deleteLoginAccount();
+      alert("データをすべて削除しました。ご利用ありがとうございました。");
+    } catch (e) {
+      console.error(e);
+      status.textContent = `削除の途中で失敗しました。もう一度試してください。（${e.code ?? "原因不明"}）`;
+      button.disabled = false;
+      check.disabled = false;
+    }
+  });
+
+  section.append(title, text, confirmLabel, button, status);
+  return section;
 }
 
 // --- 時間割の表示（土曜・日曜、6限・7限のON/OFF） ---
