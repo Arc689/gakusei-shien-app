@@ -9,7 +9,7 @@
 //
 // このファイル（sw.js）を書きかえて公開すると、アプリに「新しいバージョンがあります［更新］」が出る。
 // このファイルを書きかえたときは、CACHE_VERSION も上げる（古い保存を消すため）
-const CACHE_VERSION = "v1";
+const CACHE_VERSION = "v2";
 const APP_CACHE = `app-${CACHE_VERSION}`;    // アプリのファイル
 const DATA_CACHE = `data-${CACHE_VERSION}`;  // 授業のデータ（data/ の中）
 const LIB_CACHE = "firebase-lib";            // Firebase のプログラム（中身が変わらないので版は付けない）
@@ -104,10 +104,18 @@ async function cacheFirst(request, cacheName) {
   return response;
 }
 
+// ネットからファイルを取る。ブラウザが前に取っておいたもの（HTTP のキャッシュ）をそのまま使わず、
+// 変わっていないかを必ずサーバーに確かめる（cache: "no-cache"）
+function fetchFresh(request) {
+  // ページを開くときの request には設定を足せないので、URL だけで取りにいく
+  if (request.mode === "navigate") return fetch(request.url, { cache: "no-cache" });
+  return fetch(new Request(request, { cache: "no-cache" }));
+}
+
 // 最新をネットから取る（取れたら保存しておく）。つながらないか、時間がかかりすぎたら、保存したものを使う
 async function networkFirst(request, cacheName) {
   const cache = await caches.open(cacheName);
-  const network = fetch(request).then((response) => {
+  const network = fetchFresh(request).then((response) => {
     if (response.ok) cache.put(request, response.clone());
     return response;
   });

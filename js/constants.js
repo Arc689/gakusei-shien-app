@@ -57,4 +57,5 @@ export const MAX_LENGTH = {
   memo: 500,
   schedule: 100, // 集中講義の日程
   assignmentTitle: 100, // 課題名
+  items: 300, // 持ち物（1行に1つ。授業ごとの持ち物と、いつもの持ち物）
 };

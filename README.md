@@ -232,8 +232,8 @@ python tools/build_catalog.py data/syllabus-2026-s2.json data/timetable-2026-s2.
 
 | 場所 | 中身 |
 |---|---|
-| `users/{uid}` | 設定：`showSaturday`, `showSunday`, `showPeriod6`, `showPeriod7`（true / false。全学期共通）, `currentTerm`（今の学期） |
-| `users/{uid}/terms/{学期}/courses/{曜日-時限}` | 科目：`name`, `day`（0=日〜6=土）, `period`（1〜7）, `room`, `teacher`, `memo`, `syllabusId`, `createdAt`, `updatedAt` |
+| `users/{uid}` | 設定：`showSaturday`, `showSunday`, `showPeriod6`, `showPeriod7`（true / false。全学期共通）, `currentTerm`（今の学期）, `commonItems`（いつもの持ち物。1行に1つ） |
+| `users/{uid}/terms/{学期}/courses/{曜日-時限}` | 科目：`name`, `day`（0=日〜6=土）, `period`（1〜7）, `room`, `teacher`, `memo`, `syllabusId`（授業コード）, `items`（持ち物。1行に1つ。同じ科目名のコマでそろえる）, `createdAt`, `updatedAt` |
 | `users/{uid}/terms/{学期}/intensives/{自動ID}` | 集中講義：`name`, `schedule`（日程。自由に書ける）, `room`, `teacher`, `memo`, `syllabusId`, `createdAt`, `updatedAt` |
 | `users/{uid}/assignments/{自動ID}` | 課題（学期に関係なく1つのリスト）：`title`, `courseName`（科目名のコピー）, `courseRef`（例：`y1-s2/courses/2-1`）, `dueDate`（`YYYY-MM-DD`）, `dueTime`（`HH:MM`）, `memo`, `done`, `createdAt`, `updatedAt` |
 
@@ -247,6 +247,9 @@ python tools/build_catalog.py data/syllabus-2026-s2.json data/timetable-2026-s2.
 - ログインした本人だけが、自分の `users/{uid}` 以下を読み書きできる。ほかの場所はすべて拒否
 - 保存できる項目・型・文字数を決めていて、それ以外のデータは保存できない
 - 科目の ID（曜日-時限）と中身の曜日・時限が一致しないと保存できない
+- **新しく足す項目は「あってもなくてもよい」にする**（例：`items`、`commonItems`）。
+  ルールは Firebase コンソールで反映したときにすぐ切り替わるが、公開中のアプリは `firebase deploy` するまで前のままなので、
+  新しい項目を「必ずある」にすると、前のアプリからの保存が断られてしまうため
 
 ## 公開する（デプロイ）
 

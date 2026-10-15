@@ -1,7 +1,7 @@
 // 科目の登録・編集ダイアログ（画面の上に重ねて出す小窓）
 import { PERIODS, DAY_NAMES, MAX_LENGTH } from "../constants.js";
 import { saveCourse, deleteCourse, dataErrorMessage } from "../db.js";
-import { state, courseId, findCourse, visibleDays, visiblePeriods } from "../state.js";
+import { state, courseId, findCourse, visibleDays, visiblePeriods, normalizeItems } from "../state.js";
 import {
   createField, createTextInput, createTextArea, createButton,
   courseNameText, teachersText, roomsText,
@@ -34,6 +34,9 @@ export function openCourseDialog(day, period, onChange) {
   const roomInput = createTextInput(course?.room, MAX_LENGTH.room);
   const teacherInput = createTextInput(course?.teacher, MAX_LENGTH.teacher);
   const memoInput = createTextArea(course?.memo, MAX_LENGTH.memo);
+  // 持ち物（1行に1つ）。ホームの「今日の持ち物」に出る
+  const itemsInput = createTextArea(course?.items, MAX_LENGTH.items);
+  itemsInput.placeholder = "1行に1つ（例）\n運動靴\nタオル";
 
   // 曜日と時限は横に並べる
   const dayPeriodRow = document.createElement("div");
@@ -81,6 +84,7 @@ export function openCourseDialog(day, period, onChange) {
     dayPeriodRow,
     createField("教室", roomInput),
     createField("先生名", teacherInput),
+    createField("持ち物（1行に1つ。同じ科目名のコマにもまとめて入ります）", itemsInput),
     createField("メモ", memoInput),
     error,
     buttons,
@@ -114,11 +118,17 @@ export function openCourseDialog(day, period, onChange) {
       memo: memoInput.value.trim(),
       // 授業コード（「シラバスを見る」で使う）。「授業を探す」で選んだときは、その授業のコード
       syllabusId: picked ? picked.code : (course?.syllabusId ?? ""),
+      items: normalizeItems(itemsInput.value), // 空の行や重なりを消してそろえる
     };
     if (input.name === "") {
       error.textContent = "科目名を入力してください。";
       nameInput.focus();
       return;
+    }
+    // 新しく登録する科目で持ち物が空なら、同じ科目名のコマの持ち物を引き継ぐ
+    // （空のまま保存して、ほかのコマの持ち物まで消してしまわないように）
+    if (!isEdit && input.items === "") {
+      input.items = Object.values(state.courses).find((c) => c.name === input.name && c.items)?.items ?? "";
     }
 
     // 「授業を探す」で選んだ授業に、ほかのコマ（週2回目や、続けての2コマ目）があれば、
@@ -145,6 +155,8 @@ export function openCourseDialog(day, period, onChange) {
     if (addOthers) {
       await saveOtherSlots(input, otherSlots);
     }
+    // 同じ科目名のほかのコマにも、持ち物をそろえる
+    await syncItems(input.name, input.items);
     dialog.close();
     onChange();
   });
@@ -170,6 +182,25 @@ export function openCourseDialog(day, period, onChange) {
 
   // モーダル（後ろの画面を操作できない状態）で開く
   dialog.showModal();
+}
+
+// ===== 持ち物を、同じ科目名のコマにそろえる =====
+
+// 今の学期で、科目名が name の科目のうち、持ち物が items と違うものを書きかえる
+// （例：月1のフランス語II で持ち物を登録したら、木1のフランス語II にも同じ持ち物が入る）
+async function syncItems(name, items) {
+  const targets = Object.entries(state.courses)
+    .filter(([, c]) => c.name === name && (c.items ?? "") !== items);
+  for (const [id, c] of targets) {
+    const updated = { ...c, items };
+    try {
+      await saveCourse(state.user.uid, state.settings.currentTerm, id, updated);
+      state.courses[id] = updated;
+    } catch (e) {
+      alert(`${slotsText([c])} の「${name}」に、持ち物をそろえられませんでした。${dataErrorMessage(e)}`);
+      return;
+    }
+  }
 }
 
 // ===== 「授業を探す」で選んだ授業を、ほかのコマにも登録する =====

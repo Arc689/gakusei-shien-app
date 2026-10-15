@@ -11,6 +11,11 @@ service cloud.firestore {
       return request.auth != null && request.auth.uid == uid;
     }
 
+    // 文字列で、長さが max 文字以下か（ほかの関数の中で使うので、先に書いておく）
+    function isShortString(value, max) {
+      return value is string && value.size() <= max;
+    }
+
     // 学期の ID として正しい形か（y1-s1 〜 y4-s2。y=学年、s1=前期、s2=後期）
     // ※ js/constants.js の TERMS と合わせている
     function isValidTermId(termId) {
@@ -18,32 +23,31 @@ service cloud.firestore {
     }
 
     // 設定のデータとして正しい形か
-    // ・決まった5つの項目だけ（ほかの項目は入れられない）
-    // ・表示のON/OFFは true / false、currentTerm は学期の ID
+    // ・決まった項目だけ（ほかの項目は入れられない）
+    // ・表示のON/OFFは true / false、currentTerm は学期の ID、commonItems（いつもの持ち物）は300文字まで
+    // ・commonItems は「あってもなくてもよい」（持ち物の機能より前のアプリからも保存できるように）
     function isValidSettings(data) {
-      return data.keys().hasOnly(['showSaturday', 'showSunday', 'showPeriod6', 'showPeriod7', 'currentTerm'])
+      return data.keys().hasOnly(['showSaturday', 'showSunday', 'showPeriod6', 'showPeriod7', 'currentTerm', 'commonItems'])
         && data.keys().hasAll(['showSaturday', 'showSunday', 'showPeriod6', 'showPeriod7', 'currentTerm'])
         && data.showSaturday is bool
         && data.showSunday is bool
         && data.showPeriod6 is bool
         && data.showPeriod7 is bool
-        && isValidTermId(data.currentTerm);
-    }
-
-    // 文字列で、長さが max 文字以下か
-    function isShortString(value, max) {
-      return value is string && value.size() <= max;
+        && isValidTermId(data.currentTerm)
+        && (!('commonItems' in data) || isShortString(data.commonItems, 300));
     }
 
     // 科目のデータとして正しい形か
     // ・決まった項目だけ（ほかの項目は入れられない）
     // ・科目名は1〜50文字、曜日は0〜6、時限は1〜7
+    // ・持ち物（items）は300文字まで。あってもなくてもよい（持ち物の機能より前のアプリからも保存できるように）
     // ・ID（courseId）が「曜日-時限」と一致している（同じコマに2つ入らないようにするため）
     // ・updatedAt はサーバーの今の時刻
     // ※ 文字数や時限の数は js/constants.js と合わせている。変えるときは両方直す
     function isValidCourse(courseId, data) {
-      return data.keys().hasOnly(['name', 'day', 'period', 'room', 'teacher', 'memo', 'syllabusId', 'createdAt', 'updatedAt'])
+      return data.keys().hasOnly(['name', 'day', 'period', 'room', 'teacher', 'memo', 'syllabusId', 'items', 'createdAt', 'updatedAt'])
         && data.keys().hasAll(['name', 'day', 'period', 'room', 'teacher', 'memo', 'syllabusId', 'createdAt', 'updatedAt'])
+        && (!('items' in data) || isShortString(data.items, 300))
         && isShortString(data.name, 50) && data.name.size() >= 1
         && data.day is int && data.day >= 0 && data.day <= 6
         && data.period is int && data.period >= 1 && data.period <= 7

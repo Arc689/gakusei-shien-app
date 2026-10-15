@@ -1,7 +1,7 @@
 // Firestore（データベース）の読み書きをまとめたファイル
 //
 // データの置き場所：
-//   users/{uid}                                  … 設定（showSaturday, showSunday, showPeriod6, showPeriod7, currentTerm）
+//   users/{uid}                                  … 設定（showSaturday, showSunday, showPeriod6, showPeriod7, currentTerm, commonItems）
 //   users/{uid}/terms/{学期}/courses/{曜日-時限}  … 科目（例：2年後期の月曜3限なら terms/y2-s2/courses/1-3）
 //   users/{uid}/terms/{学期}/intensives/{自動ID}  … 集中講義
 //   users/{uid}/assignments/{自動ID}              … 課題（学期に関係なく1つのリスト）
@@ -53,6 +53,7 @@ export async function loadSettings(uid) {
     showPeriod6: saved.showPeriod6 ?? DEFAULT_SETTINGS.showPeriod6,
     showPeriod7: saved.showPeriod7 ?? DEFAULT_SETTINGS.showPeriod7,
     currentTerm: termIsValid ? saved.currentTerm : DEFAULT_SETTINGS.currentTerm,
+    commonItems: saved.commonItems ?? DEFAULT_SETTINGS.commonItems,
   };
 }
 
@@ -65,6 +66,7 @@ export async function saveSettings(uid, settings) {
     showPeriod6: settings.showPeriod6,
     showPeriod7: settings.showPeriod7,
     currentTerm: settings.currentTerm,
+    commonItems: settings.commonItems,
   });
 }
 
@@ -84,7 +86,8 @@ function pickCourseFields(data) {
     room: data.room,
     teacher: data.teacher,
     memo: data.memo,
-    syllabusId: data.syllabusId, // シラバスの科目番号（今は使わない。手で登録したら空）
+    syllabusId: data.syllabusId, // シラバスの授業コード（手で登録したら空）
+    items: data.items ?? "",     // 持ち物（1行に1つ。前に登録した科目には項目がないので、そのときは ""）
   };
 }
 

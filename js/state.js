@@ -9,6 +9,7 @@ export const DEFAULT_SETTINGS = {
   showPeriod6: false,        // 6限を表示するか（全学期で共通）
   showPeriod7: false,        // 7限を表示するか（全学期で共通）
   currentTerm: DEFAULT_TERM, // 今の学期（例："y2-s2" ＝ 2年後期）
+  commonItems: "",           // いつもの持ち物（毎日持っていくもの。1行に1つ。全学期で共通）
 };
 
 export const state = {
@@ -27,6 +28,18 @@ export function currentGrade() {
 // 今の学期が前期か後期か（例："y2-s2" → "s2"）
 export function currentSemester() {
   return state.settings.currentTerm.match(/(s\d)$/)[1];
+}
+
+// 持ち物の文字（1行に1つ）を、そろえた形にする
+//   前後の空白と空の行を消し、同じものは1つにする。例：" 運動靴\n\nタオル\n運動靴" → "運動靴\nタオル"
+export function normalizeItems(text) {
+  const items = (text ?? "").split("\n").map((s) => s.trim()).filter((s) => s !== "");
+  return [...new Set(items)].join("\n");
+}
+
+// 持ち物の文字を、1つずつの配列にする（空なら []）
+export function itemsList(text) {
+  return normalizeItems(text).split("\n").filter((s) => s !== "");
 }
 
 // 曜日と時限から、科目の ID（「曜日-時限」）を作る
