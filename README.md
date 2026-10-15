@@ -248,6 +248,30 @@ python tools/build_catalog.py data/syllabus-2026-s2.json data/timetable-2026-s2.
 - 保存できる項目・型・文字数を決めていて、それ以外のデータは保存できない
 - 科目の ID（曜日-時限）と中身の曜日・時限が一致しないと保存できない
 
+## 公開する（デプロイ）
+
+Firebase Hosting で公開します。設定は `firebase.json`（公開するファイル・しないファイル）と `.firebaserc`（公開先のプロジェクト）。
+
+### はじめの1回だけ
+1. Node.js（LTS 版）を https://nodejs.org からインストールする
+2. コマンドプロンプトで `npm install -g firebase-tools` を実行する（Firebase CLI のインストール）
+3. `firebase login` を実行し、Firebase プロジェクトの持ち主の Google アカウントでログインする
+
+### 公開するたび
+1. このフォルダでコマンドプロンプトを開く
+2. （おすすめ）まず試しの場所に公開して確かめる：`firebase hosting:channel:deploy kakunin --expires 1d`
+3. 本番に公開する：`firebase deploy --only hosting`
+4. 公開したアドレスで、次を確かめる
+   - アプリが開いて、ログインできる
+   - `（アドレス）/data/syllabus-2026-s2.json`、`（アドレス）/README.md`、`（アドレス）/tools/build_catalog.py` が **開けない**（404）
+
+### 公開しないもの（`firebase.json` の `ignore`）
+元のシラバスのデータ（`data/syllabus-2026-s2.json`。先生のメールアドレス入り）、時間割の元のデータ、`tools/`、`docs/`、`教室/`、`調べもの/`、
+`README.md`、`firestore.rules`、`.` で始まるファイル（`.git` など）。ファイルやフォルダを足したら、公開してよいものか確かめて、必要ならここに足す。
+
+- すべてのファイルに `Cache-Control: no-cache` を付けている（ブラウザが古いファイルを使い続けないように）
+- `firestore.rules` は、今までどおり Firebase コンソールに貼り付けて反映する（`firebase deploy --only hosting` ではルールは変わらない）
+
 ## PWA（ホーム画面に追加できるアプリ）
 
 スマホのホーム画面に「学生支援」という名前で追加できます。https で公開したページか、`localhost` で動きます。
@@ -272,4 +296,4 @@ python tools/build_catalog.py data/syllabus-2026-s2.json data/timetable-2026-s2.
 
 ## 今はまだ作っていないもの
 
-休講・教室変更の共有、公開（デプロイ）
+休講・教室変更の共有

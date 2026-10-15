@@ -1,0 +1,29 @@
+{
+  "hosting": {
+    "public": ".",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      ".claude/**",
+      "**/node_modules/**",
+      "README.md",
+      "firestore.rules",
+      "tools/**",
+      "docs/**",
+      "教室/**",
+      "調べもの/**",
+      "data/syllabus-*.json",
+      "data/timetable-*.json",
+      "data/syllabus.example.json",
+      "js/firebase-config.example.js"
+    ],
+    "headers": [
+      {
+        "source": "**",
+        "headers": [
+          { "key": "Cache-Control", "value": "no-cache" }
+        ]
+      }
+    ]
+  }
+}

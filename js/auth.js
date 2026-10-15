@@ -53,7 +53,9 @@ export function loginErrorMessage(error) {
     case "auth/popup-blocked":
       return "ポップアップがブロックされました。ブラウザの設定でポップアップを許可してください。";
     case "auth/unauthorized-domain":
-      return "このアドレスからはログインできません。http://localhost:8000 で開いているか確認してください。";
+      // Firebase コンソール → Authentication →「設定」→「承認済みドメイン」に、今のアドレスがないとき
+      return "このアドレスからはログインできません。開発中なら http://localhost:8000 で開いてください。"
+        + "（公開したアドレスなら、Firebase の「承認済みドメイン」に追加が必要です）";
     case "auth/network-request-failed":
       return "通信に失敗しました。インターネットの接続を確認してください。";
     case "auth/user-mismatch":
