@@ -274,6 +274,19 @@ Firebase Hosting で公開します。設定は `firebase.json`（公開する�
   公開したら必ず `（アドレス）/.git/HEAD` が **開けない**（404）ことも確かめる
 
 - すべてのファイルに `Cache-Control: no-cache` を付けている（ブラウザが古いファイルを使い続けないように）
+
+### APIキーの制限（Google Cloud の画面で設定済み）
+`js/firebase-config.js` の APIキーは、次のアドレスから来たときだけ使えるように制限している
+（Google Cloud コンソール →「API とサービス」→「認証情報」→ そのキー →「アプリケーションの制限：ウェブサイト」）。
+
+- `https://gakusei-shien-app.web.app/*`（本番）
+- `https://gakusei-shien-app.firebaseapp.com/*`（Google ログインの小窓が開くアドレス。これがないとログインできない）
+- `http://localhost:8000/*`（開発用）
+
+公開するアドレスを増やしたとき（自分のドメインを使う、など）や、開発で別のポート番号を使うときは、ここにも足す。
+試しの公開（`firebase hosting:channel:deploy`）のアドレスは入っていないので、そこではログインやデータの読み込みはできない。
+「API の制限」はかけていない（どの API を許可すれば足りるかを確かめていないため）。
+この制限は、ほかのサイトでキーを使い回されるのを防ぐためのもの。データを守っているのは Firestore のルール。
 - `firestore.rules` は、今までどおり Firebase コンソールに貼り付けて反映する（`firebase deploy --only hosting` ではルールは変わらない）
 
 ## PWA（ホーム画面に追加できるアプリ）
