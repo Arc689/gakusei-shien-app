@@ -23,6 +23,17 @@ import {
 import { DEFAULT_SETTINGS, courseId } from "./state.js";
 import { TERMS } from "./constants.js";
 
+// ===== オフラインのとき =====
+
+// オフライン保存を使っているので、電波がないと、保存は「つながるまで待つ」状態になる
+// （画面が「保存中」のまま止まってしまう）。それを防ぐため、保存・削除の前にオフラインかを調べ、
+// オフラインならすぐにエラーにする
+function assertOnline() {
+  if (!navigator.onLine) {
+    throw { code: "offline" };
+  }
+}
+
 // ===== 設定 =====
 
 // users/{uid} の場所
@@ -47,6 +58,7 @@ export async function loadSettings(uid) {
 
 // 設定を保存する（セキュリティルールに合わせて、決まった項目だけを書く）
 export async function saveSettings(uid, settings) {
+  assertOnline(); // オフラインなら、すぐに知らせる
   await setDoc(userDocRef(uid), {
     showSaturday: settings.showSaturday,
     showSunday: settings.showSunday,
@@ -92,6 +104,7 @@ export async function loadCourses(uid, termId) {
 //   course：保存する内容（name, day, period, room, teacher, memo, syllabusId）
 // 保存した科目の新しい ID を返す
 export async function saveCourse(uid, termId, oldId, course) {
+  assertOnline(); // オフラインなら、すぐに知らせる
   const fields = pickCourseFields(course);
   const newId = courseId(fields.day, fields.period);
   const newRef = courseDocRef(uid, termId, newId);
@@ -131,6 +144,7 @@ export async function saveCourse(uid, termId, oldId, course) {
 
 // 科目を削除する
 export async function deleteCourse(uid, termId, id) {
+  assertOnline(); // オフラインなら、すぐに知らせる
   await deleteDoc(courseDocRef(uid, termId, id));
 }
 
@@ -169,6 +183,7 @@ export async function loadIntensives(uid, termId) {
 //   id：編集のときはその ID、新しく登録するときは null
 // 保存した集中講義の ID を返す
 export async function saveIntensive(uid, termId, id, intensive) {
+  assertOnline(); // オフラインなら、すぐに知らせる
   const fields = pickIntensiveFields(intensive);
   if (id === null) {
     // 新しく登録：doc(コレクション) で、Firestore に ID を自動で決めてもらう
@@ -190,6 +205,7 @@ export async function saveIntensive(uid, termId, id, intensive) {
 
 // 集中講義を削除する
 export async function deleteIntensive(uid, termId, id) {
+  assertOnline(); // オフラインなら、すぐに知らせる
   await deleteDoc(doc(intensivesRef(uid, termId), id));
 }
 
@@ -229,6 +245,7 @@ export async function loadAssignments(uid) {
 //   id：編集のときはその ID、新しく登録するときは null
 // 保存した課題の ID を返す
 export async function saveAssignment(uid, id, assignment) {
+  assertOnline(); // オフラインなら、すぐに知らせる
   const fields = pickAssignmentFields(assignment);
   if (id === null) {
     const ref = doc(assignmentsRef(uid)); // ID は Firestore に自動で決めてもらう
@@ -248,6 +265,7 @@ export async function saveAssignment(uid, id, assignment) {
 
 // 課題を削除する
 export async function deleteAssignment(uid, id) {
+  assertOnline(); // オフラインなら、すぐに知らせる
   await deleteDoc(doc(assignmentsRef(uid), id));
 }
 
@@ -257,6 +275,7 @@ export async function deleteAssignment(uid, id) {
 // Firestore には、ブラウザから「どんな学期のフォルダがあるか」を調べる機能がないので、
 // 決まっている8つの学期（TERMS）を1つずつ見て消す
 export async function deleteAllUserData(uid) {
+  assertOnline(); // オフラインなら、すぐに知らせる
   const refs = [];
   for (const term of TERMS) {
     for (const name of ["courses", "intensives"]) {
@@ -284,6 +303,8 @@ export function dataErrorMessage(error) {
   switch (error.code) {
     case "slot-taken":
       return "その曜日・時限には、すでに科目が登録されています。";
+    case "offline":
+      return "オフラインのため保存できません。インターネットにつながってから、もう一度試してください。";
     case "permission-denied":
       return "データを読み書きする権限がありません。Firestore のセキュリティルールを反映したか確認してください。";
     case "unavailable":

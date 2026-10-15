@@ -4,6 +4,7 @@ import { watchLoginState, logout } from "./auth.js";
 import { loadSettings, loadCourses, loadIntensives, loadAssignments, dataErrorMessage } from "./db.js";
 import { state, DEFAULT_SETTINGS } from "./state.js";
 import { dateKey } from "./due.js";
+import { setupPwa } from "./pwa.js";
 import { renderLogin } from "./views/login.js";
 import { renderHome } from "./views/home.js";
 import { renderTimetable } from "./views/timetable.js";
@@ -122,6 +123,9 @@ async function handleLoginState(user) {
 // --- ここから実行 ---
 // ここまで来たら、ほかのファイルの読み込みは成功している（index.html の showLoadError に知らせる）
 window.appStarted = true;
+
+// PWA の準備（Service Worker の登録と、新しいバージョンのお知らせ）
+setupPwa();
 
 if (!isFirebaseConfigured) {
   showMessage("Firebase の設定値がありません。js/firebase-config.js に値を入れてください（README を参照）。");
