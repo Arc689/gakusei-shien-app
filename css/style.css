@@ -887,7 +887,9 @@ body {
 
 /* 一覧の部分だけスクロールする */
 .search-list {
-  flex: 1;
+  /* 中身の高さを基本にして、小窓に入りきらないときは縮んでスクロールする
+     （flex: 1 だと、iPhone の Safari では高さが 0 になり、一覧が見えなくなることがあった） */
+  flex: 1 1 auto;
   min-height: 0;
   margin: 0;
   padding: 0;
@@ -1030,7 +1032,8 @@ body {
 .course-dialog {
   width: calc(100% - 32px);
   max-width: 480px;
-  max-height: calc(100dvh - 32px);
+  max-height: calc(100vh - 32px);  /* dvh が使えない古いブラウザ用 */
+  max-height: calc(100dvh - 32px); /* スマホのアドレスバーなどを除いた、実際に見えている高さ */
   padding: 20px 16px;
   border: none;
   border-radius: 12px;
