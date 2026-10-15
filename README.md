@@ -263,11 +263,15 @@ Firebase Hosting で公開します。設定は `firebase.json`（公開する�
 3. 本番に公開する：`firebase deploy --only hosting`
 4. 公開したアドレスで、次を確かめる
    - アプリが開いて、ログインできる
-   - `（アドレス）/data/syllabus-2026-s2.json`、`（アドレス）/README.md`、`（アドレス）/tools/build_catalog.py` が **開けない**（404）
+   - `（アドレス）/data/syllabus-2026-s2.json`、`（アドレス）/.git/HEAD`、`（アドレス）/README.md`、`（アドレス）/tools/build_catalog.py` が **開けない**（404）
 
 ### 公開しないもの（`firebase.json` の `ignore`）
 元のシラバスのデータ（`data/syllabus-2026-s2.json`。先生のメールアドレス入り）、時間割の元のデータ、`tools/`、`docs/`、`教室/`、`調べもの/`、
-`README.md`、`firestore.rules`、`.` で始まるファイル（`.git` など）。ファイルやフォルダを足したら、公開してよいものか確かめて、必要ならここに足す。
+`README.md`、`firestore.rules`、`.` で始まるファイルとフォルダの中身（`.git` など）。ファイルやフォルダを足したら、公開してよいものか確かめて、必要ならここに足す。
+
+- **注意**：`ignore` の書き方は「ファイル1つ1つの道のり」に当てはめて判断される。`**/.*` だけでは `.git` フォルダの**中身**（`.git/HEAD` など）は除けない
+  （中身まで除くには `**/.*/**` が必要）。`.git` が公開されると、Git に入れた全部のファイル（元のシラバスなど）を取り出されるおそれがあるので、
+  公開したら必ず `（アドレス）/.git/HEAD` が **開けない**（404）ことも確かめる
 
 - すべてのファイルに `Cache-Control: no-cache` を付けている（ブラウザが古いファイルを使い続けないように）
 - `firestore.rules` は、今までどおり Firebase コンソールに貼り付けて反映する（`firebase deploy --only hosting` ではルールは変わらない）

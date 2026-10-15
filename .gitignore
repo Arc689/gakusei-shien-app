@@ -9,6 +9,9 @@ js/firebase-config.js
 # メンバーが書き込む「調べもの」の Excel（Google ドライブなどで共有する。Git には入れない）
 調べもの/
 
+# Firebase CLI が公開のときに作る一時ファイル
+.firebase/
+
 # Claude Code の個人用の設定
 .claude/settings.local.json
 
