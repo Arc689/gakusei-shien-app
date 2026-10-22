@@ -62,7 +62,7 @@ function createAssignmentsSection(now, onChange) {
   section.className = "home-assignments";
 
   const title = document.createElement("h2");
-  title.textContent = "締切が近い課題";
+  title.textContent = "締切が近いもの";
   section.append(title);
 
   const entries = Object.entries(state.assignments)
@@ -72,7 +72,7 @@ function createAssignmentsSection(now, onChange) {
   if (entries.length === 0) {
     const none = document.createElement("p");
     none.className = "home-none";
-    none.textContent = "期限切れ・今日・明日が締切の課題はありません";
+    none.textContent = "期限切れ・今日・明日が締切のものはありません";
     section.append(none);
   } else {
     const list = document.createElement("ul");
@@ -87,7 +87,7 @@ function createAssignmentsSection(now, onChange) {
   const link = document.createElement("a");
   link.className = "home-more";
   link.href = "#assignments";
-  link.textContent = "すべての課題を見る";
+  link.textContent = "すべての締切を見る";
   section.append(link);
   return section;
 }

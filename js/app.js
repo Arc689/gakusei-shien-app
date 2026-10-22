@@ -17,7 +17,7 @@ import { campusEnabled } from "./campus-data.js";
 const VIEWS = {
   home: { title: "ホーム", render: renderHome },
   timetable: { title: "時間割", render: renderTimetable },
-  assignments: { title: "課題", render: renderAssignments },
+  assignments: { title: "締切", render: renderAssignments },
   campus: { title: "キャンパス", render: renderCampus },
   settings: { title: "設定", render: renderSettings },
 };

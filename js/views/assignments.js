@@ -1,4 +1,4 @@
-// 課題画面（課題の一覧）
+// 締切画面（課題・試験・手続き・就活などの一覧）
 import { state } from "../state.js";
 import { DUE_GROUPS, dueGroup, compareDue, dueText } from "../due.js";
 import { saveAssignment, dataErrorMessage } from "../db.js";
@@ -8,7 +8,15 @@ import { ASSIGNMENT_KINDS, DEFAULT_ASSIGNMENT_KIND } from "../constants.js";
 // 「完了済み」を開いているか（ほかのタブに移って戻ってきても、開いたままにするため）
 let doneOpen = false;
 
-// 課題の一覧を container の中に表示する
+// 絞り込みの種類（"all" ＝すべて、または ASSIGNMENT_KINDS の id）。ほかのタブに移っても、そのままにする
+let kindFilter = "all";
+
+// 種類（ないものは「課題」）
+function kindOf(assignment) {
+  return assignment.kind ?? DEFAULT_ASSIGNMENT_KIND;
+}
+
+// 締切の一覧を container の中に表示する
 export function renderAssignments(container) {
   container.replaceChildren(); // 前に表示していた中身を消す
 
@@ -16,7 +24,7 @@ export function renderAssignments(container) {
   const header = document.createElement("div");
   header.className = "section-header";
   const title = document.createElement("h2");
-  title.textContent = "未完了の課題";
+  title.textContent = "未完了";
   const addButton = document.createElement("button");
   addButton.type = "button";
   addButton.className = "btn-small";
@@ -28,7 +36,11 @@ export function renderAssignments(container) {
   container.append(header);
 
   const rerender = () => renderAssignments(container);
-  const all = Object.entries(state.assignments);
+  const everything = Object.entries(state.assignments);
+  container.append(createFilter(everything, rerender));
+
+  // 絞り込んだもの（未完了・完了済みの両方に効く）
+  const all = everything.filter(([, a]) => kindFilter === "all" || kindOf(a) === kindFilter);
 
   // 未完了の課題を、締切の近い順に並べる
   const entries = all
@@ -38,9 +50,9 @@ export function renderAssignments(container) {
   if (entries.length === 0) {
     const none = document.createElement("p");
     none.className = "placeholder";
-    none.textContent = all.length === 0
-      ? "課題はありません。「＋ 追加」から登録できます。"
-      : "未完了の課題はありません。";
+    none.textContent = everything.length === 0
+      ? "締切はありません。「＋ 追加」から、課題・試験・手続き・就活などを登録できます。"
+      : kindFilter === "all" ? "未完了のものはありません。" : "この種類の未完了のものはありません。";
     container.append(none);
   }
 
@@ -85,6 +97,29 @@ export function renderAssignments(container) {
     details.append(summary, list);
     container.append(details);
   }
+}
+
+// 絞り込みのボタン（すべて・課題・試験・手続き・就活・その他）。それぞれ未完了の件数も出す
+function createFilter(entries, onChange) {
+  const bar = document.createElement("div");
+  bar.className = "kind-filter";
+  bar.setAttribute("role", "group");
+  bar.setAttribute("aria-label", "種類で絞り込み");
+  const open = entries.filter(([, a]) => !a.done);
+  const choices = [{ id: "all", short: "すべて" }, ...ASSIGNMENT_KINDS];
+  for (const kind of choices) {
+    const count = kind.id === "all" ? open.length : open.filter(([, a]) => kindOf(a) === kind.id).length;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = count > 0 ? `${kind.short} ${count}` : kind.short;
+    button.setAttribute("aria-pressed", String(kindFilter === kind.id));
+    button.addEventListener("click", () => {
+      kindFilter = kind.id;
+      onChange();
+    });
+    bar.append(button);
+  }
+  return bar;
 }
 
 // 完了／未完了を切り替えて保存する

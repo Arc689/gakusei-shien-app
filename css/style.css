@@ -807,6 +807,34 @@ body {
   overflow-wrap: anywhere;
 }
 
+/* 種類の絞り込み（横に並べ、入りきらなければ横にスクロール） */
+.kind-filter {
+  display: flex;
+  gap: 6px;
+  margin: 4px 0 8px;
+  padding-bottom: 4px;
+  overflow-x: auto;
+}
+
+.kind-filter button {
+  flex-shrink: 0;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.kind-filter button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+  font-weight: bold;
+}
+
 /* 種類の印（課題・試験・手続き・就活・その他） */
 .kind-badge {
   display: inline-block;
