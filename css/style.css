@@ -835,6 +835,103 @@ body {
   font-size: 14px;
 }
 
+/* ===== キャンパス ===== */
+
+/* 仮のデータのときのお知らせ */
+.campus-draft {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #fff3bf;
+  font-size: 13px;
+}
+
+.campus-search {
+  margin-bottom: 8px;
+}
+
+.campus-section {
+  margin-top: 20px;
+}
+
+.campus-section h2 {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+
+/* こんなときは の分類の見出し */
+.campus-category {
+  margin: 12px 0 4px;
+  color: var(--text-sub);
+  font-size: 13px;
+}
+
+.campus-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--border);
+}
+
+/* 押すと詳しいページに移る1行 */
+.campus-item {
+  display: block;
+  padding: 10px 4px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.campus-item:active {
+  background: var(--accent-light);
+}
+
+.campus-item-title {
+  display: block;
+  font-weight: bold;
+  overflow-wrap: anywhere;
+}
+
+.campus-item-detail {
+  display: block;
+  color: var(--text-sub);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+/* 「確認中」の印 */
+.campus-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: #fff3bf;
+  color: #8a6100;
+  font-size: 11px;
+  font-weight: normal;
+  vertical-align: middle;
+}
+
+/* 建物の一覧（ボタンを並べる） */
+.campus-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.campus-chip {
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text);
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.campus-chip:active {
+  background: var(--accent-light);
+}
+
 /* ===== 授業を探す ===== */
 
 /* 登録画面の「授業を探す」ボタン */

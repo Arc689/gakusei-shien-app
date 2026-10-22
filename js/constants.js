@@ -45,6 +45,12 @@ export const CATALOG_FILES = {
   s2: { catalog: "data/catalog-2026-s2.json", syllabusDir: "data/syllabus/2026-s2" },
 };
 
+// 「キャンパス」の画面（data/campus.json）を、公開中のアプリにも出すか
+//   false：localhost（自分の PC）で開いたときだけ、下のタブに「キャンパス」を出す（データが仮のあいだ）
+//   true ：どこで開いても出す（本物のデータに入れかえたら true にする）
+export const CAMPUS_PUBLIC = false;
+export const CAMPUS_FILE = "data/campus.json";
+
 // 大学のシラバス照会のページ（アプリにない情報は、ここで見てもらう）
 export const SYLLABUS_SITE_URL = "https://mup.meio-u.ac.jp/uprx/up/pk/pky001/Pky00101.xhtml?guestlogin=Kmh006";
 

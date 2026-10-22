@@ -61,6 +61,7 @@
       <section id="view-home" class="view" hidden></section>
       <section id="view-timetable" class="view" hidden></section>
       <section id="view-assignments" class="view" hidden></section>
+      <section id="view-campus" class="view" hidden></section>
       <section id="view-settings" class="view" hidden></section>
     </main>
 
@@ -77,6 +78,11 @@
       <a class="tab" href="#assignments" data-view="assignments">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>
         <span>課題</span>
+      </a>
+      <!-- キャンパス：出してよいときだけ js/app.js が表示する（最初は隠しておく） -->
+      <a class="tab" href="#campus" data-view="campus" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6M9 11h.01M15 11h.01"/></svg>
+        <span>キャンパス</span>
       </a>
     </nav>
   </div>

@@ -10,12 +10,15 @@ import { renderHome } from "./views/home.js";
 import { renderTimetable } from "./views/timetable.js";
 import { renderAssignments } from "./views/assignments.js";
 import { renderSettings } from "./views/settings.js";
+import { renderCampus } from "./views/campus.js";
+import { campusEnabled } from "./campus-data.js";
 
 // ログイン後の画面の一覧。名前（URLの #〇〇）と、見出し、表示する関数の組み合わせ
 const VIEWS = {
   home: { title: "ホーム", render: renderHome },
   timetable: { title: "時間割", render: renderTimetable },
   assignments: { title: "課題", render: renderAssignments },
+  campus: { title: "キャンパス", render: renderCampus },
   settings: { title: "設定", render: renderSettings },
 };
 
@@ -41,11 +44,14 @@ function showMessage(text, withLogout = false) {
 }
 
 // URLの「#〇〇」を見て、その画面を表示する（ログイン中だけ）
+//   「#campus/building/lecture2」のように「/」で区切った後ろの部分は、画面に渡す（詳しいページ用）
 function showCurrentView() {
   if (!state.user) return;
 
-  const name = location.hash.slice(1); // 「#home」→「home」
-  const viewName = VIEWS[name] ? name : DEFAULT_VIEW;
+  const [name, ...rest] = location.hash.slice(1).split("/"); // 「#campus/building/x」→「campus」と ["building","x"]
+  const params = rest.map((p) => decodeURIComponent(p));
+  const usable = VIEWS[name] && (name !== "campus" || campusEnabled()); // キャンパスは出してよいときだけ
+  const viewName = usable ? name : DEFAULT_VIEW;
   const view = VIEWS[viewName];
 
   // 対象の画面だけを表示し、ほかは隠す
@@ -65,7 +71,7 @@ function showCurrentView() {
   // 見出しを変えて、画面の中身を作る
   document.getElementById("page-title").textContent = view.title;
   document.title = `${view.title} | 授業支援アプリ`;
-  view.render(document.getElementById(`view-${viewName}`));
+  view.render(document.getElementById(`view-${viewName}`), usable ? params : []);
   renderedDate = dateKey(new Date());
 }
 
@@ -126,6 +132,9 @@ window.appStarted = true;
 
 // PWA の準備（Service Worker の登録と、新しいバージョンのお知らせ）
 setupPwa();
+
+// 「キャンパス」のタブは、出してよいとき（公開の設定が true か、自分の PC で開いているとき）だけ表示する
+document.querySelector('.tab[data-view="campus"]').hidden = !campusEnabled();
 
 if (!isFirebaseConfigured) {
   showMessage("Firebase の設定値がありません。js/firebase-config.js に値を入れてください（README を参照）。");

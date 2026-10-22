@@ -1,0 +1,54 @@
+// 「キャンパス」の画面で使うデータ（data/campus.json）の読み込みと、探すための関数
+// データの型は docs/campus-format.md
+import { CAMPUS_PUBLIC, CAMPUS_FILE } from "./constants.js";
+
+// 「キャンパス」の画面を出してよいか（公開の設定が true か、自分の PC で開いているとき）
+export function campusEnabled() {
+  return CAMPUS_PUBLIC || ["localhost", "127.0.0.1"].includes(location.hostname);
+}
+
+// 一度読み込んだデータは取っておく
+let cache = null;
+
+// データを読み込んで返す。返す形は docs/campus-format.md の「全体の形」
+export function loadCampus() {
+  if (!cache) {
+    cache = fetch(CAMPUS_FILE)
+      .then((response) => {
+        if (!response.ok) throw new Error(`キャンパスのデータを読み込めませんでした（${response.status}）`);
+        return response.json();
+      })
+      .catch((error) => {
+        cache = null; // 失敗したら、次はもう一度読み込みにいく
+        throw error;
+      });
+  }
+  return cache;
+}
+
+// 探すときの文字のそろえ方：全角と半角・大文字と小文字・ひらがなとカタカナ・空白のちがいを無視する
+//   （「さくらうむ」でも「サクラウム」が見つかるように、ひらがなをカタカナにそろえる）
+export function normalizeText(text) {
+  return (text ?? "")
+    .normalize("NFKC")
+    .toLowerCase()
+    .replace(/[ぁ-ゖ]/g, (c) => String.fromCharCode(c.charCodeAt(0) + 0x60))
+    .replace(/\s+/g, "");
+}
+
+// キーワードで、こんなときは・建物・窓口・教室をまとめて探す
+//   返す形：[{ kind: "guide" | "building" | "office" | "room", item }, ...]
+export function searchCampus(data, keyword) {
+  const words = (keyword ?? "").split(/\s+/).map(normalizeText).filter((w) => w !== "");
+  if (words.length === 0) return [];
+  const hit = (...texts) => {
+    const all = normalizeText(texts.flat().join(" "));
+    return words.every((w) => all.includes(w));
+  };
+  return [
+    ...data.guides.filter((g) => hit(g.title, g.category, g.answer)).map((item) => ({ kind: "guide", item })),
+    ...data.buildings.filter((b) => hit(b.name, b.aliases)).map((item) => ({ kind: "building", item })),
+    ...data.offices.filter((o) => hit(o.name, o.category, o.services)).map((item) => ({ kind: "office", item })),
+    ...data.rooms.filter((r) => !r.notRoom && hit(r.name, r.kind)).map((item) => ({ kind: "room", item })),
+  ];
+}
