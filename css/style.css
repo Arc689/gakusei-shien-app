@@ -924,6 +924,59 @@ body {
   font-size: 14px;
 }
 
+/* 科目の編集画面の「出席の記録」の欄（たたんでおき、押すと開く） */
+.attendance-editor {
+  margin-bottom: 12px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.attendance-editor summary {
+  color: var(--text-sub);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.attendance-list {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.attendance-list li,
+.attendance-add {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+}
+
+.attendance-list li span {
+  flex: 1;
+}
+
+.attendance-editor select,
+.attendance-editor input {
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit; /* 16px（スマホで押したときに拡大されないように） */
+}
+
+.attendance-add {
+  margin-top: 4px;
+  border-top: 1px solid var(--border);
+  padding-top: 8px;
+}
+
+.attendance-add input {
+  flex: 1;
+  min-width: 0;
+}
+
 /* 科目の編集画面の「教室の場所を見る」 */
 .room-link {
   margin: -4px 0 12px;

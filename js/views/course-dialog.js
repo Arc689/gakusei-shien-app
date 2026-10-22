@@ -1,5 +1,5 @@
 // 科目の登録・編集ダイアログ（画面の上に重ねて出す小窓）
-import { PERIODS, DAY_NAMES, MAX_LENGTH } from "../constants.js";
+import { PERIODS, DAY_NAMES, MAX_LENGTH, MAX_ABSENCE_LIMIT } from "../constants.js";
 import { saveCourse, deleteCourse, dataErrorMessage } from "../db.js";
 import { state, courseId, findCourse, visibleDays, visiblePeriods, normalizeItems } from "../state.js";
 import {
@@ -10,6 +10,7 @@ import { openCourseSearch } from "./course-search-dialog.js";
 import { openSyllabusDialog } from "./syllabus-dialog.js";
 import { campusEnabled, loadCampus, matchRoom } from "../campus-data.js";
 import { campusHref } from "./campus-parts.js";
+import { createAttendanceEditor } from "./attendance-editor.js";
 
 // ダイアログを開く
 //   day, period：タップしたマスの曜日と時限
@@ -39,6 +40,17 @@ export function openCourseDialog(day, period, onChange) {
   // 持ち物（1行に1つ）。ホームの「今日の持ち物」に出る
   const itemsInput = createTextArea(course?.items, MAX_LENGTH.items);
   itemsInput.placeholder = "1行に1つ（例）\n運動靴\nタオル";
+  // 欠席の上限（自分で入れる回数。空なら入れていない）
+  const limitInput = document.createElement("input");
+  limitInput.type = "number";
+  limitInput.inputMode = "numeric";
+  limitInput.min = "0";
+  limitInput.max = String(MAX_ABSENCE_LIMIT);
+  limitInput.step = "1";
+  limitInput.placeholder = "例：4（空なら出さない）";
+  limitInput.value = course?.absenceLimit ?? "";
+  // 出席の記録の欄（編集のときだけ）
+  const attendanceEditor = isEdit ? createAttendanceEditor(course, limitInput) : null;
 
   // 曜日と時限は横に並べる
   const dayPeriodRow = document.createElement("div");
@@ -108,6 +120,8 @@ export function openCourseDialog(day, period, onChange) {
     roomLinkArea,
     createField("先生名", teacherInput),
     createField("持ち物（1行に1つ。同じ科目名のコマにもまとめて入ります）", itemsInput),
+    createField("欠席の上限（回）。シラバスや先生の説明を見て、自分で入れます", limitInput),
+    ...(attendanceEditor ? [attendanceEditor.element] : []),
     createField("メモ", memoInput),
     error,
     buttons,
@@ -142,12 +156,19 @@ export function openCourseDialog(day, period, onChange) {
       // 授業コード（「シラバスを見る」で使う）。「授業を探す」で選んだときは、その授業のコード
       syllabusId: picked ? picked.code : (course?.syllabusId ?? ""),
       items: normalizeItems(itemsInput.value), // 空の行や重なりを消してそろえる
-      attendance: course?.attendance ?? {},     // 出席の記録はそのまま引き継ぐ
-      absenceLimit: course?.absenceLimit ?? null,
+      // 出席の記録（編集のときは「出席の記録」の欄で直したもの）
+      attendance: attendanceEditor ? attendanceEditor.getAttendance() : {},
+      absenceLimit: limitInput.value === "" ? null : Number(limitInput.value),
     };
     if (input.name === "") {
       error.textContent = "科目名を入力してください。";
       nameInput.focus();
+      return;
+    }
+    if (input.absenceLimit !== null
+      && !(Number.isInteger(input.absenceLimit) && input.absenceLimit >= 0 && input.absenceLimit <= MAX_ABSENCE_LIMIT)) {
+      error.textContent = `欠席の上限は、0〜${MAX_ABSENCE_LIMIT} の数で入れてください（入れないときは空のまま）。`;
+      limitInput.focus();
       return;
     }
     // 新しく登録する科目で持ち物が空なら、同じ科目名のコマの持ち物を引き継ぐ
