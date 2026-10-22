@@ -932,6 +932,52 @@ body {
   background: var(--accent-light);
 }
 
+/* --- キャンパスの詳しいページ --- */
+.campus-back {
+  display: inline-block;
+  margin: 4px 0 12px;
+  color: var(--accent);
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.campus-title h2 {
+  margin: 0;
+  font-size: 20px;
+  overflow-wrap: anywhere;
+}
+
+.campus-title {
+  margin-bottom: 12px;
+}
+
+/* こんなときは の答え */
+.campus-answer {
+  margin: 0 0 8px;
+  padding: 12px;
+  border-left: 4px solid var(--accent);
+  border-radius: 8px;
+  background: var(--accent-light);
+  font-size: 16px;
+}
+
+.syllabus-info a {
+  color: var(--accent);
+}
+
+.campus-map {
+  display: block;
+  margin: 8px 0 0;
+  text-align: center;
+  text-decoration: none;
+}
+
+.campus-source {
+  margin: 24px 0 8px;
+  color: var(--text-sub);
+  font-size: 12px;
+}
+
 /* ===== 授業を探す ===== */
 
 /* 登録画面の「授業を探す」ボタン */
