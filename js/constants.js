@@ -70,6 +70,19 @@ export const DEFAULT_ASSIGNMENT_KIND = "task";
 
 // 科目・集中講義・課題の各項目の最大文字数
 // ※ firestore.rules にも同じ数字を書いている。変えるときは両方直す
+// 出席の記録の種類（科目の attendance に、日付ごとに id を保存する）
+//   公欠：就活・教育実習・忌引などで、欠席に数えない休み
+//   ※ firestore.rules では中身までは確かめていない（日付の数だけ確かめる）
+export const ATTENDANCE_STATUSES = [
+  { id: "present", label: "出席" },
+  { id: "absent", label: "欠席" },
+  { id: "late", label: "遅刻" },
+  { id: "excused", label: "公欠" },
+];
+
+// 欠席の上限（科目ごとに自分で入れる回数）の最大。firestore.rules と合わせている
+export const MAX_ABSENCE_LIMIT = 99;
+
 export const MAX_LENGTH = {
   name: 50,
   room: 50,

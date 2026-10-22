@@ -142,6 +142,8 @@ export function openCourseDialog(day, period, onChange) {
       // 授業コード（「シラバスを見る」で使う）。「授業を探す」で選んだときは、その授業のコード
       syllabusId: picked ? picked.code : (course?.syllabusId ?? ""),
       items: normalizeItems(itemsInput.value), // 空の行や重なりを消してそろえる
+      attendance: course?.attendance ?? {},     // 出席の記録はそのまま引き継ぐ
+      absenceLimit: course?.absenceLimit ?? null,
     };
     if (input.name === "") {
       error.textContent = "科目名を入力してください。";
@@ -252,6 +254,7 @@ async function saveOtherSlots(input, slots) {
       day: s.day,
       period: s.period,
       room: roomsText(s.rooms),
+      attendance: {}, // 出席の記録はコマごとなので、新しいコマは空から
     };
     try {
       const id = await saveCourse(state.user.uid, state.settings.currentTerm, null, course);

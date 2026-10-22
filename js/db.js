@@ -3,6 +3,7 @@
 // データの置き場所：
 //   users/{uid}                                  … 設定（showSaturday, showSunday, showPeriod6, showPeriod7, currentTerm, commonItems）
 //   users/{uid}/terms/{学期}/courses/{曜日-時限}  … 科目（例：2年後期の月曜3限なら terms/y2-s2/courses/1-3）
+//                                                   出席の記録（attendance）も科目の中に入れる
 //   users/{uid}/terms/{学期}/intensives/{自動ID}  … 集中講義
 //   users/{uid}/assignments/{自動ID}              … 課題（学期に関係なく1つのリスト）
 //   ※ {uid} は、Firebase がログインした人ごとに付ける番号
@@ -18,6 +19,7 @@ import {
   deleteDoc,
   runTransaction,
   serverTimestamp,
+  deleteField,
   writeBatch,
 } from "./firebase.js";
 import { DEFAULT_SETTINGS, courseId } from "./state.js";
@@ -88,6 +90,8 @@ function pickCourseFields(data) {
     memo: data.memo,
     syllabusId: data.syllabusId, // シラバスの授業コード（手で登録したら空）
     items: data.items ?? "",     // 持ち物（1行に1つ。前に登録した科目には項目がないので、そのときは ""）
+    attendance: data.attendance ?? {},      // 出席の記録 { "2026-10-22": "present", ... }（前に登録した科目にはないので {}）
+    absenceLimit: data.absenceLimit ?? null, // 欠席の上限（自分で入れる回数。入れていなければ null）
   };
 }
 
@@ -143,6 +147,16 @@ export async function saveCourse(uid, termId, oldId, course) {
   });
 
   return newId;
+}
+
+// 出席の記録を1日分だけ保存する（科目のほかの項目はそのまま）
+//   date："YYYY-MM-DD"、status：ATTENDANCE_STATUSES の id。null なら、その日の記録を消す
+export async function saveAttendance(uid, termId, id, date, status) {
+  assertOnline(); // オフラインなら、すぐに知らせる
+  await updateDoc(courseDocRef(uid, termId, id), {
+    [`attendance.${date}`]: status ?? deleteField(),
+    updatedAt: serverTimestamp(),
+  });
 }
 
 // 科目を削除する

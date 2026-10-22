@@ -41,13 +41,18 @@ service cloud.firestore {
     // ・決まった項目だけ（ほかの項目は入れられない）
     // ・科目名は1〜50文字、曜日は0〜6、時限は1〜7
     // ・持ち物（items）は300文字まで。あってもなくてもよい（持ち物の機能より前のアプリからも保存できるように）
+    // ・出席の記録（attendance）は「日付 → 出席・欠席など」の組み合わせで、200日分まで。あってもなくてもよい
+    // ・欠席の上限（absenceLimit）は 0〜99 の整数か null（入れていない）。あってもなくてもよい
     // ・ID（courseId）が「曜日-時限」と一致している（同じコマに2つ入らないようにするため）
     // ・updatedAt はサーバーの今の時刻
     // ※ 文字数や時限の数は js/constants.js と合わせている。変えるときは両方直す
     function isValidCourse(courseId, data) {
-      return data.keys().hasOnly(['name', 'day', 'period', 'room', 'teacher', 'memo', 'syllabusId', 'items', 'createdAt', 'updatedAt'])
+      return data.keys().hasOnly(['name', 'day', 'period', 'room', 'teacher', 'memo', 'syllabusId', 'items', 'attendance', 'absenceLimit', 'createdAt', 'updatedAt'])
         && data.keys().hasAll(['name', 'day', 'period', 'room', 'teacher', 'memo', 'syllabusId', 'createdAt', 'updatedAt'])
         && (!('items' in data) || isShortString(data.items, 300))
+        && (!('attendance' in data) || (data.attendance is map && data.attendance.size() <= 200))
+        && (!('absenceLimit' in data) || data.absenceLimit == null
+            || (data.absenceLimit is int && data.absenceLimit >= 0 && data.absenceLimit <= 99))
         && isShortString(data.name, 50) && data.name.size() >= 1
         && data.day is int && data.day >= 0 && data.day <= 6
         && data.period is int && data.period >= 1 && data.period <= 7
