@@ -3,6 +3,7 @@ import { state } from "../state.js";
 import { DUE_GROUPS, dueGroup, compareDue, dueText } from "../due.js";
 import { saveAssignment, dataErrorMessage } from "../db.js";
 import { openAssignmentDialog } from "./assignment-dialog.js";
+import { ASSIGNMENT_KINDS, DEFAULT_ASSIGNMENT_KIND } from "../constants.js";
 
 // 「完了済み」を開いているか（ほかのタブに移って戻ってきても、開いたままにするため）
 let doneOpen = false;
@@ -129,7 +130,13 @@ export function createAssignmentItem(id, assignment, groupKey, onChange) {
 
   const name = document.createElement("span");
   name.className = "assignment-title";
-  name.textContent = assignment.title;
+  // 種類の印（例：[就活]）＋ 名前
+  const kind = ASSIGNMENT_KINDS.find((k) => k.id === assignment.kind)
+    ?? ASSIGNMENT_KINDS.find((k) => k.id === DEFAULT_ASSIGNMENT_KIND);
+  const kindBadge = document.createElement("span");
+  kindBadge.className = `kind-badge kind-${kind.id}`;
+  kindBadge.textContent = kind.short;
+  name.append(kindBadge, assignment.title);
 
   // 科目名と締切（例：「論理学・10/15（木）23:59」）
   const detail = document.createElement("span");

@@ -21,7 +21,7 @@ import {
   writeBatch,
 } from "./firebase.js";
 import { DEFAULT_SETTINGS, courseId } from "./state.js";
-import { TERMS } from "./constants.js";
+import { TERMS, DEFAULT_ASSIGNMENT_KIND } from "./constants.js";
 
 // ===== オフラインのとき =====
 
@@ -226,6 +226,7 @@ function pickAssignmentFields(data) {
     dueTime: data.dueTime,       // 締切の時刻 "HH:MM"。なしは ""
     memo: data.memo,
     done: data.done,             // 完了したか
+    kind: data.kind ?? DEFAULT_ASSIGNMENT_KIND, // 種類（課題・試験・手続き・就活・その他）。ないものは「課題」
   };
 }
 

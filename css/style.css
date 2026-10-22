@@ -807,6 +807,24 @@ body {
   overflow-wrap: anywhere;
 }
 
+/* 種類の印（課題・試験・手続き・就活・その他） */
+.kind-badge {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 0 6px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: bold;
+  vertical-align: 1px;
+  text-decoration: none;
+}
+
+.kind-task { background: #eff4ff; color: #1d4ed8; }
+.kind-exam { background: #fdeceb; color: #b42318; }
+.kind-procedure { background: #fff3bf; color: #8a6100; }
+.kind-job { background: #e7f6ec; color: #18794e; }
+.kind-other { background: #f0efec; color: #555; }
+
 /* 完了済みの課題は、灰色で取り消し線 */
 .assignment-item.due-done {
   border-left-color: var(--border);

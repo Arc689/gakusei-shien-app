@@ -83,8 +83,11 @@ service cloud.firestore {
     // ・締切の日付は "YYYY-MM-DD"、時刻は "HH:MM" の形（なしのときは ""）
     // ・done（完了したか）は true / false
     // ・updatedAt はサーバーの今の時刻
+    // ・kind（種類）は決まった5つのどれか。あってもなくてもよい（種類を付ける前のアプリからも保存できるように）
+    //   ※ js/constants.js の ASSIGNMENT_KINDS と合わせている
     function isValidAssignment(data) {
-      return data.keys().hasOnly(['title', 'courseName', 'courseRef', 'dueDate', 'dueTime', 'memo', 'done', 'createdAt', 'updatedAt'])
+      return data.keys().hasOnly(['title', 'courseName', 'courseRef', 'dueDate', 'dueTime', 'memo', 'done', 'kind', 'createdAt', 'updatedAt'])
+        && (!('kind' in data) || data.kind in ['task', 'exam', 'procedure', 'job', 'other'])
         && data.keys().hasAll(['title', 'courseName', 'courseRef', 'dueDate', 'dueTime', 'memo', 'done', 'createdAt', 'updatedAt'])
         && isShortString(data.title, 100) && data.title.size() >= 1
         && isShortString(data.courseName, 60)

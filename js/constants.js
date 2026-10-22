@@ -54,6 +54,20 @@ export const CAMPUS_FILE = "data/campus.json";
 // 大学のシラバス照会のページ（アプリにない情報は、ここで見てもらう）
 export const SYLLABUS_SITE_URL = "https://mup.meio-u.ac.jp/uprx/up/pk/pky001/Pky00101.xhtml?guestlogin=Kmh006";
 
+// 締切（課題など）の種類
+//   id：保存するときの名前（firestore.rules にも同じものを書いている。変えるときは両方直す）
+//   label：登録画面で選ぶときの名前、short：一覧の印に出す短い名前
+export const ASSIGNMENT_KINDS = [
+  { id: "task", label: "課題", short: "課題" },
+  { id: "exam", label: "小テスト・試験", short: "試験" },
+  { id: "procedure", label: "手続き（奨学金・履修登録など）", short: "手続き" },
+  { id: "job", label: "就活（説明会・ES・面接など）", short: "就活" },
+  { id: "other", label: "その他", short: "その他" },
+];
+
+// 種類がないとき（種類を付ける前に登録したもの）は「課題」として扱う
+export const DEFAULT_ASSIGNMENT_KIND = "task";
+
 // 科目・集中講義・課題の各項目の最大文字数
 // ※ firestore.rules にも同じ数字を書いている。変えるときは両方直す
 export const MAX_LENGTH = {

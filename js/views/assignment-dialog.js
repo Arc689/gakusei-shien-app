@@ -1,5 +1,5 @@
-// 課題の登録・編集ダイアログ
-import { MAX_LENGTH } from "../constants.js";
+// 締切（課題・試験・手続き・就活など）の登録・編集ダイアログ
+import { MAX_LENGTH, ASSIGNMENT_KINDS, DEFAULT_ASSIGNMENT_KIND } from "../constants.js";
 import { saveAssignment, deleteAssignment, dataErrorMessage } from "../db.js";
 import { state } from "../state.js";
 import { createField, createTextInput, createTextArea, createButton } from "./form-parts.js";
@@ -18,12 +18,19 @@ export function openAssignmentDialog(id, onChange) {
   const form = document.createElement("form");
 
   const title = document.createElement("h2");
-  title.textContent = isEdit ? "課題の編集" : "課題の登録";
+  title.textContent = isEdit ? "締切の編集" : "締切の登録";
 
   // 入力欄
+  // 種類（課題・試験・手続き・就活・その他）。新しく登録するときは「課題」から
+  const kindSelect = document.createElement("select");
+  const currentKind = assignment?.kind ?? DEFAULT_ASSIGNMENT_KIND;
+  for (const kind of ASSIGNMENT_KINDS) {
+    kindSelect.append(new Option(kind.label, kind.id, false, kind.id === currentKind));
+  }
+
   const titleInput = createTextInput(assignment?.title, MAX_LENGTH.assignmentTitle);
   titleInput.required = true;
-  titleInput.placeholder = "例：レポート第2回";
+  titleInput.placeholder = "例：レポート第2回、ES 提出";
 
   const options = courseOptions(assignment);
   const courseSelect = document.createElement("select");
@@ -61,7 +68,8 @@ export function openAssignmentDialog(id, onChange) {
 
   form.append(
     title,
-    createField("課題名（必須）", titleInput),
+    createField("種類", kindSelect),
+    createField("名前（必須）", titleInput),
     createField("科目", courseSelect),
     dueRow,
     createField("メモ", memoInput),
@@ -70,7 +78,7 @@ export function openAssignmentDialog(id, onChange) {
   );
 
   // 編集のときだけ削除ボタンを出す
-  const deleteButton = createButton("この課題を削除", "btn btn-danger");
+  const deleteButton = createButton("削除", "btn btn-danger");
   if (isEdit) form.append(deleteButton);
 
   dialog.append(form);
@@ -97,9 +105,10 @@ export function openAssignmentDialog(id, onChange) {
       dueTime: timeInput.value,
       memo: memoInput.value.trim(),
       done: assignment?.done ?? false,
+      kind: kindSelect.value,
     };
     if (input.title === "") {
-      error.textContent = "課題名を入力してください。";
+      error.textContent = "名前を入力してください。";
       titleInput.focus();
       return;
     }
