@@ -223,6 +223,8 @@ python tools/build_catalog.py data/syllabus-2026-s2.json data/timetable-2026-s2.
 | `tools/build_catalog.py` | シラバスと時間割を照らし合わせて、アプリ用のファイルを作る |
 | `data/catalog-2026-s2.json` | 「授業を探す」で使う一覧（上のプログラムで作ったもの。本文・メールなし） |
 | `data/syllabus/2026-s2/` | 「シラバスを見る」で使う、1科目ずつの詳細（同上。メールアドレスは伏せてある） |
+| `data/campus.json` | 「キャンパス」の画面のデータ（建物・教室・窓口・こんなときは）。**今は仮のデータ**（`"draft": true`、すべて確認中）。型は `docs/campus-format.md` |
+| `docs/campus-format.md` | キャンパスのデータの型 |
 | `js/views/assignments.js` | 課題の一覧 |
 | `js/views/assignment-dialog.js` | 課題の登録・編集・削除の小窓 |
 | `js/due.js` | 締切の計算（どのグループに入るか、並べる順番、表示の文字） |

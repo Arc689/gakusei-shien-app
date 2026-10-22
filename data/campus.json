@@ -1,0 +1,1826 @@
+{
+  "updatedAt": "2026-10-22",
+  "draft": true,
+  "buildings": [
+    {
+      "id": "lecture1",
+      "name": "第1講義棟",
+      "aliases": [
+        "講義棟"
+      ],
+      "description": "地図では「講義棟」。メディアネットワークセンターの近く",
+      "lat": null,
+      "lng": null,
+      "entrance": "",
+      "verified": false,
+      "source": "キャンパスマップ（https://www.meio-u.ac.jp/campus/map/）の建物名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "id": "lecture2",
+      "name": "第2講義棟",
+      "aliases": [],
+      "description": "",
+      "lat": null,
+      "lng": null,
+      "entrance": "",
+      "verified": false,
+      "source": "キャンパスマップ（https://www.meio-u.ac.jp/campus/map/）の建物名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "id": "main",
+      "name": "本館",
+      "aliases": [],
+      "description": "",
+      "lat": null,
+      "lng": null,
+      "entrance": "",
+      "verified": false,
+      "source": "キャンパスマップ（https://www.meio-u.ac.jp/campus/map/）の建物名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "id": "sakuraum",
+      "name": "学生会館 SAKURAUM",
+      "aliases": [
+        "サクラウム"
+      ],
+      "description": "",
+      "lat": null,
+      "lng": null,
+      "entrance": "",
+      "verified": false,
+      "source": "キャンパスマップ（https://www.meio-u.ac.jp/campus/map/）の建物名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "id": "library",
+      "name": "附属図書館",
+      "aliases": [],
+      "description": "",
+      "lat": null,
+      "lng": null,
+      "entrance": "",
+      "verified": false,
+      "source": "キャンパスマップ（https://www.meio-u.ac.jp/campus/map/）の建物名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "id": "research1",
+      "name": "第1研究棟",
+      "aliases": [],
+      "description": "",
+      "lat": null,
+      "lng": null,
+      "entrance": "",
+      "verified": false,
+      "source": "キャンパスマップ（https://www.meio-u.ac.jp/campus/map/）の建物名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "id": "research2",
+      "name": "第2研究棟",
+      "aliases": [],
+      "description": "",
+      "lat": null,
+      "lng": null,
+      "entrance": "",
+      "verified": false,
+      "source": "キャンパスマップ（https://www.meio-u.ac.jp/campus/map/）の建物名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "id": "nursing",
+      "name": "看護学科棟",
+      "aliases": [
+        "北部地域看護系医療人材育成支援施設"
+      ],
+      "description": "",
+      "lat": null,
+      "lng": null,
+      "entrance": "",
+      "verified": false,
+      "source": "キャンパスマップ（https://www.meio-u.ac.jp/campus/map/）の建物名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "id": "health-lab",
+      "name": "人間健康学部実験実習棟",
+      "aliases": [],
+      "description": "",
+      "lat": null,
+      "lng": null,
+      "entrance": "",
+      "verified": false,
+      "source": "キャンパスマップ（https://www.meio-u.ac.jp/campus/map/）の建物名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "id": "lifelong",
+      "name": "北部生涯学習推進センター",
+      "aliases": [],
+      "description": "",
+      "lat": null,
+      "lng": null,
+      "entrance": "",
+      "verified": false,
+      "source": "キャンパスマップ（https://www.meio-u.ac.jp/campus/map/）の建物名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "id": "hall",
+      "name": "多目的ホール",
+      "aliases": [],
+      "description": "保健センター・カウンセリング室がある",
+      "lat": null,
+      "lng": null,
+      "entrance": "",
+      "verified": false,
+      "source": "キャンパスマップ（https://www.meio-u.ac.jp/campus/map/）の建物名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "id": "international",
+      "name": "留学生センター",
+      "aliases": [],
+      "description": "",
+      "lat": null,
+      "lng": null,
+      "entrance": "",
+      "verified": false,
+      "source": "キャンパスマップ（https://www.meio-u.ac.jp/campus/map/）の建物名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "id": "cafeteria",
+      "name": "学生食堂・売店",
+      "aliases": [],
+      "description": "",
+      "lat": null,
+      "lng": null,
+      "entrance": "",
+      "verified": false,
+      "source": "キャンパスマップ（https://www.meio-u.ac.jp/campus/map/）の建物名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "id": "gym1",
+      "name": "第1体育館・第1サークル棟",
+      "aliases": [],
+      "description": "",
+      "lat": null,
+      "lng": null,
+      "entrance": "",
+      "verified": false,
+      "source": "キャンパスマップ（https://www.meio-u.ac.jp/campus/map/）の建物名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "id": "pool",
+      "name": "屋内プール",
+      "aliases": [],
+      "description": "",
+      "lat": null,
+      "lng": null,
+      "entrance": "",
+      "verified": false,
+      "source": "キャンパスマップ（https://www.meio-u.ac.jp/campus/map/）の建物名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "id": "tennis",
+      "name": "テニスコート",
+      "aliases": [],
+      "description": "",
+      "lat": null,
+      "lng": null,
+      "entrance": "",
+      "verified": false,
+      "source": "キャンパスマップ（https://www.meio-u.ac.jp/campus/map/）の建物名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "id": "ground",
+      "name": "多目的グラウンド",
+      "aliases": [],
+      "description": "",
+      "lat": null,
+      "lng": null,
+      "entrance": "",
+      "verified": false,
+      "source": "キャンパスマップ（https://www.meio-u.ac.jp/campus/map/）の建物名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "id": "plaza",
+      "name": "多目的広場",
+      "aliases": [],
+      "description": "",
+      "lat": null,
+      "lng": null,
+      "entrance": "",
+      "verified": false,
+      "source": "キャンパスマップ（https://www.meio-u.ac.jp/campus/map/）の建物名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "id": "research-institute",
+      "name": "総合研究所",
+      "aliases": [
+        "環太平洋地域文化研究所"
+      ],
+      "description": "",
+      "lat": null,
+      "lng": null,
+      "entrance": "",
+      "verified": false,
+      "source": "キャンパスマップ（https://www.meio-u.ac.jp/campus/map/）の建物名から作った下書き",
+      "checkedAt": ""
+    }
+  ],
+  "rooms": [
+    {
+      "name": "第1講義棟 101",
+      "building": "lecture1",
+      "floor": 1,
+      "kind": "",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "第1講義棟 102",
+      "building": "lecture1",
+      "floor": 1,
+      "kind": "",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "第1講義棟 104 (PC教室)",
+      "building": "lecture1",
+      "floor": 1,
+      "kind": "PC教室",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "第1講義棟 105",
+      "building": "lecture1",
+      "floor": 1,
+      "kind": "",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "第1講義棟 106",
+      "building": "lecture1",
+      "floor": 1,
+      "kind": "",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "第1講義棟 107",
+      "building": "lecture1",
+      "floor": 1,
+      "kind": "",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "第1講義棟 108 (階段)",
+      "building": "lecture1",
+      "floor": 1,
+      "kind": "階段教室",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "第1講義棟 109 (階段)",
+      "building": "lecture1",
+      "floor": 1,
+      "kind": "階段教室",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "第1講義棟 110 (階段)",
+      "building": "lecture1",
+      "floor": 1,
+      "kind": "階段教室",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "第1講義棟 111",
+      "building": "lecture1",
+      "floor": 1,
+      "kind": "",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "第1講義棟 201",
+      "building": "lecture1",
+      "floor": 2,
+      "kind": "",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "第1講義棟 204 (PC教室)",
+      "building": "lecture1",
+      "floor": 2,
+      "kind": "PC教室",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "第1講義棟 205",
+      "building": "lecture1",
+      "floor": 2,
+      "kind": "",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "第1講義棟 206",
+      "building": "lecture1",
+      "floor": 2,
+      "kind": "",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "第1講義棟 207",
+      "building": "lecture1",
+      "floor": 2,
+      "kind": "",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "第1講義棟 208",
+      "building": "lecture1",
+      "floor": 2,
+      "kind": "",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "第1講義棟 209",
+      "building": "lecture1",
+      "floor": 2,
+      "kind": "",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "第1講義棟 210",
+      "building": "lecture1",
+      "floor": 2,
+      "kind": "",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "第1講義棟 211",
+      "building": "lecture1",
+      "floor": 2,
+      "kind": "",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "第1講義棟 212",
+      "building": "lecture1",
+      "floor": 2,
+      "kind": "",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "第1講義棟 301",
+      "building": "lecture1",
+      "floor": 3,
+      "kind": "",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "第1講義棟 302",
+      "building": "lecture1",
+      "floor": 3,
+      "kind": "",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "第1講義棟 303",
+      "building": "lecture1",
+      "floor": 3,
+      "kind": "",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "第1講義棟 304",
+      "building": "lecture1",
+      "floor": 3,
+      "kind": "",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "第1講義棟 305",
+      "building": "lecture1",
+      "floor": 3,
+      "kind": "",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "第1講義棟 306",
+      "building": "lecture1",
+      "floor": 3,
+      "kind": "",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "大ホール",
+      "building": null,
+      "floor": null,
+      "kind": "",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "MM教室",
+      "building": null,
+      "floor": null,
+      "kind": "",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "プール",
+      "building": "pool",
+      "floor": null,
+      "kind": "体育施設",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "名・体育館",
+      "building": null,
+      "floor": null,
+      "kind": "体育施設",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "生・実演ホ",
+      "building": null,
+      "floor": null,
+      "kind": "",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "サクラウム 大講義室A",
+      "building": "sakuraum",
+      "floor": null,
+      "kind": "講義室",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "サクラウム 大講義室B",
+      "building": "sakuraum",
+      "floor": null,
+      "kind": "講義室",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "サクラウム スカイホールA",
+      "building": "sakuraum",
+      "floor": null,
+      "kind": "",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "サクラウム 5階研修室B",
+      "building": "sakuraum",
+      "floor": 5,
+      "kind": "研修室",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "本館 講義室1",
+      "building": "main",
+      "floor": null,
+      "kind": "講義室",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "本館 講義室2",
+      "building": "main",
+      "floor": null,
+      "kind": "講義室",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "本館 講義室3",
+      "building": "main",
+      "floor": null,
+      "kind": "講義室",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "本館 講義室4",
+      "building": "main",
+      "floor": null,
+      "kind": "講義室",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "テニスコート",
+      "building": "tennis",
+      "floor": null,
+      "kind": "屋外",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "グラウンド",
+      "building": "ground",
+      "floor": null,
+      "kind": "屋外",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "人201",
+      "building": "health-lab",
+      "floor": 2,
+      "kind": "",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "人202 実験",
+      "building": "health-lab",
+      "floor": 2,
+      "kind": "実験室",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "人301",
+      "building": "health-lab",
+      "floor": 3,
+      "kind": "",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "人401",
+      "building": "health-lab",
+      "floor": 4,
+      "kind": "",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "人403",
+      "building": "health-lab",
+      "floor": 4,
+      "kind": "",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "人404",
+      "building": "health-lab",
+      "floor": 4,
+      "kind": "",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "人101 (ﾄﾚ室)",
+      "building": "health-lab",
+      "floor": 1,
+      "kind": "",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "人307",
+      "building": "health-lab",
+      "floor": 3,
+      "kind": "",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "人309 実習",
+      "building": "health-lab",
+      "floor": 3,
+      "kind": "実習室",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "看・演習室1～8",
+      "building": "nursing",
+      "floor": null,
+      "kind": "演習室",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "看・講義室①",
+      "building": "nursing",
+      "floor": null,
+      "kind": "講義室",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "看・講義室②",
+      "building": "nursing",
+      "floor": null,
+      "kind": "講義室",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "看・講義室③",
+      "building": "nursing",
+      "floor": null,
+      "kind": "講義室",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "看・講義室④",
+      "building": "nursing",
+      "floor": null,
+      "kind": "講義室",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "看・講義室⑤",
+      "building": "nursing",
+      "floor": null,
+      "kind": "講義室",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "地域・精神実習室",
+      "building": null,
+      "floor": null,
+      "kind": "実習室",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "基礎実習室",
+      "building": null,
+      "floor": null,
+      "kind": "実習室",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "北部研修室①",
+      "building": "lifelong",
+      "floor": null,
+      "kind": "研修室",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "北部研修室②",
+      "building": "lifelong",
+      "floor": null,
+      "kind": "研修室",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "北部研修室③",
+      "building": "lifelong",
+      "floor": null,
+      "kind": "研修室",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "北部研修室④",
+      "building": "lifelong",
+      "floor": null,
+      "kind": "研修室",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "北部研修室⑤ 2F",
+      "building": "lifelong",
+      "floor": 2,
+      "kind": "研修室",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "北部教材制作室 2F",
+      "building": "lifelong",
+      "floor": 2,
+      "kind": "",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "北部アクティブラーニング室 2F",
+      "building": "lifelong",
+      "floor": 2,
+      "kind": "",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "北部PCルーム② 2F",
+      "building": "lifelong",
+      "floor": 2,
+      "kind": "PC教室",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "第2講義棟 201室(PC持込教室)",
+      "building": "lecture2",
+      "floor": 2,
+      "kind": "PC持込教室",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "第2講義棟 202室(PC持込教室)",
+      "building": "lecture2",
+      "floor": 2,
+      "kind": "PC持込教室",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "第2講義棟 301室(PC教室)",
+      "building": "lecture2",
+      "floor": 3,
+      "kind": "PC教室",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "第2講義棟 302室(PC教室)",
+      "building": "lecture2",
+      "floor": 3,
+      "kind": "PC教室",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "第2講義棟 303室(演習室)",
+      "building": "lecture2",
+      "floor": 3,
+      "kind": "演習室",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "第2講義棟 304室(PC教室)",
+      "building": "lecture2",
+      "floor": 3,
+      "kind": "PC教室",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "第2講義棟 401室(講義室)",
+      "building": "lecture2",
+      "floor": 4,
+      "kind": "講義室",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "第2講義棟 402室(演習室)",
+      "building": "lecture2",
+      "floor": 4,
+      "kind": "演習室",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "第2講義棟 403室(演習室)",
+      "building": "lecture2",
+      "floor": 4,
+      "kind": "演習室",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "第2講義棟 404室(演習室)",
+      "building": "lecture2",
+      "floor": 4,
+      "kind": "演習室",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "武道場(1階)",
+      "building": null,
+      "floor": 1,
+      "kind": "体育施設",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "サクラウム 4階研修室A",
+      "building": "sakuraum",
+      "floor": 4,
+      "kind": "研修室",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "研508",
+      "building": null,
+      "floor": null,
+      "kind": "",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "その他",
+      "building": null,
+      "floor": null,
+      "kind": "",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": true,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "人211(会議室)",
+      "building": "health-lab",
+      "floor": 2,
+      "kind": "会議室",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "国際文化学科室",
+      "building": null,
+      "floor": null,
+      "kind": "",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "研504",
+      "building": null,
+      "floor": null,
+      "kind": "",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "学外",
+      "building": null,
+      "floor": null,
+      "kind": "",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": true,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "研415",
+      "building": null,
+      "floor": null,
+      "kind": "",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "研507",
+      "building": null,
+      "floor": null,
+      "kind": "",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "研527",
+      "building": null,
+      "floor": null,
+      "kind": "",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "看・会議室2",
+      "building": "nursing",
+      "floor": null,
+      "kind": "会議室",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "研究棟4階会議室",
+      "building": null,
+      "floor": 4,
+      "kind": "会議室",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "多目的広場",
+      "building": "plaza",
+      "floor": null,
+      "kind": "屋外",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "研501",
+      "building": null,
+      "floor": null,
+      "kind": "",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "第1講義棟 102 (PC教室)",
+      "building": "lecture1",
+      "floor": 1,
+      "kind": "PC教室",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "第1講義棟 106 (PC教室)",
+      "building": "lecture1",
+      "floor": 1,
+      "kind": "PC教室",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "大学院演習室①",
+      "building": null,
+      "floor": null,
+      "kind": "演習室",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "大学院演習室②",
+      "building": null,
+      "floor": null,
+      "kind": "演習室",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "大学院演習室③",
+      "building": null,
+      "floor": null,
+      "kind": "演習室",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "学科室(国際観光産業学科)",
+      "building": null,
+      "floor": null,
+      "kind": "",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "研究室314",
+      "building": null,
+      "floor": null,
+      "kind": "",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "サクラウム スカイホールB",
+      "building": "sakuraum",
+      "floor": null,
+      "kind": "",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "name": "人303",
+      "building": "health-lab",
+      "floor": 3,
+      "kind": "",
+      "study": "unknown",
+      "studyNote": "",
+      "notRoom": false,
+      "verified": false,
+      "source": "時間割の Excel の教室名から作った下書き",
+      "checkedAt": ""
+    }
+  ],
+  "offices": [
+    {
+      "id": "academic",
+      "name": "教務課",
+      "category": "手続き",
+      "building": null,
+      "place": "",
+      "phone": "0980-51-1055",
+      "email": "",
+      "hours": "",
+      "closed": "",
+      "services": "",
+      "url": "",
+      "verified": false,
+      "source": "UNIVERSAL PASSPORT のトップページ（問い合わせ先として書かれていた番号。2026-10-08 に見た）",
+      "checkedAt": ""
+    },
+    {
+      "id": "student",
+      "name": "学生課",
+      "category": "手続き",
+      "building": null,
+      "place": "",
+      "phone": "",
+      "email": "",
+      "hours": "",
+      "closed": "",
+      "services": "",
+      "url": "",
+      "verified": false,
+      "source": "",
+      "checkedAt": ""
+    },
+    {
+      "id": "health",
+      "name": "保健センター",
+      "category": "健康",
+      "building": "hall",
+      "place": "",
+      "phone": "",
+      "email": "",
+      "hours": "",
+      "closed": "",
+      "services": "",
+      "url": "",
+      "verified": false,
+      "source": "キャンパスマップ（https://www.meio-u.ac.jp/campus/map/）の建物名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "id": "counseling",
+      "name": "カウンセリング室",
+      "category": "相談",
+      "building": "hall",
+      "place": "",
+      "phone": "",
+      "email": "",
+      "hours": "",
+      "closed": "",
+      "services": "",
+      "url": "",
+      "verified": false,
+      "source": "キャンパスマップ（https://www.meio-u.ac.jp/campus/map/）の建物名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "id": "library",
+      "name": "附属図書館",
+      "category": "図書",
+      "building": "library",
+      "place": "",
+      "phone": "",
+      "email": "",
+      "hours": "",
+      "closed": "",
+      "services": "",
+      "url": "",
+      "verified": false,
+      "source": "キャンパスマップ（https://www.meio-u.ac.jp/campus/map/）の建物名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "id": "career",
+      "name": "キャリア支援",
+      "category": "就活",
+      "building": null,
+      "place": "",
+      "phone": "",
+      "email": "",
+      "hours": "",
+      "closed": "",
+      "services": "",
+      "url": "",
+      "verified": false,
+      "source": "",
+      "checkedAt": ""
+    },
+    {
+      "id": "mnc",
+      "name": "メディアネットワークセンター",
+      "category": "パソコン",
+      "building": "lecture1",
+      "place": "",
+      "phone": "",
+      "email": "",
+      "hours": "",
+      "closed": "",
+      "services": "",
+      "url": "",
+      "verified": false,
+      "source": "キャンパスマップ（https://www.meio-u.ac.jp/campus/map/）の建物名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "id": "international",
+      "name": "留学生センター",
+      "category": "その他",
+      "building": "international",
+      "place": "",
+      "phone": "",
+      "email": "",
+      "hours": "",
+      "closed": "",
+      "services": "",
+      "url": "",
+      "verified": false,
+      "source": "キャンパスマップ（https://www.meio-u.ac.jp/campus/map/）の建物名から作った下書き",
+      "checkedAt": ""
+    },
+    {
+      "id": "main-office",
+      "name": "大学の代表電話",
+      "category": "その他",
+      "building": null,
+      "place": "",
+      "phone": "0980-51-1100",
+      "email": "",
+      "hours": "",
+      "closed": "",
+      "services": "",
+      "url": "",
+      "verified": false,
+      "source": "大学のホームページの下に書かれていた番号（2026-10-15 に見た）",
+      "checkedAt": ""
+    }
+  ],
+  "guides": [
+    {
+      "id": "certificate",
+      "title": "証明書がほしい（在学・成績など）",
+      "category": "手続き",
+      "answer": "（確認中）教務課で申し込む？",
+      "links": [
+        {
+          "type": "office",
+          "id": "academic"
+        }
+      ],
+      "verified": false,
+      "source": "",
+      "checkedAt": ""
+    },
+    {
+      "id": "course",
+      "title": "履修・授業のことを聞きたい",
+      "category": "授業",
+      "answer": "（確認中）教務課に聞く？",
+      "links": [
+        {
+          "type": "office",
+          "id": "academic"
+        }
+      ],
+      "verified": false,
+      "source": "",
+      "checkedAt": ""
+    },
+    {
+      "id": "cancel",
+      "title": "休講・教室変更を知りたい",
+      "category": "授業",
+      "answer": "（確認中）UNIVERSAL PASSPORT のお知らせを見る？",
+      "links": [],
+      "verified": false,
+      "source": "",
+      "checkedAt": ""
+    },
+    {
+      "id": "typhoon",
+      "title": "台風・警報のときの授業",
+      "category": "授業",
+      "answer": "（確認中）大学の休講の決まりを見る",
+      "links": [],
+      "verified": false,
+      "source": "",
+      "checkedAt": ""
+    },
+    {
+      "id": "scholarship",
+      "title": "奨学金・授業料のこと",
+      "category": "お金",
+      "answer": "（確認中）学生課に聞く？",
+      "links": [
+        {
+          "type": "office",
+          "id": "student"
+        }
+      ],
+      "verified": false,
+      "source": "",
+      "checkedAt": ""
+    },
+    {
+      "id": "sick",
+      "title": "体調が悪い・けがをした",
+      "category": "健康",
+      "answer": "（確認中）保健センターへ",
+      "links": [
+        {
+          "type": "office",
+          "id": "health"
+        },
+        {
+          "type": "building",
+          "id": "hall"
+        }
+      ],
+      "verified": false,
+      "source": "",
+      "checkedAt": ""
+    },
+    {
+      "id": "worry",
+      "title": "悩みを相談したい",
+      "category": "健康",
+      "answer": "（確認中）カウンセリング室へ",
+      "links": [
+        {
+          "type": "office",
+          "id": "counseling"
+        }
+      ],
+      "verified": false,
+      "source": "",
+      "checkedAt": ""
+    },
+    {
+      "id": "lost",
+      "title": "落とし物をした・拾った",
+      "category": "学生生活",
+      "answer": "（確認中）学生課に届ける？",
+      "links": [
+        {
+          "type": "office",
+          "id": "student"
+        }
+      ],
+      "verified": false,
+      "source": "",
+      "checkedAt": ""
+    },
+    {
+      "id": "study-place",
+      "title": "自習する場所がほしい",
+      "category": "学生生活",
+      "answer": "（確認中）附属図書館、空き教室",
+      "links": [
+        {
+          "type": "building",
+          "id": "library"
+        }
+      ],
+      "verified": false,
+      "source": "",
+      "checkedAt": ""
+    },
+    {
+      "id": "pc",
+      "title": "パソコン・Wi-Fi を使いたい",
+      "category": "パソコン",
+      "answer": "（確認中）メディアネットワークセンター、PC教室",
+      "links": [
+        {
+          "type": "office",
+          "id": "mnc"
+        }
+      ],
+      "verified": false,
+      "source": "",
+      "checkedAt": ""
+    },
+    {
+      "id": "password",
+      "title": "大学のパスワードを忘れた",
+      "category": "パソコン",
+      "answer": "（確認中）メディアネットワークセンターに聞く？",
+      "links": [
+        {
+          "type": "office",
+          "id": "mnc"
+        }
+      ],
+      "verified": false,
+      "source": "",
+      "checkedAt": ""
+    },
+    {
+      "id": "food",
+      "title": "ご飯を食べたい・買い物をしたい",
+      "category": "学生生活",
+      "answer": "（確認中）学生食堂・売店",
+      "links": [
+        {
+          "type": "building",
+          "id": "cafeteria"
+        }
+      ],
+      "verified": false,
+      "source": "",
+      "checkedAt": ""
+    },
+    {
+      "id": "abroad",
+      "title": "留学したい・留学生の相談",
+      "category": "学生生活",
+      "answer": "（確認中）留学生センター",
+      "links": [
+        {
+          "type": "office",
+          "id": "international"
+        }
+      ],
+      "verified": false,
+      "source": "",
+      "checkedAt": ""
+    },
+    {
+      "id": "job",
+      "title": "就職の相談をしたい",
+      "category": "就活",
+      "answer": "（確認中）キャリア支援に相談する",
+      "links": [
+        {
+          "type": "office",
+          "id": "career"
+        }
+      ],
+      "verified": false,
+      "source": "",
+      "checkedAt": ""
+    },
+    {
+      "id": "es",
+      "title": "エントリーシート・履歴書を見てほしい",
+      "category": "就活",
+      "answer": "（確認中）キャリア支援に相談する？",
+      "links": [
+        {
+          "type": "office",
+          "id": "career"
+        }
+      ],
+      "verified": false,
+      "source": "",
+      "checkedAt": ""
+    },
+    {
+      "id": "internship",
+      "title": "インターンシップに行きたい",
+      "category": "就活",
+      "answer": "（確認中）キャリア支援に相談する？",
+      "links": [
+        {
+          "type": "office",
+          "id": "career"
+        }
+      ],
+      "verified": false,
+      "source": "",
+      "checkedAt": ""
+    }
+  ]
+}
