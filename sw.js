@@ -9,7 +9,7 @@
 //
 // このファイル（sw.js）を書きかえて公開すると、アプリに「新しいバージョンがあります［更新］」が出る。
 // このファイルを書きかえたときは、CACHE_VERSION も上げる（古い保存を消すため）
-const CACHE_VERSION = "v4";
+const CACHE_VERSION = "v5";
 const APP_CACHE = `app-${CACHE_VERSION}`;    // アプリのファイル
 const DATA_CACHE = `data-${CACHE_VERSION}`;  // 授業のデータ（data/ の中）
 const LIB_CACHE = "firebase-lib";            // Firebase のプログラム（中身が変わらないので版は付けない）
@@ -27,6 +27,7 @@ const APP_FILES = [
   "icons/icon-512.png",
   "icons/favicon-32.png",
   "js/app.js",
+  "js/attendance.js",
   "js/auth.js",
   "js/campus-data.js",
   "js/catalog.js",
@@ -49,6 +50,7 @@ const APP_FILES = [
   "js/views/form-parts.js",
   "js/views/home.js",
   "js/views/home-items.js",
+  "js/views/home-attendance.js",
   "js/views/intensive-dialog.js",
   "js/views/login.js",
   "js/views/settings.js",

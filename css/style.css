@@ -554,6 +554,44 @@ body {
   color: var(--accent);
 }
 
+/* 出席の記録のボタン（出席・欠席・遅刻・公欠）。押してあるものに色が付く */
+.attendance-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.attendance-buttons button {
+  min-height: 32px; /* スマホで押しやすい高さ */
+  padding: 2px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--text-sub);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.attendance-buttons button[aria-pressed="true"] { font-weight: bold; }
+.attendance-buttons .attendance-present[aria-pressed="true"] { border-color: #1d4ed8; background: #eff4ff; color: #1d4ed8; }
+.attendance-buttons .attendance-absent[aria-pressed="true"] { border-color: #b42318; background: #fdeceb; color: #b42318; }
+.attendance-buttons .attendance-late[aria-pressed="true"] { border-color: #8a6100; background: #fff3bf; color: #8a6100; }
+.attendance-buttons .attendance-excused[aria-pressed="true"] { border-color: #555; background: #f0efec; color: #555; }
+
+/* これまでの記録のまとめ。欠席の上限が近いときは赤 */
+.attendance-summary {
+  margin: 4px 0 0;
+  color: var(--text-sub);
+  font-size: 12px;
+}
+
+.attendance-warn {
+  color: var(--danger);
+  font-weight: bold;
+}
+
 /* ===== 時間割 ===== */
 
 /* 学期の選択欄 */

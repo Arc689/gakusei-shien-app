@@ -1,9 +1,10 @@
-// ホーム画面（今日の授業、持ち物、締切が近い課題）
+// ホーム画面（今日の授業と出席の記録、持ち物、締切が近い課題）
 import { DAY_NAMES, PERIODS, TERMS } from "../constants.js";
 import { state, coursesOfDay } from "../state.js";
 import { dueGroup, compareDue } from "../due.js";
 import { createAssignmentItem } from "./assignments.js";
 import { createItemsSection } from "./home-items.js";
+import { createAttendanceButtons } from "./home-attendance.js";
 import { campusEnabled, loadCampus, matchRoom } from "../campus-data.js";
 import { campusHref } from "./campus-parts.js";
 
@@ -30,14 +31,15 @@ export function renderHome(container) {
   container.append(
     heading,
     term,
-    createCoursesSection(day),
+    createCoursesSection(day, () => renderHome(container)),
     createItemsSection(today, () => renderHome(container)),
     createAssignmentsSection(today, () => renderHome(container)),
   );
 }
 
 // --- 今日の授業 ---
-function createCoursesSection(day) {
+//   onChange：出席を記録したあとに呼ぶ関数（ホームを描き直すため）
+function createCoursesSection(day, onChange) {
   const courses = coursesOfDay(day);
   if (courses.length === 0) {
     const none = document.createElement("p");
@@ -50,7 +52,7 @@ function createCoursesSection(day) {
   const list = document.createElement("ul");
   list.className = "today-list";
   for (const course of courses) {
-    list.append(createItem(course));
+    list.append(createItem(course, onChange));
   }
   return list;
 }
@@ -92,8 +94,8 @@ function createAssignmentsSection(now, onChange) {
   return section;
 }
 
-// 授業1つ分の行を作る（時限と時間、科目名、教室）
-function createItem(course) {
+// 授業1つ分の行を作る（時限と時間、科目名、教室、出席の記録のボタン）
+function createItem(course, onChange) {
   const item = document.createElement("li");
   item.className = "today-item";
 
@@ -116,7 +118,7 @@ function createItem(course) {
   const room = document.createElement("p");
   room.className = "today-room";
   room.textContent = course.room || "教室未登録";
-  info.append(name, room);
+  info.append(name, room, createAttendanceButtons(course, onChange));
   linkRoom(room, course.room);
 
   item.append(time, info);
