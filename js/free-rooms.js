@@ -10,6 +10,9 @@ function toMinutes(text) {
   return h * 60 + m;
 }
 
+// 空き教室に出さない部屋の種類（campus.json の rooms[].kind）。自習する場所ではないため
+const EXCLUDED_KINDS = ["体育施設", "屋外"];
+
 // 「今」に近い曜日・時限を返す
 //   授業中ならその時限（when: "now"）、休み時間や授業の前なら次の時限（when: "next"）。
 //   その日の最後の時限が終わっていたら、次の日の1限（when: "next"）
@@ -47,7 +50,7 @@ export function findFreeRooms(courses, campus, day, period) {
   }
 
   const free = campus.rooms
-    .filter((r) => !r.notRoom && !used.has(normalizeText(r.name)))
+    .filter((r) => !r.notRoom && !EXCLUDED_KINDS.includes(r.kind) && !used.has(normalizeText(r.name)))
     .sort((a, b) => (a.floor ?? 99) - (b.floor ?? 99) || a.name.localeCompare(b.name, "ja"));
 
   // 建物ごとにまとめる（建物のわからない教室は最後）

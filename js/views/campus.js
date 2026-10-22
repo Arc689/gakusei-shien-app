@@ -1,9 +1,11 @@
 // 「キャンパス」の画面（大学で困ったときに見る場所）
-//   トップ：探す欄・こんなときは・建物・窓口
+//   トップ：探す欄・空き教室さがしへの入り口・こんなときは・建物・窓口
 //   詳しいページ（js/views/campus-detail.js）：
 //     #campus/guide/<id>、#campus/building/<id>、#campus/office/<id>、#campus/room/<教室名>
+//   空き教室さがし（js/views/campus-free.js）：#campus/free
 import { loadCampus, searchCampus } from "../campus-data.js";
 import { renderCampusDetail } from "./campus-detail.js";
+import { renderFreeRooms } from "./campus-free.js";
 import { campusHref, createSection, createLinkItem, createList, note } from "./campus-parts.js";
 
 // 探す欄に入れた言葉（ほかのタブに移って戻ってきても、そのままにする）
@@ -16,7 +18,10 @@ export function renderCampus(container, params = []) {
   loadCampus()
     .then((data) => {
       container.replaceChildren();
-      if (params.length >= 2) {
+      if (params[0] === "free") {
+        renderFreeRooms(container, data);
+        window.scrollTo(0, 0);
+      } else if (params.length >= 2) {
         renderCampusDetail(container, data, params[0], params[1]);
         window.scrollTo(0, 0); // 詳しいページは、いちばん上から見せる
       } else {
@@ -70,6 +75,13 @@ function renderTop(container, data) {
     );
   };
   search.addEventListener("input", update);
+
+  // 空き教室さがしへの入り口
+  const freeLink = document.createElement("a");
+  freeLink.className = "btn btn-outline btn-search campus-map";
+  freeLink.href = "#campus/free";
+  freeLink.textContent = "🔍 空き教室をさがす";
+  sections.prepend(freeLink);
 
   container.append(search, results, sections);
   update();

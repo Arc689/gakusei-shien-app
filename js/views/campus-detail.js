@@ -4,7 +4,7 @@
 import { campusHref, createSection, createLinkItem, createList, badge, note } from "./campus-parts.js";
 
 // 自習に使えるか（data/campus.json の study）の表示
-const STUDY_LABELS = {
+export const STUDY_LABELS = {
   ok: "使える",
   ng: "使えない",
   reserve: "予約が必要",
@@ -134,7 +134,7 @@ function roomPage(data, room) {
 // ===== 部品 =====
 
 // ページの見出し（名前・確認中の印・分類）
-function title(text, verified, sub) {
+export function title(text, verified, sub) {
   const wrap = document.createElement("div");
   wrap.className = "campus-title";
   const h2 = document.createElement("h2");
@@ -236,7 +236,7 @@ function sourceNote(item) {
 }
 
 // 「キャンパスにもどる」
-function backLink() {
+export function backLink() {
   const a = document.createElement("a");
   a.className = "campus-back";
   a.href = "#campus";

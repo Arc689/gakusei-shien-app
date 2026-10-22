@@ -984,6 +984,15 @@ body {
   text-decoration: none;
 }
 
+/* 空き教室さがし：選んでいる時間と「今にもどす」 */
+.free-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 8px 0;
+}
+
 .campus-chip:active {
   background: var(--accent-light);
 }
