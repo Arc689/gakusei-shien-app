@@ -4,6 +4,8 @@ import { state, coursesOfDay } from "../state.js";
 import { dueGroup, compareDue } from "../due.js";
 import { createAssignmentItem } from "./assignments.js";
 import { createItemsSection } from "./home-items.js";
+import { campusEnabled, loadCampus, matchRoom } from "../campus-data.js";
+import { campusHref } from "./campus-parts.js";
 
 // ホームに出す課題のグループ（期限切れ・今日・明日）
 const HOME_DUE_GROUPS = ["overdue", "today", "tomorrow"];
@@ -115,7 +117,26 @@ function createItem(course) {
   room.className = "today-room";
   room.textContent = course.room || "教室未登録";
   info.append(name, room);
+  linkRoom(room, course.room);
 
   item.append(time, info);
   return item;
+}
+
+// 教室名が「キャンパス」のデータにある教室なら、その教室のページへのリンクにする
+// （キャンパスのデータは読み込みに少し時間がかかるので、読み込めたあとで書きかえる）
+function linkRoom(element, roomText) {
+  if (!roomText || !campusEnabled()) return;
+  loadCampus()
+    .then((data) => {
+      const room = matchRoom(data, roomText);
+      if (!room) return;
+      const a = document.createElement("a");
+      a.href = campusHref.room(room.name);
+      a.textContent = `📍 ${roomText}`;
+      element.replaceChildren(a);
+    })
+    .catch(() => {
+      // 読み込めなくても、教室名の文字はそのまま出ている
+    });
 }

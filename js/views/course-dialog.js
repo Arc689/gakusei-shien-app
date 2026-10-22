@@ -8,6 +8,8 @@ import {
 } from "./form-parts.js";
 import { openCourseSearch } from "./course-search-dialog.js";
 import { openSyllabusDialog } from "./syllabus-dialog.js";
+import { campusEnabled, loadCampus, matchRoom } from "../campus-data.js";
+import { campusHref } from "./campus-parts.js";
 
 // ダイアログを開く
 //   day, period：タップしたマスの曜日と時限
@@ -77,12 +79,33 @@ export function openCourseDialog(day, period, onChange) {
   syllabusButton.addEventListener("click", () => openSyllabusDialog(course.syllabusId));
   const topButton = isEdit ? (course.syllabusId ? [syllabusButton] : []) : [searchButton];
 
+  // 編集のとき、教室が「キャンパス」のデータにある教室なら「教室の場所を見る」ボタンを出す
+  // （キャンパスのデータは読み込みに少し時間がかかるので、読み込めたあとで足す）
+  const roomLinkArea = document.createElement("div");
+  if (isEdit && course.room && campusEnabled()) {
+    loadCampus()
+      .then((data) => {
+        const room = matchRoom(data, course.room);
+        if (!room) return;
+        const button = createButton("📍 教室の場所を見る", "btn-small room-link");
+        button.addEventListener("click", () => {
+          dialog.close();
+          location.hash = campusHref.room(room.name);
+        });
+        roomLinkArea.append(button);
+      })
+      .catch(() => {
+        // 読み込めなければ、ボタンを出さないだけ
+      });
+  }
+
   form.append(
     title,
     ...topButton,
     createField("科目名（必須）", nameInput),
     dayPeriodRow,
     createField("教室", roomInput),
+    roomLinkArea,
     createField("先生名", teacherInput),
     createField("持ち物（1行に1つ。同じ科目名のコマにもまとめて入ります）", itemsInput),
     createField("メモ", memoInput),

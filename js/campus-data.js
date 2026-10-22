@@ -36,6 +36,18 @@ export function normalizeText(text) {
     .replace(/\s+/g, "");
 }
 
+// 時間割の「教室」の欄の文字から、キャンパスのデータにある教室を探す。見つからなければ null
+//   「人201、人202 実験」のように複数あるときは、最初に見つかった教室。
+//   「授業を探す」で入る「… ほか」は取りのぞいて比べる
+export function matchRoom(data, roomText) {
+  const names = (roomText ?? "").replace(/\s*ほか$/, "").split("、").map((s) => s.trim()).filter((s) => s);
+  for (const name of names) {
+    const room = data.rooms.find((r) => !r.notRoom && normalizeText(r.name) === normalizeText(name));
+    if (room) return room;
+  }
+  return null;
+}
+
 // キーワードで、こんなときは・建物・窓口・教室をまとめて探す
 //   返す形：[{ kind: "guide" | "building" | "office" | "room", item }, ...]
 export function searchCampus(data, keyword) {

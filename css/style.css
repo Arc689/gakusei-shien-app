@@ -549,6 +549,11 @@ body {
   font-size: 14px;
 }
 
+/* 教室の場所へのリンク（キャンパスの教室のページへ） */
+.today-room a {
+  color: var(--accent);
+}
+
 /* ===== 時間割 ===== */
 
 /* 学期の選択欄 */
@@ -833,6 +838,11 @@ body {
   display: block;
   color: var(--text-sub);
   font-size: 14px;
+}
+
+/* 科目の編集画面の「教室の場所を見る」 */
+.room-link {
+  margin: -4px 0 12px;
 }
 
 /* ===== キャンパス ===== */
