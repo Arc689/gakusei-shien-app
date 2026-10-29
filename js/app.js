@@ -11,14 +11,17 @@ import { renderTimetable } from "./views/timetable.js";
 import { renderAssignments } from "./views/assignments.js";
 import { renderSettings } from "./views/settings.js";
 import { renderCampus } from "./views/campus.js";
+import { renderGrades } from "./views/grades.js";
 import { campusEnabled } from "./campus-data.js";
 
 // ログイン後の画面の一覧。名前（URLの #〇〇）と、見出し、表示する関数の組み合わせ
+//   tab：下のタブに専用のものがない画面で、印をつけるタブ（成績・単位は「時間割」）
 const VIEWS = {
   home: { title: "ホーム", render: renderHome },
   timetable: { title: "時間割", render: renderTimetable },
   assignments: { title: "締切", render: renderAssignments },
   campus: { title: "キャンパス", render: renderCampus },
+  grades: { title: "成績・単位", render: renderGrades, tab: "timetable" },
   settings: { title: "設定", render: renderSettings },
 };
 
@@ -61,7 +64,7 @@ function showCurrentView() {
 
   // 今の画面のタブに印をつける（CSSで色が変わる）。設定画面ではどれにもつけない
   for (const tab of document.querySelectorAll(".tab")) {
-    if (tab.dataset.view === viewName) {
+    if (tab.dataset.view === (view.tab ?? viewName)) {
       tab.setAttribute("aria-current", "page");
     } else {
       tab.removeAttribute("aria-current");

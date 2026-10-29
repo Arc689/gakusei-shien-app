@@ -767,6 +767,56 @@ body {
   font-size: 14px;
 }
 
+/* ===== 成績・単位 ===== */
+
+/* 上のまとめ（取れた単位・目標までの残り） */
+.grade-summary {
+  margin: 8px 0 24px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.grade-total {
+  margin: 0 0 8px;
+  font-size: 20px;
+  font-weight: bold;
+}
+
+/* 目標までの進み具合の棒 */
+.grade-bar {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--border);
+  overflow: hidden;
+}
+
+.grade-bar > div {
+  height: 100%;
+  background: var(--accent);
+}
+
+.grade-rest {
+  margin: 8px 0 0;
+  font-size: 14px;
+}
+
+.grade-note {
+  margin: 8px 0 0;
+  color: var(--text-sub);
+  font-size: 12px;
+}
+
+.grade-term {
+  margin: 16px 0 8px;
+  color: var(--text-sub);
+  font-size: 14px;
+}
+
+/* 左の線の色：取得は青（いつもの色）、履修中は灰色、不可は赤 */
+.intensive-item.grade-taking { border-left-color: var(--text-sub); }
+.intensive-item.grade-failed { border-left-color: var(--danger); }
+
 /* ===== 課題 ===== */
 
 /* グループの見出し（期限切れ・今日・明日…） */
