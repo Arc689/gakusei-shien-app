@@ -122,6 +122,15 @@ python tools/build_catalog.py data/syllabus-2026-s2.json data/timetable-2026-s2.
   候補が1件に決まったときだけつなぐ。つながらなかった科目も、別々の科目として一覧に入る
   （シラバスにしかない科目は教室なし、時間割にしかない科目は授業コードなし）。結果は実行したときに表示される
 
+## 学年暦のデータ
+
+学期の切り替わり・ホームの「今日の授業」と「次の予定」・学年暦の一覧は、`data/calendar-{年度}.json` を使います。型と、何を入れるかは `docs/calendar-format.md` です。
+
+- 元にする資料：大学のホームページの学年暦（2026年度は https://www.meio-u.ac.jp/about/assets/r8_gakunenreki_1029.pdf 、10/29版）
+- 新しい年度の学年暦が出たら、`docs/calendar-format.md` を見ながら `data/calendar-{年度}.json` を作る。
+  2026年度のファイルを見本にするとよい
+- 大学が学年暦を直したとき（版の日付が変わったとき）は、前の版と見比べて、変わったところを直す
+
 ## キャンパスのデータ
 
 「キャンパス」の画面（建物・教室・窓口・こんなときは）は `data/campus.json` を使います。型は `docs/campus-format.md` です。

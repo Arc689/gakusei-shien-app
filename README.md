@@ -40,6 +40,7 @@ HTML / CSS / JavaScript だけで作っていて、ビルド（変換の作業�
 | [docs/syllabus-format.md](docs/syllabus-format.md) | シラバスのデータの型（メンバー向け） |
 | [docs/syllabus-scraping-notes.md](docs/syllabus-scraping-notes.md) | シラバスのサイトの調べたこと |
 | [docs/campus-format.md](docs/campus-format.md) | キャンパスのデータの型 |
+| [docs/calendar-format.md](docs/calendar-format.md) | 学年暦のデータの型 |
 
 ## 必要なもの
 

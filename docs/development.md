@@ -80,6 +80,7 @@
 | `data/timetable-2026-s2.json` | 2026年度後期の時間割（`tools/convert_timetable.py` で作ったもの。公開はしない） |
 | `data/syllabus-2026-s2.json` | 集めたままのシラバス（先生のメール入り）。**Git に入れない・公開しない**。集めた人の PC にだけある |
 | `data/syllabus.example.json` | シラバスのデータの見本 |
+| `data/calendar-2026.json` | 2026年度の学年暦（学部生に関係する行事、講義を行わない日、講義日程の変更、学期の日付）。**今は下書き**（`"draft": true`）。型は `docs/calendar-format.md` |
 | `data/campus.json` | 「キャンパス」の画面のデータ（建物・教室・窓口・こんなときは）。**今は仮のデータ**（`"draft": true`、すべて確認中） |
 | `tools/convert_timetable.py` | 大学の公開している時間割の Excel を JSON に変換する |
 | `tools/scrape_syllabus.py` | シラバスのサイトから科目を集める |
@@ -91,6 +92,7 @@
 | `docs/syllabus-format.md` | シラバスのデータの型（メンバー向け） |
 | `docs/syllabus-scraping-notes.md` | シラバスのサイトの調べたこと（集め方のメモ） |
 | `docs/campus-format.md` | キャンパスのデータの型 |
+| `docs/calendar-format.md` | 学年暦のデータの型 |
 
 ### Git に入らないフォルダ（各自の PC にだけある）
 

@@ -1,0 +1,634 @@
+{
+  "year": 2026,
+  "label": "2026年度（令和8年度）",
+  "draft": true,
+  "source": "https://www.meio-u.ac.jp/about/assets/r8_gakunenreki_1029.pdf",
+  "sourceUpdatedAt": "2026-10-29",
+  "builtAt": "2026-10-29",
+  "verified": false,
+  "checkedAt": "",
+  "note": "学部生に関係するものだけ（大学院・助産学専攻科・教職員・入学前の人向けの行事は入れていない）。学年暦の曜日の書き間違い（6/23・4/24 など）は、日付から計算した曜日を正しいものとした",
+  "terms": {
+    "s1": {
+      "start": "2026-04-01",
+      "end": "2026-09-24",
+      "lectures": [
+        {
+          "start": "2026-04-14",
+          "end": "2026-07-31"
+        }
+      ],
+      "makeupDays": [
+        "2026-07-18",
+        "2026-07-25",
+        "2026-08-01"
+      ],
+      "note": "前学期の講義が終わる日は学年暦に書かれていない。7/30・7/31 に振替の講義があり、8/3 から試験なので 7/31 とした"
+    },
+    "s2": {
+      "start": "2026-09-25",
+      "end": "2027-03-31",
+      "lectures": [
+        {
+          "start": "2026-09-25",
+          "end": "2026-12-25"
+        },
+        {
+          "start": "2027-01-05",
+          "end": "2027-01-25"
+        }
+      ],
+      "makeupDays": [
+        "2026-11-07",
+        "2026-11-14"
+      ]
+    }
+  },
+  "noClassDays": [
+    {
+      "date": "2026-05-04",
+      "reason": "みどりの日"
+    },
+    {
+      "date": "2026-05-05",
+      "reason": "こどもの日"
+    },
+    {
+      "date": "2026-05-06",
+      "reason": "振替休日"
+    },
+    {
+      "date": "2026-06-23",
+      "reason": "沖縄慰霊の日"
+    },
+    {
+      "date": "2026-11-03",
+      "reason": "文化の日"
+    },
+    {
+      "date": "2026-11-19",
+      "reason": "名桜大学祭準備"
+    },
+    {
+      "date": "2026-11-20",
+      "reason": "名桜大学祭準備"
+    },
+    {
+      "date": "2026-11-23",
+      "reason": "名桜大学祭片付け"
+    },
+    {
+      "date": "2027-01-11",
+      "reason": "成人の日"
+    },
+    {
+      "date": "2027-01-15",
+      "reason": "大学入学共通テスト会場設営"
+    }
+  ],
+  "swapDays": [
+    {
+      "date": "2026-04-29",
+      "weekday": 3,
+      "reason": "昭和の日"
+    },
+    {
+      "date": "2026-07-20",
+      "weekday": 1,
+      "reason": "海の日"
+    },
+    {
+      "date": "2026-07-30",
+      "weekday": 1,
+      "reason": ""
+    },
+    {
+      "date": "2026-07-31",
+      "weekday": 2,
+      "reason": ""
+    },
+    {
+      "date": "2026-10-12",
+      "weekday": 1,
+      "reason": "スポーツの日"
+    },
+    {
+      "date": "2027-01-20",
+      "weekday": 1,
+      "reason": ""
+    }
+  ],
+  "events": [
+    {
+      "start": "2026-04-01",
+      "title": "学年及び前学期開始",
+      "kind": "class"
+    },
+    {
+      "start": "2026-04-03",
+      "title": "新入生学力調査",
+      "kind": "event",
+      "grades": [
+        1
+      ]
+    },
+    {
+      "start": "2026-04-03",
+      "end": "2026-04-07",
+      "title": "Web事前履修登録期間",
+      "kind": "procedure"
+    },
+    {
+      "start": "2026-04-03",
+      "end": "2026-04-09",
+      "title": "新入生ガイダンス",
+      "kind": "event",
+      "grades": [
+        1
+      ]
+    },
+    {
+      "start": "2026-04-04",
+      "title": "入学式",
+      "kind": "event",
+      "grades": [
+        1
+      ]
+    },
+    {
+      "start": "2026-04-06",
+      "title": "新入生・在来生オリエンテーション（看護学科）",
+      "kind": "event",
+      "departments": [
+        "nursing"
+      ]
+    },
+    {
+      "start": "2026-04-06",
+      "title": "在来生オリエンテーション（国際文化学科）",
+      "kind": "event",
+      "departments": [
+        "intl-culture"
+      ],
+      "grades": [
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "start": "2026-04-08",
+      "title": "在来生オリエンテーション（健康情報学科）",
+      "kind": "event",
+      "departments": [
+        "health-info"
+      ],
+      "grades": [
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "start": "2026-04-10",
+      "title": "在来生オリエンテーション（スポーツ健康学科）",
+      "kind": "event",
+      "departments": [
+        "sports-health"
+      ],
+      "grades": [
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "start": "2026-04-10",
+      "title": "1年次教育研修（健康情報学科）",
+      "kind": "event",
+      "departments": [
+        "health-info"
+      ],
+      "grades": [
+        1
+      ]
+    },
+    {
+      "start": "2026-04-13",
+      "title": "在来生オリエンテーション（国際観光産業学科）",
+      "kind": "event",
+      "departments": [
+        "intl-tourism"
+      ],
+      "grades": [
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "start": "2026-04-13",
+      "title": "3年次就職・進路ガイダンス（国際学部）",
+      "kind": "event",
+      "departments": [
+        "intl-culture",
+        "intl-tourism"
+      ],
+      "grades": [
+        3
+      ]
+    },
+    {
+      "start": "2026-04-13",
+      "title": "1年次教育研修（スポーツ健康学科）",
+      "kind": "event",
+      "departments": [
+        "sports-health"
+      ],
+      "grades": [
+        1
+      ]
+    },
+    {
+      "start": "2026-04-14",
+      "title": "前学期授業開始",
+      "kind": "class"
+    },
+    {
+      "start": "2026-04-14",
+      "end": "2026-04-20",
+      "title": "Web履修登録調整期間（追加／取消）",
+      "kind": "procedure"
+    },
+    {
+      "start": "2026-04-18",
+      "title": "1年次教育研修（国際文化学科・看護学科）",
+      "kind": "event",
+      "departments": [
+        "intl-culture",
+        "nursing"
+      ],
+      "grades": [
+        1
+      ]
+    },
+    {
+      "start": "2026-04-21",
+      "end": "2026-04-24",
+      "title": "Web履修確認期間（取消）",
+      "kind": "procedure"
+    },
+    {
+      "start": "2026-04-25",
+      "title": "1年次教育研修（国際観光産業学科）",
+      "kind": "event",
+      "departments": [
+        "intl-tourism"
+      ],
+      "grades": [
+        1
+      ]
+    },
+    {
+      "start": "2026-05-09",
+      "title": "新入生歓迎スポーツ大会",
+      "kind": "event"
+    },
+    {
+      "start": "2026-06-13",
+      "title": "看護学科内医療業界研究セミナー",
+      "kind": "event",
+      "departments": [
+        "nursing"
+      ]
+    },
+    {
+      "start": "2026-06-20",
+      "title": "ケアリング文化実習Ⅰ戦跡巡り（看護学科）",
+      "kind": "event",
+      "departments": [
+        "nursing"
+      ]
+    },
+    {
+      "start": "2026-06-23",
+      "title": "沖縄 慰霊の日（休校）",
+      "kind": "break"
+    },
+    {
+      "start": "2026-08-03",
+      "end": "2026-08-07",
+      "title": "学期末試験期間",
+      "kind": "exam"
+    },
+    {
+      "start": "2026-08-08",
+      "title": "第1回オープンキャンパス",
+      "kind": "event"
+    },
+    {
+      "start": "2026-08-08",
+      "end": "2026-09-24",
+      "title": "国際文化学科 現地実習（各コース。期間内のどこか）",
+      "kind": "event",
+      "departments": [
+        "intl-culture"
+      ]
+    },
+    {
+      "start": "2026-08-10",
+      "end": "2026-09-24",
+      "title": "夏季休業",
+      "kind": "break"
+    },
+    {
+      "start": "2026-08-13",
+      "title": "追試験",
+      "kind": "exam"
+    },
+    {
+      "start": "2026-08-17",
+      "title": "再試験",
+      "kind": "exam"
+    },
+    {
+      "start": "2026-08-24",
+      "end": "2026-09-04",
+      "title": "基礎看護実習（看護学科）",
+      "kind": "event",
+      "departments": [
+        "nursing"
+      ]
+    },
+    {
+      "start": "2026-09-07",
+      "end": "2026-09-11",
+      "title": "Web事前履修登録（登録／取消）",
+      "kind": "procedure"
+    },
+    {
+      "start": "2026-09-11",
+      "title": "9月卒業式・修了式",
+      "kind": "event"
+    },
+    {
+      "start": "2026-09-24",
+      "title": "前学期終了",
+      "kind": "class"
+    },
+    {
+      "start": "2026-09-24",
+      "title": "後学期オリエンテーション（スポーツ健康学科・健康情報学科）",
+      "kind": "event",
+      "departments": [
+        "sports-health",
+        "health-info"
+      ]
+    },
+    {
+      "start": "2026-09-24",
+      "title": "2年次キャリアアップセミナー（健康情報学科）",
+      "kind": "event",
+      "departments": [
+        "health-info"
+      ],
+      "grades": [
+        2
+      ]
+    },
+    {
+      "start": "2026-09-24",
+      "title": "3年次就職・進路ガイダンス（健康情報学科）",
+      "kind": "event",
+      "departments": [
+        "health-info"
+      ],
+      "grades": [
+        3
+      ]
+    },
+    {
+      "start": "2026-09-24",
+      "end": "2026-09-25",
+      "title": "3年次臨地実習ガイダンス（看護学科）",
+      "kind": "event",
+      "departments": [
+        "nursing"
+      ],
+      "grades": [
+        3
+      ]
+    },
+    {
+      "start": "2026-09-25",
+      "title": "後学期授業開始",
+      "kind": "class"
+    },
+    {
+      "start": "2026-09-25",
+      "end": "2026-10-01",
+      "title": "Web履修登録調整期間（登録／取消）",
+      "kind": "procedure"
+    },
+    {
+      "start": "2026-10-03",
+      "title": "総合型選抜・編入学試験",
+      "kind": "entrance"
+    },
+    {
+      "start": "2026-10-05",
+      "end": "2026-10-09",
+      "title": "Web履修確認期間（取消）",
+      "kind": "procedure"
+    },
+    {
+      "start": "2026-10-10",
+      "title": "総合型選抜 予備日・追試日",
+      "kind": "entrance"
+    },
+    {
+      "start": "2026-11-07",
+      "title": "キャリアアップセミナー（スポーツ健康学科）",
+      "kind": "event",
+      "departments": [
+        "sports-health"
+      ]
+    },
+    {
+      "start": "2026-11-08",
+      "title": "学内企業研究セミナー（オンライン型）",
+      "kind": "event"
+    },
+    {
+      "start": "2026-11-14",
+      "title": "学内企業研究セミナー（オンライン型）",
+      "kind": "event"
+    },
+    {
+      "start": "2026-11-17",
+      "title": "卒業研究発表会（看護学科）",
+      "kind": "event",
+      "departments": [
+        "nursing"
+      ]
+    },
+    {
+      "start": "2026-11-19",
+      "end": "2026-11-20",
+      "title": "名桜大学祭準備（休講）",
+      "kind": "break"
+    },
+    {
+      "start": "2026-11-21",
+      "end": "2026-11-22",
+      "title": "名桜大学祭",
+      "kind": "event"
+    },
+    {
+      "start": "2026-11-23",
+      "title": "名桜大学祭片付け（休講）",
+      "kind": "break"
+    },
+    {
+      "start": "2026-12-05",
+      "end": "2026-12-06",
+      "title": "学校推薦型選抜・特別選抜・編入学試験",
+      "kind": "entrance"
+    },
+    {
+      "start": "2026-12-21",
+      "title": "創立記念日",
+      "kind": "event"
+    },
+    {
+      "start": "2026-12-22",
+      "title": "3年次キャリアアップセミナー（看護学科）",
+      "kind": "event",
+      "departments": [
+        "nursing"
+      ],
+      "grades": [
+        3
+      ],
+      "note": "学年暦では「予定」"
+    },
+    {
+      "start": "2026-12-26",
+      "end": "2027-01-04",
+      "title": "冬季休業",
+      "kind": "break"
+    },
+    {
+      "start": "2027-01-05",
+      "title": "後学期講義再開",
+      "kind": "class"
+    },
+    {
+      "start": "2027-01-15",
+      "title": "2年次対象英語能力試験",
+      "kind": "event",
+      "grades": [
+        2
+      ]
+    },
+    {
+      "start": "2027-01-15",
+      "title": "2年次中間評価（健康情報学科）",
+      "kind": "event",
+      "departments": [
+        "health-info"
+      ],
+      "grades": [
+        2
+      ]
+    },
+    {
+      "start": "2027-01-15",
+      "title": "大学入学共通テスト会場設営（休講）",
+      "kind": "break"
+    },
+    {
+      "start": "2027-01-16",
+      "end": "2027-01-17",
+      "title": "大学入学共通テスト",
+      "kind": "entrance"
+    },
+    {
+      "start": "2027-01-23",
+      "title": "卒業研究発表会（健康情報学科）",
+      "kind": "event",
+      "departments": [
+        "health-info"
+      ]
+    },
+    {
+      "start": "2027-01-23",
+      "title": "卒業研究論文発表会（スポーツ健康学科）",
+      "kind": "event",
+      "departments": [
+        "sports-health"
+      ]
+    },
+    {
+      "start": "2027-01-24",
+      "title": "卒業研究発表会（国際文化学科・国際観光産業学科）",
+      "kind": "event",
+      "departments": [
+        "intl-culture",
+        "intl-tourism"
+      ]
+    },
+    {
+      "start": "2027-01-25",
+      "title": "後学期講義終了",
+      "kind": "class"
+    },
+    {
+      "start": "2027-01-26",
+      "end": "2027-02-01",
+      "title": "学期末試験期間",
+      "kind": "exam"
+    },
+    {
+      "start": "2027-02-02",
+      "end": "2027-03-31",
+      "title": "春季休業",
+      "kind": "break"
+    },
+    {
+      "start": "2027-02-03",
+      "title": "追試験",
+      "kind": "exam"
+    },
+    {
+      "start": "2027-02-05",
+      "title": "再試験",
+      "kind": "exam"
+    },
+    {
+      "start": "2027-02-25",
+      "title": "一般選抜 前期日程",
+      "kind": "entrance"
+    },
+    {
+      "start": "2027-03-04",
+      "title": "卒業式・修了式",
+      "kind": "event"
+    },
+    {
+      "start": "2027-03-12",
+      "title": "一般選抜 後期日程",
+      "kind": "entrance"
+    },
+    {
+      "start": "2027-03-20",
+      "title": "第2回オープンキャンパス",
+      "kind": "event"
+    },
+    {
+      "start": "2027-03-31",
+      "title": "学年終了及び後学期終了",
+      "kind": "class"
+    }
+  ]
+}
