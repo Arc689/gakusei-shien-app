@@ -183,5 +183,51 @@
     <p class="doc-date">最後に直した日：2026年10月29日（画面の写真を追加）</p>
     <p><a href="./">← アプリに戻る</a></p>
   </main>
+
+  <!-- 画面の写真を大きく見る小窓（写真を押すと開く） -->
+  <dialog id="image-dialog" class="image-dialog" aria-label="画面の写真">
+    <button type="button" class="image-dialog-close" aria-label="閉じる">×</button>
+    <!-- 写真をずらしても「×」が動かないように、写真は中の箱でずらす -->
+    <div class="image-dialog-body">
+      <img alt="">
+      <p class="image-dialog-caption"></p>
+    </div>
+  </dialog>
+
+  <script>
+    // 写真を押したら、ページを移らずに小窓で大きく見せる
+    // （小窓が使えないブラウザでは、今までどおり写真のページが開く）
+    (function () {
+      var dialog = document.getElementById("image-dialog");
+      if (!dialog || typeof dialog.showModal !== "function") return;
+      var img = dialog.querySelector("img");
+      var caption = dialog.querySelector(".image-dialog-caption");
+
+      document.querySelectorAll(".doc-figure a").forEach(function (link) {
+        link.addEventListener("click", function (event) {
+          event.preventDefault();
+          var small = link.querySelector("img");
+          img.src = link.getAttribute("href");
+          img.alt = small.alt;
+          caption.textContent = link.parentElement.querySelector("figcaption").textContent.replace("（押すと大きく見られます）", "")
+            + "（写真を押すと拡大・縮小します）";
+          dialog.classList.remove("zoomed");
+          dialog.showModal();
+        });
+      });
+
+      // 閉じるボタン・写真の外（暗いところ）を押したら閉じる。Esc キーでも閉じる（ブラウザの決まり）
+      dialog.querySelector(".image-dialog-close").addEventListener("click", function () {
+        dialog.close();
+      });
+      dialog.addEventListener("click", function (event) {
+        if (event.target === dialog) dialog.close();
+      });
+      // 写真を押したら、元の大きさ（拡大）と、画面の幅に合わせた大きさを切り替える
+      img.addEventListener("click", function () {
+        dialog.classList.toggle("zoomed");
+      });
+    })();
+  </script>
 </body>
 </html>

@@ -110,6 +110,61 @@ body {
   font-size: 12px;
 }
 
+/* 写真を大きく見る小窓（使い方ガイド） */
+.image-dialog {
+  width: min(96vw, 1200px);
+  max-height: 92vh;
+  padding: 40px 8px 8px;
+  border: none;
+  border-radius: 12px;
+  background: var(--bg);
+  overflow: hidden;
+}
+
+/* 写真と説明の入る箱。拡大したときは、この中を指でずらす */
+.image-dialog-body {
+  max-height: calc(92vh - 48px);
+  overflow: auto;
+}
+
+.image-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.6);
+}
+
+.image-dialog img {
+  display: block;
+  width: 100%;
+  height: auto;
+  cursor: zoom-in;
+}
+
+/* 拡大したとき：元の大きさで出し、小窓の中を指でずらして見る */
+.image-dialog.zoomed img {
+  width: auto;
+  max-width: none;
+  cursor: zoom-out;
+}
+
+.image-dialog-close {
+  position: absolute;
+  top: 4px;
+  right: 8px;
+  width: 36px;
+  height: 36px;
+  border: none;
+  background: none;
+  color: var(--text);
+  font-size: 28px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.image-dialog-caption {
+  margin: 6px 4px 0;
+  color: var(--text-sub);
+  font-size: 13px;
+}
+
 .doc-date {
   margin-top: 32px;
   color: var(--text-sub);
