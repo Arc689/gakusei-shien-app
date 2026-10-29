@@ -34,7 +34,7 @@
   <script type="module" src="js/app.js" onerror="showLoadError()"></script>
 </head>
 <body>
-  <!-- 大きく3つの画面がある（data-screen）。表示する1つ以外は hidden で隠す -->
+  <!-- 大きく4つの画面がある（data-screen）。表示する1つ以外は hidden で隠す -->
 
   <!-- ① お知らせ画面（読み込み中・設定値がないときなど） -->
   <div class="message-screen" data-screen="message">
@@ -46,7 +46,10 @@
   <!-- ② ログイン画面 -->
   <div id="login-screen" class="login-screen" data-screen="login" hidden></div>
 
-  <!-- ③ ログイン後の画面 -->
+  <!-- ③ 最初の画面（プロフィールを入れていない人が、ログインしたあとに見る） -->
+  <div id="profile-screen" class="profile-screen" data-screen="profile" hidden></div>
+
+  <!-- ④ ログイン後の画面 -->
   <div data-screen="app" hidden>
     <!-- 画面の上の見出し -->
     <header class="app-header">

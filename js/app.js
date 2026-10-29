@@ -2,10 +2,11 @@
 import { isFirebaseConfigured } from "./firebase.js";
 import { watchLoginState, logout } from "./auth.js";
 import { loadSettings, loadCourses, loadIntensives, loadAssignments, loadGrades, dataErrorMessage } from "./db.js";
-import { state, DEFAULT_SETTINGS } from "./state.js";
+import { state, DEFAULT_SETTINGS, hasProfile } from "./state.js";
 import { dateKey } from "./due.js";
 import { setupPwa } from "./pwa.js";
 import { renderLogin } from "./views/login.js";
+import { renderProfileSetup } from "./views/profile-setup.js";
 import { renderHome } from "./views/home.js";
 import { renderTimetable } from "./views/timetable.js";
 import { renderAssignments } from "./views/assignments.js";
@@ -87,6 +88,14 @@ function refreshView(onlyIfDateChanged) {
   showCurrentView();
 }
 
+// 最初の画面（プロフィールの入力）を出し、保存できるまで待つ
+function askProfile() {
+  return new Promise((resolve) => {
+    renderProfileSetup(document.getElementById("profile-screen"), resolve);
+    showScreen("profile");
+  });
+}
+
 // ログイン状態が変わったときの処理
 async function handleLoginState(user) {
   state.user = user;
@@ -106,18 +115,35 @@ async function handleLoginState(user) {
     return;
   }
 
-  // ログインしたら、まず設定を読み込み、次に今の学期の科目・集中講義と、課題・成績を読み込む
+  // ログインしたら、まず設定を読み込む
   showMessage("読み込み中…");
   try {
     const settings = await loadSettings(user.uid);
+    if (state.user !== user) return; // 読み込み中にログアウトされたら何もしない
+    state.settings = settings;
+  } catch (e) {
+    console.error(e);
+    showMessage(dataErrorMessage(e), true);
+    return;
+  }
+
+  // プロフィールをまだ入れていなければ、最初の画面で入れてもらう（入学年度から「今の学期」も決まる）
+  if (!hasProfile()) {
+    await askProfile();
+    if (state.user !== user) return;
+    showMessage("読み込み中…");
+  }
+
+  // 次に、今の学期の科目・集中講義と、課題・成績を読み込む
+  try {
+    const term = state.settings.currentTerm;
     const [courses, intensives, assignments, grades] = await Promise.all([
-      loadCourses(user.uid, settings.currentTerm),
-      loadIntensives(user.uid, settings.currentTerm),
+      loadCourses(user.uid, term),
+      loadIntensives(user.uid, term),
       loadAssignments(user.uid),
       loadGrades(user.uid),
     ]);
     if (state.user !== user) return; // 読み込み中にログアウトされたら何もしない
-    state.settings = settings;
     state.courses = courses;
     state.intensives = intensives;
     state.assignments = assignments;
