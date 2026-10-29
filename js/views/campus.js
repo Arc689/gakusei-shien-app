@@ -1,9 +1,11 @@
 // 「キャンパス」の画面（大学で困ったときに見る場所）
-//   トップ：探す欄・空き教室さがしへの入り口・こんなときは・建物・窓口
+//   トップ：探す欄・空き教室さがしへの入り口・あなたへのおすすめ・こんなときは・建物・窓口
 //   詳しいページ（js/views/campus-detail.js）：
 //     #campus/guide/<id>、#campus/building/<id>、#campus/office/<id>、#campus/room/<教室名>
 //   空き教室さがし（js/views/campus-free.js）：#campus/free
 import { loadCampus, searchCampus } from "../campus-data.js";
+import { INTERESTS } from "../constants.js";
+import { state } from "../state.js";
 import { renderCampusDetail } from "./campus-detail.js";
 import { renderFreeRooms } from "./campus-free.js";
 import { campusHref, createSection, createLinkItem, createList, note } from "./campus-parts.js";
@@ -54,6 +56,7 @@ function renderTop(container, data) {
   const results = document.createElement("div"); // 探した結果（言葉が入っているときだけ）
   const sections = document.createElement("div"); // ふだんの一覧
   sections.append(
+    ...createRecommendSection(data),
     createGuidesSection(data),
     createBuildingsSection(data),
     createOfficesSection(data),
@@ -85,6 +88,26 @@ function renderTop(container, data) {
 
   container.append(search, results, sections);
   update();
+}
+
+// --- あなたへのおすすめ（プロフィールの「関心のあること」に合う、こんなときは） ---
+// 関心を選んでいない人や、合うものがないときは出さない（空の配列を返す）
+function createRecommendSection(data) {
+  const mine = state.settings.interests;
+  const guides = data.guides.filter((g) => (g.interests ?? []).some((i) => mine.includes(i)));
+  if (guides.length === 0) return [];
+
+  const section = createSection("あなたへのおすすめ");
+  const labels = INTERESTS.filter((i) => mine.includes(i.id)).map((i) => i.label).join("・");
+  const why = document.createElement("p");
+  why.className = "campus-item-detail";
+  why.append(`関心のあること（${labels}）に合わせて出しています。`);
+  const change = document.createElement("a");
+  change.href = "#settings";
+  change.textContent = "設定で変える";
+  why.append(change);
+  section.append(why, createList(guides.map((g) => createLinkItem(campusHref.guide(g.id), g.title, g.answer, g.verified))));
+  return [section];
 }
 
 // --- こんなときは（分類ごと） ---

@@ -1592,6 +1592,10 @@
       "id": "certificate",
       "title": "証明書がほしい（在学・成績など）",
       "category": "手続き",
+      "interests": [
+        "study",
+        "job"
+      ],
       "answer": "（確認中）教務課で申し込む？",
       "links": [
         {
@@ -1607,6 +1611,9 @@
       "id": "course",
       "title": "履修・授業のことを聞きたい",
       "category": "授業",
+      "interests": [
+        "study"
+      ],
       "answer": "（確認中）教務課に聞く？",
       "links": [
         {
@@ -1622,6 +1629,9 @@
       "id": "cancel",
       "title": "休講・教室変更を知りたい",
       "category": "授業",
+      "interests": [
+        "study"
+      ],
       "answer": "（確認中）UNIVERSAL PASSPORT のお知らせを見る？",
       "links": [],
       "verified": false,
@@ -1632,6 +1642,10 @@
       "id": "typhoon",
       "title": "台風・警報のときの授業",
       "category": "授業",
+      "interests": [
+        "study",
+        "life"
+      ],
       "answer": "（確認中）大学の休講の決まりを見る",
       "links": [],
       "verified": false,
@@ -1642,6 +1656,9 @@
       "id": "scholarship",
       "title": "奨学金・授業料のこと",
       "category": "お金",
+      "interests": [
+        "life"
+      ],
       "answer": "（確認中）学生課に聞く？",
       "links": [
         {
@@ -1657,6 +1674,9 @@
       "id": "sick",
       "title": "体調が悪い・けがをした",
       "category": "健康",
+      "interests": [
+        "life"
+      ],
       "answer": "（確認中）保健センターへ",
       "links": [
         {
@@ -1676,6 +1696,9 @@
       "id": "worry",
       "title": "悩みを相談したい",
       "category": "健康",
+      "interests": [
+        "life"
+      ],
       "answer": "（確認中）カウンセリング室へ",
       "links": [
         {
@@ -1691,6 +1714,9 @@
       "id": "lost",
       "title": "落とし物をした・拾った",
       "category": "学生生活",
+      "interests": [
+        "life"
+      ],
       "answer": "（確認中）学生課に届ける？",
       "links": [
         {
@@ -1706,6 +1732,9 @@
       "id": "study-place",
       "title": "自習する場所がほしい",
       "category": "学生生活",
+      "interests": [
+        "study"
+      ],
       "answer": "（確認中）附属図書館、空き教室",
       "links": [
         {
@@ -1721,6 +1750,9 @@
       "id": "pc",
       "title": "パソコン・Wi-Fi を使いたい",
       "category": "パソコン",
+      "interests": [
+        "study"
+      ],
       "answer": "（確認中）メディアネットワークセンター、PC教室",
       "links": [
         {
@@ -1736,6 +1768,9 @@
       "id": "password",
       "title": "大学のパスワードを忘れた",
       "category": "パソコン",
+      "interests": [
+        "study"
+      ],
       "answer": "（確認中）メディアネットワークセンターに聞く？",
       "links": [
         {
@@ -1751,6 +1786,9 @@
       "id": "food",
       "title": "ご飯を食べたい・買い物をしたい",
       "category": "学生生活",
+      "interests": [
+        "life"
+      ],
       "answer": "（確認中）学生食堂・売店",
       "links": [
         {
@@ -1766,6 +1804,9 @@
       "id": "abroad",
       "title": "留学したい・留学生の相談",
       "category": "学生生活",
+      "interests": [
+        "abroad"
+      ],
       "answer": "（確認中）留学生センター",
       "links": [
         {
@@ -1781,6 +1822,9 @@
       "id": "job",
       "title": "就職の相談をしたい",
       "category": "就活",
+      "interests": [
+        "job"
+      ],
       "answer": "（確認中）キャリア支援に相談する",
       "links": [
         {
@@ -1796,6 +1840,9 @@
       "id": "es",
       "title": "エントリーシート・履歴書を見てほしい",
       "category": "就活",
+      "interests": [
+        "job"
+      ],
       "answer": "（確認中）キャリア支援に相談する？",
       "links": [
         {
@@ -1811,6 +1858,9 @@
       "id": "internship",
       "title": "インターンシップに行きたい",
       "category": "就活",
+      "interests": [
+        "job"
+      ],
       "answer": "（確認中）キャリア支援に相談する？",
       "links": [
         {
