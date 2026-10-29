@@ -87,25 +87,30 @@ export const MAX_ABSENCE_LIMIT = 99;
 
 // 学部・学科（設定の department に、学科の id を保存する）
 //   ※ firestore.rules の学科の id と合わせている。変えるときは両方直す
+//   target：大学の時間割の「対象」での書き方（例：「文化2」＝国際文化学科2年）。「授業を探す」で使う
 export const FACULTIES = [
   {
     id: "intl",
     name: "国際学部",
     departments: [
-      { id: "intl-culture", name: "国際文化学科" },
-      { id: "intl-tourism", name: "国際観光産業学科" },
+      { id: "intl-culture", name: "国際文化学科", target: "文化" },
+      { id: "intl-tourism", name: "国際観光産業学科", target: "観光" },
     ],
   },
   {
     id: "health",
     name: "人間健康学部",
     departments: [
-      { id: "sports-health", name: "スポーツ健康学科" },
-      { id: "nursing", name: "看護学科" },
-      { id: "health-info", name: "健康情報学科" },
+      { id: "sports-health", name: "スポーツ健康学科", target: "スポ健" },
+      { id: "nursing", name: "看護学科", target: "看護" },
+      { id: "health-info", name: "健康情報学科", target: "健情" },
     ],
   },
 ];
+
+// 時間割の「対象」で、全学科向けの授業の書き方（例：「共通1」＝全学科の1年）
+//   ※「学群」（2024年度になくなった国際学群の学生向け）は、どの学科の「自分向け」にも入れない
+export const COMMON_TARGET = "共通";
 
 // 関心のあること（設定の interests に、いくつでも id を保存する）。firestore.rules と合わせている
 export const INTERESTS = [

@@ -1,9 +1,10 @@
 // 「授業を探す」ダイアログ
 // 授業の一覧（シラバスと大学の公開時間割を照らし合わせたもの）から、
 // 指定したコマ（曜日・時限）の授業、または集中講義（曜日・時限のない授業）を一覧にして、選んでもらう
-import { DAY_NAMES } from "../constants.js";
+import { DAY_NAMES, COMMON_TARGET } from "../constants.js";
 import { loadCatalog } from "../catalog.js";
-import { currentGrade, currentSemester } from "../state.js";
+import { state, currentGrade, currentSemester } from "../state.js";
+import { findDepartment } from "../profile.js";
 import { createButton } from "./form-parts.js";
 import { openSyllabusDialog } from "./syllabus-dialog.js";
 
@@ -15,7 +16,8 @@ import { openSyllabusDialog } from "./syllabus-dialog.js";
 //     course：時間割データの授業
 //     slot：そのコマの情報（教室など）。集中講義では { rooms: 集中講義の教室 }
 export function openCourseSearch(target, onSelect) {
-  const grade = currentGrade();
+  const grade = currentGrade(); // 時間割で選んでいる学期の学年
+  const department = findDepartment(state.settings.department); // プロフィールの学科（なければ null）
 
   const dialog = document.createElement("dialog");
   dialog.className = "course-dialog search-dialog";
@@ -29,7 +31,7 @@ export function openCourseSearch(target, onSelect) {
   const source = document.createElement("p");
   source.className = "search-source";
 
-  // 絞り込み：キーワードと学年
+  // 絞り込み：キーワードと、自分の学科・学年
   const keyword = document.createElement("input");
   keyword.type = "search";
   keyword.className = "search-keyword";
@@ -40,8 +42,10 @@ export function openCourseSearch(target, onSelect) {
   gradeLabel.className = "search-grade";
   const gradeCheck = document.createElement("input");
   gradeCheck.type = "checkbox";
-  gradeCheck.checked = true; // 最初は今の学年の授業だけ
-  gradeLabel.append(gradeCheck, `${grade}年向けの授業だけ表示`);
+  gradeCheck.checked = true; // 最初は自分向けの授業だけ
+  gradeLabel.append(gradeCheck, department
+    ? `${department.name} ${grade}年向けの授業だけ表示`
+    : `${grade}年向けの授業だけ表示`);
 
   // 件数やお知らせを出す場所
   const status = document.createElement("p");
@@ -63,16 +67,26 @@ export function openCourseSearch(target, onSelect) {
   // このコマにある授業（読み込んだあとに入る）
   let candidates = [];
 
+  // 自分（プロフィールの学科と、今の学年）向けの授業か
+  //   時間割の「対象」があれば、「共通○」か「自分の学科○」が入っているか
+  //   「対象」がない授業（シラバスにしかない授業など）は、学年だけで決める（わからなければ出す。見落とさないため）
+  function isForMe(course) {
+    if (course.targets?.length > 0) {
+      // プロフィールの学科がないときは、学年だけで決める
+      if (!department) return course.targets.some((t) => t.endsWith(String(grade)));
+      const mine = [`${COMMON_TARGET}${grade}`, `${department.target}${grade}`];
+      return course.targets.some((t) => mine.includes(t));
+    }
+    return course.grades.length === 0 || course.grades.includes(grade);
+  }
+
   // 絞り込みの条件に合う授業だけを、一覧に出す
   function renderList() {
     const words = keyword.value.trim().toLowerCase().split(/\s+/).filter((w) => w !== "");
     const shown = candidates.filter(({ course, slot }) => {
-      // 学年：対象の学年が書いていない授業は、いつも出す
-      if (gradeCheck.checked && course.grades.length > 0 && !course.grades.includes(grade)) {
-        return false;
-      }
-      // キーワード：全部の言葉が、科目名・クラス・先生・教室・授業コードのどこかに入っているか
-      const text = [course.name, course.class, ...course.teachers, ...slot.rooms, course.code]
+      if (gradeCheck.checked && !isForMe(course)) return false;
+      // キーワード：全部の言葉が、科目名・クラス・先生・教室・授業コード・対象のどこかに入っているか
+      const text = [course.name, course.class, ...course.teachers, ...slot.rooms, course.code, ...(course.targets ?? [])]
         .join(" ").toLowerCase();
       return words.every((w) => text.includes(w));
     });
@@ -102,7 +116,7 @@ export function openCourseSearch(target, onSelect) {
       .filter((s) => s !== "")
       .join("・");
 
-    // 授業コードと、開講区分などの印（例：「jgk0480」「集中講義」「遠隔」）
+    // 授業コードと、開講区分・対象などの印（例：「jgk0480」「集中講義」「遠隔」「対象 文化2・観光2」）
     // 「週間授業」はほとんどの授業がそうなので、出さない
     const meta = document.createElement("span");
     meta.className = "search-meta";
@@ -114,6 +128,7 @@ export function openCourseSearch(target, onSelect) {
     }
     const tags = course.type.filter((t) => t !== "週間授業");
     if (course.remote) tags.push("遠隔");
+    if (course.targets?.length > 0) tags.push(`対象 ${course.targets.join("・")}`);
     for (const t of tags) {
       const tag = document.createElement("span");
       tag.className = "search-tag";

@@ -26,11 +26,11 @@ export function entryYearChoices(now = new Date()) {
   return Array.from({ length: ENTRY_YEAR_RANGE }, (_, i) => latest - i);
 }
 
-// 学科の id から「学部 学科」の名前（例：「人間健康学部 看護学科」）。見つからなければ ""
-export function departmentName(id) {
+// 学科の id から、その学科（{ id, name, target }）を返す。見つからなければ null
+export function findDepartment(id) {
   for (const faculty of FACULTIES) {
     const department = faculty.departments.find((d) => d.id === id);
-    if (department) return `${faculty.name} ${department.name}`;
+    if (department) return department;
   }
-  return "";
+  return null;
 }
