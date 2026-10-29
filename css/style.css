@@ -449,6 +449,13 @@ body {
 }
 
 /* ===== ホーム ===== */
+.today-greeting {
+  margin: 0 0 4px;
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: bold;
+}
+
 .today-date {
   margin: 0;
   font-size: 20px;

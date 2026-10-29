@@ -4,16 +4,73 @@ import { saveSettings, deleteAllUserData, dataErrorMessage } from "../db.js";
 import { state, normalizeItems } from "../state.js";
 import { MAX_LENGTH, MAX_GOAL_CREDITS } from "../constants.js";
 import { createTextArea } from "./form-parts.js";
+import { createProfileForm } from "./profile-form.js";
 
 export function renderSettings(container) {
   container.replaceChildren(); // 前に表示していた中身を消す
   container.append(
+    createProfileSection(),
     createDisplaySection(),
     createCommonItemsSection(),
     createGoalSection(),
     createAccountSection(),
     createDeleteSection(),
   );
+}
+
+// --- プロフィール（最初の画面で入れたもの） ---
+// 入学年度を変えたときは、次にアプリを開いたときに「学期を切り替えますか？」と聞く
+function createProfileSection() {
+  const section = document.createElement("div");
+  section.className = "settings-section";
+
+  const title = document.createElement("h2");
+  title.textContent = "プロフィール";
+
+  const profile = createProfileForm(state.settings);
+
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "btn-small";
+  button.textContent = "保存";
+
+  // 保存の結果を出す場所（「保存しました」・エラー）
+  const status = document.createElement("p");
+  status.className = "common-items-status";
+  status.setAttribute("role", "status");
+
+  button.addEventListener("click", async () => {
+    status.textContent = "";
+    status.classList.remove("error-text");
+    const input = profile.read();
+    if (input.error) {
+      status.textContent = input.error;
+      status.classList.add("error-text");
+      input.focus.focus();
+      return;
+    }
+    const before = state.settings;
+    state.settings = {
+      ...before,
+      ...input,
+      // 入学年度を変えたら、学期の切り替えをもう一度聞けるようにする
+      termPromptAsked: input.entryYear === before.entryYear ? before.termPromptAsked : "",
+    };
+    button.disabled = true;
+    try {
+      await saveSettings(state.user.uid, state.settings);
+      status.textContent = "保存しました";
+    } catch (e) {
+      state.settings = before; // 保存に失敗したら元に戻す
+      status.textContent = dataErrorMessage(e);
+      status.classList.add("error-text");
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  section.append(title, profile.element, button, status);
+  return section;
 }
 
 // --- いつもの持ち物（授業がある日は毎日、ホームの「持ち物」に出る） ---

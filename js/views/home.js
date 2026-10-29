@@ -18,6 +18,12 @@ export function renderHome(container) {
   const today = new Date();
   const day = today.getDay(); // 今日の曜日の番号（0=日曜 〜 6=土曜）
 
+  // あいさつ（ニックネームを入れている人だけ。例：「さくらさん、こんにちは」）
+  const greeting = document.createElement("p");
+  greeting.className = "today-greeting";
+  greeting.hidden = state.settings.nickname === "";
+  greeting.textContent = `${state.settings.nickname}さん、${greetingWord(today)}`;
+
   // 見出し：今日の日付と曜日（例：10月8日（木））
   const heading = document.createElement("p");
   heading.className = "today-date";
@@ -29,12 +35,21 @@ export function renderHome(container) {
   term.textContent = TERMS.find((t) => t.id === state.settings.currentTerm)?.label ?? "";
 
   container.append(
+    greeting,
     heading,
     term,
     createCoursesSection(day, () => renderHome(container)),
     createItemsSection(today, () => renderHome(container)),
     createAssignmentsSection(today, () => renderHome(container)),
   );
+}
+
+// 時間帯に合わせたあいさつ
+function greetingWord(now) {
+  const hour = now.getHours();
+  if (hour >= 4 && hour < 11) return "おはようございます";
+  if (hour >= 11 && hour < 18) return "こんにちは";
+  return "こんばんは";
 }
 
 // --- 今日の授業 ---

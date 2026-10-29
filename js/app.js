@@ -1,7 +1,9 @@
 // アプリの入り口。ログイン状態に合わせた画面の切り替えを担当する
 import { isFirebaseConfigured } from "./firebase.js";
 import { watchLoginState, logout } from "./auth.js";
-import { loadSettings, loadCourses, loadIntensives, loadAssignments, loadGrades, dataErrorMessage } from "./db.js";
+import { loadSettings, saveSettings, loadCourses, loadIntensives, loadAssignments, loadGrades, dataErrorMessage } from "./db.js";
+import { TERMS } from "./constants.js";
+import { expectedTerm } from "./profile.js";
 import { state, DEFAULT_SETTINGS, hasProfile } from "./state.js";
 import { dateKey } from "./due.js";
 import { setupPwa } from "./pwa.js";
@@ -96,6 +98,27 @@ function askProfile() {
   });
 }
 
+// 入学年度と今日の日付から決まる学期が、今の学期と違えば「切り替えますか？」と聞く
+// 同じ学期について聞くのは1回だけ（「切り替えない」を選んだら、その学期のあいだはもう聞かない）
+async function askTermChange(user) {
+  const term = expectedTerm(state.settings.entryYear);
+  if (!term || term === state.settings.currentTerm || term === state.settings.termPromptAsked) return;
+  const label = TERMS.find((t) => t.id === term).label;
+  const yes = confirm(`${label}になりました。時間割を「${label}」に切り替えますか？\n`
+    + "（あとから、時間割の上の選択欄でも切り替えられます）");
+  state.settings = {
+    ...state.settings,
+    termPromptAsked: term,
+    currentTerm: yes ? term : state.settings.currentTerm,
+  };
+  try {
+    await saveSettings(user.uid, state.settings);
+  } catch (e) {
+    // 保存できなくても、そのまま使える（次に開いたとき、もう一度聞く）
+    console.error(e);
+  }
+}
+
 // ログイン状態が変わったときの処理
 async function handleLoginState(user) {
   state.user = user;
@@ -128,10 +151,14 @@ async function handleLoginState(user) {
   }
 
   // プロフィールをまだ入れていなければ、最初の画面で入れてもらう（入学年度から「今の学期」も決まる）
+  // 入れてあれば、学期の変わり目かを確かめる
   if (!hasProfile()) {
     await askProfile();
     if (state.user !== user) return;
     showMessage("読み込み中…");
+  } else {
+    await askTermChange(user);
+    if (state.user !== user) return;
   }
 
   // 次に、今の学期の科目・集中講義と、課題・成績を読み込む
