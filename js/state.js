@@ -1,6 +1,6 @@
 // アプリ全体で共有する「今の状態」（ログイン中のユーザー、設定など）
 // どの画面からでも import して読める
-import { WEEKDAYS, SATURDAY, SUNDAY, DEFAULT_TERM, PERIODS } from "./constants.js";
+import { WEEKDAYS, SATURDAY, SUNDAY, DEFAULT_TERM, PERIODS, DEFAULT_GOAL_CREDITS } from "./constants.js";
 
 // 設定の初期値（まだ一度も保存していない人はこの値になる）
 export const DEFAULT_SETTINGS = {
@@ -10,6 +10,7 @@ export const DEFAULT_SETTINGS = {
   showPeriod7: false,        // 7限を表示するか（全学期で共通）
   currentTerm: DEFAULT_TERM, // 今の学期（例："y2-s2" ＝ 2年後期）
   commonItems: "",           // いつもの持ち物（毎日持っていくもの。1行に1つ。全学期で共通）
+  goalCredits: DEFAULT_GOAL_CREDITS, // 目標の単位数（成績・単位の画面で使う）
 };
 
 export const state = {
@@ -18,6 +19,7 @@ export const state = {
   courses: {},                      // 今の学期の科目。キーは「曜日-時限」（例：月曜3限なら "1-3"）
   intensives: {},                   // 今の学期の集中講義。キーは Firestore が自動で付けた ID
   assignments: {},                  // 課題（学期に関係なく全部）。キーは Firestore が自動で付けた ID
+  grades: {},                       // 成績・単位のメモ（全学期）。キーは Firestore が自動で付けた ID
 };
 
 // 今の学期の学年（例："y2-s2" → 2）

@@ -26,15 +26,17 @@ service cloud.firestore {
     // ・決まった項目だけ（ほかの項目は入れられない）
     // ・表示のON/OFFは true / false、currentTerm は学期の ID、commonItems（いつもの持ち物）は300文字まで
     // ・commonItems は「あってもなくてもよい」（持ち物の機能より前のアプリからも保存できるように）
+    // ・goalCredits（目標の単位数）は 0〜300 の整数。あってもなくてもよい
     function isValidSettings(data) {
-      return data.keys().hasOnly(['showSaturday', 'showSunday', 'showPeriod6', 'showPeriod7', 'currentTerm', 'commonItems'])
+      return data.keys().hasOnly(['showSaturday', 'showSunday', 'showPeriod6', 'showPeriod7', 'currentTerm', 'commonItems', 'goalCredits'])
         && data.keys().hasAll(['showSaturday', 'showSunday', 'showPeriod6', 'showPeriod7', 'currentTerm'])
         && data.showSaturday is bool
         && data.showSunday is bool
         && data.showPeriod6 is bool
         && data.showPeriod7 is bool
         && isValidTermId(data.currentTerm)
-        && (!('commonItems' in data) || isShortString(data.commonItems, 300));
+        && (!('commonItems' in data) || isShortString(data.commonItems, 300))
+        && (!('goalCredits' in data) || (data.goalCredits is int && data.goalCredits >= 0 && data.goalCredits <= 300));
     }
 
     // 科目のデータとして正しい形か
@@ -105,6 +107,25 @@ service cloud.firestore {
         && data.updatedAt == request.time;
     }
 
+    // 成績・単位のメモとして正しい形か
+    // ・決まった項目だけ（ほかの項目は入れられない）
+    // ・termId は学期の ID か "other"（時間割にない単位）
+    // ・科目名は1〜50文字、単位数は 0〜20 の整数、評価のメモは10文字まで
+    // ・status は決まった3つのどれか（※ js/constants.js の GRADE_STATUSES と合わせている）
+    // ・updatedAt はサーバーの今の時刻
+    function isValidGrade(data) {
+      return data.keys().hasOnly(['termId', 'name', 'credits', 'status', 'gradeNote', 'syllabusId', 'createdAt', 'updatedAt'])
+        && data.keys().hasAll(['termId', 'name', 'credits', 'status', 'gradeNote', 'syllabusId', 'createdAt', 'updatedAt'])
+        && (data.termId == 'other' || isValidTermId(data.termId))
+        && isShortString(data.name, 50) && data.name.size() >= 1
+        && data.credits is int && data.credits >= 0 && data.credits <= 20
+        && data.status in ['taking', 'earned', 'failed']
+        && isShortString(data.gradeNote, 10)
+        && isShortString(data.syllabusId, 50)
+        && data.createdAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
     // users/{uid}：その人の設定
     match /users/{uid} {
       allow read: if isOwner(uid);
@@ -135,6 +156,19 @@ service cloud.firestore {
         // 書き換えるとき：createdAt は変えられない
         allow update: if isOwner(uid)
           && isValidAssignment(request.resource.data)
+          && request.resource.data.createdAt == resource.data.createdAt;
+      }
+
+      // users/{uid}/grades/{gradeId}：その人の成績・単位のメモ（学期に関係なく1つのリスト）
+      match /grades/{gradeId} {
+        allow read, delete: if isOwner(uid);
+        // 新しく作るとき：createdAt もサーバーの今の時刻
+        allow create: if isOwner(uid)
+          && isValidGrade(request.resource.data)
+          && request.resource.data.createdAt == request.time;
+        // 書き換えるとき：createdAt は変えられない
+        allow update: if isOwner(uid)
+          && isValidGrade(request.resource.data)
           && request.resource.data.createdAt == resource.data.createdAt;
       }
 

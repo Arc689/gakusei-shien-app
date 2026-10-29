@@ -6,6 +6,7 @@
 //                                                   出席の記録（attendance）も科目の中に入れる
 //   users/{uid}/terms/{学期}/intensives/{自動ID}  … 集中講義
 //   users/{uid}/assignments/{自動ID}              … 課題（学期に関係なく1つのリスト）
+//   users/{uid}/grades/{自動ID}                   … 成績・単位のメモ（学期に関係なく1つのリスト。1つの授業が1件）
 //   ※ {uid} は、Firebase がログインした人ごとに付ける番号
 //   ※ 科目の ID を「曜日-時限」にしているので、同じ学期の同じコマに2つの科目は入らない
 import {
@@ -23,7 +24,7 @@ import {
   writeBatch,
 } from "./firebase.js";
 import { DEFAULT_SETTINGS, courseId } from "./state.js";
-import { TERMS, DEFAULT_ASSIGNMENT_KIND } from "./constants.js";
+import { TERMS, DEFAULT_ASSIGNMENT_KIND, DEFAULT_GOAL_CREDITS } from "./constants.js";
 
 // ===== オフラインのとき =====
 
@@ -56,6 +57,7 @@ export async function loadSettings(uid) {
     showPeriod7: saved.showPeriod7 ?? DEFAULT_SETTINGS.showPeriod7,
     currentTerm: termIsValid ? saved.currentTerm : DEFAULT_SETTINGS.currentTerm,
     commonItems: saved.commonItems ?? DEFAULT_SETTINGS.commonItems,
+    goalCredits: saved.goalCredits ?? DEFAULT_GOAL_CREDITS,
   };
 }
 
@@ -69,6 +71,7 @@ export async function saveSettings(uid, settings) {
     showPeriod7: settings.showPeriod7,
     currentTerm: settings.currentTerm,
     commonItems: settings.commonItems,
+    goalCredits: settings.goalCredits,
   });
 }
 
@@ -287,9 +290,68 @@ export async function deleteAssignment(uid, id) {
   await deleteDoc(doc(assignmentsRef(uid), id));
 }
 
+// ===== 成績・単位のメモ =====
+// 時間割の科目とは別にする（2コマ続きの授業でも1件にして、単位を二重に数えないため）
+//   users/{uid}/grades/{自動の ID}
+
+// 成績の、画面で使う項目だけを取り出す（日時などは除く）
+function pickGradeFields(data) {
+  return {
+    termId: data.termId,         // 学期（例："y2-s2"）。時間割にない単位は "other"
+    name: data.name,             // 科目名
+    credits: data.credits,       // 単位数（整数）
+    status: data.status,         // GRADE_STATUSES の id（履修中・取得・不可）
+    gradeNote: data.gradeNote,   // 評価のメモ（例：A、優）。なしは ""
+    syllabusId: data.syllabusId, // 授業コード（時間割から取り込んだとき）。なしは ""
+  };
+}
+
+// 成績の入れ物（コレクション）
+function gradesRef(uid) {
+  return collection(db, "users", uid, "grades");
+}
+
+// 成績を全部読み込む。{ ID: 成績, ... } の形で返す
+export async function loadGrades(uid) {
+  const snapshot = await getDocs(gradesRef(uid));
+  const grades = {};
+  for (const d of snapshot.docs) {
+    grades[d.id] = pickGradeFields(d.data());
+  }
+  return grades;
+}
+
+// 成績を保存する（登録・編集の両方）
+//   id：編集のときはその ID、新しく登録するときは null
+// 保存した成績の ID を返す
+export async function saveGrade(uid, id, grade) {
+  assertOnline(); // オフラインなら、すぐに知らせる
+  const fields = pickGradeFields(grade);
+  if (id === null) {
+    const ref = doc(gradesRef(uid)); // ID は Firestore に自動で決めてもらう
+    await setDoc(ref, {
+      ...fields,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+    return ref.id;
+  }
+  await updateDoc(doc(gradesRef(uid), id), {
+    ...fields,
+    updatedAt: serverTimestamp(),
+  });
+  return id;
+}
+
+// 成績を削除する
+export async function deleteGrade(uid, id) {
+  assertOnline(); // オフラインなら、すぐに知らせる
+  await deleteDoc(doc(gradesRef(uid), id));
+}
+
 // ===== 自分のデータを全部消す =====
 
-// その人のデータを全部消す（設定、全学期の時間割と集中講義、課題）
+// その人のデータを全部消す（設定、全学期の時間割と集中講義、課題、成績）
 // Firestore には、ブラウザから「どんな学期のフォルダがあるか」を調べる機能がないので、
 // 決まっている8つの学期（TERMS）を1つずつ見て消す
 export async function deleteAllUserData(uid) {
@@ -303,6 +365,8 @@ export async function deleteAllUserData(uid) {
   }
   const assignments = await getDocs(assignmentsRef(uid));
   refs.push(...assignments.docs.map((d) => d.ref));
+  const grades = await getDocs(gradesRef(uid));
+  refs.push(...grades.docs.map((d) => d.ref));
   refs.push(userDocRef(uid)); // 最後に設定
 
   // まとめて消す（1回にまとめられるのは500件までなので、分けて送る）

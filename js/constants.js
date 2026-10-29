@@ -83,6 +83,22 @@ export const ATTENDANCE_STATUSES = [
 // 欠席の上限（科目ごとに自分で入れる回数）の最大。firestore.rules と合わせている
 export const MAX_ABSENCE_LIMIT = 99;
 
+// 成績・単位のメモ（成績の一覧の status に保存する id）
+//   単位の合計に数えるのは「取得」だけ
+export const GRADE_STATUSES = [
+  { id: "taking", label: "履修中" },
+  { id: "earned", label: "取得" },
+  { id: "failed", label: "不可" },
+];
+
+// 時間割にない単位（編入・認定など）を入れる「学期」の id
+export const OTHER_TERM = { id: "other", label: "その他（認定など）" };
+
+// 1つの授業の単位数の最大と、目標の単位数の最大・初期値。firestore.rules と合わせている
+export const MAX_CREDITS = 20;
+export const MAX_GOAL_CREDITS = 300;
+export const DEFAULT_GOAL_CREDITS = 124;
+
 export const MAX_LENGTH = {
   name: 50,
   room: 50,
@@ -91,4 +107,5 @@ export const MAX_LENGTH = {
   schedule: 100, // 集中講義の日程
   assignmentTitle: 100, // 課題名
   items: 300, // 持ち物（1行に1つ。授業ごとの持ち物と、いつもの持ち物）
+  gradeNote: 10, // 成績の評価のメモ（例：A、優）
 };

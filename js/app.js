@@ -1,7 +1,7 @@
 // アプリの入り口。ログイン状態に合わせた画面の切り替えを担当する
 import { isFirebaseConfigured } from "./firebase.js";
 import { watchLoginState, logout } from "./auth.js";
-import { loadSettings, loadCourses, loadIntensives, loadAssignments, dataErrorMessage } from "./db.js";
+import { loadSettings, loadCourses, loadIntensives, loadAssignments, loadGrades, dataErrorMessage } from "./db.js";
 import { state, DEFAULT_SETTINGS } from "./state.js";
 import { dateKey } from "./due.js";
 import { setupPwa } from "./pwa.js";
@@ -94,6 +94,7 @@ async function handleLoginState(user) {
     state.courses = {};
     state.intensives = {};
     state.assignments = {};
+    state.grades = {};
     for (const section of document.querySelectorAll(".view")) {
       section.replaceChildren();
     }
@@ -102,20 +103,22 @@ async function handleLoginState(user) {
     return;
   }
 
-  // ログインしたら、まず設定を読み込み、次に今の学期の科目・集中講義と、課題を読み込む
+  // ログインしたら、まず設定を読み込み、次に今の学期の科目・集中講義と、課題・成績を読み込む
   showMessage("読み込み中…");
   try {
     const settings = await loadSettings(user.uid);
-    const [courses, intensives, assignments] = await Promise.all([
+    const [courses, intensives, assignments, grades] = await Promise.all([
       loadCourses(user.uid, settings.currentTerm),
       loadIntensives(user.uid, settings.currentTerm),
       loadAssignments(user.uid),
+      loadGrades(user.uid),
     ]);
     if (state.user !== user) return; // 読み込み中にログアウトされたら何もしない
     state.settings = settings;
     state.courses = courses;
     state.intensives = intensives;
     state.assignments = assignments;
+    state.grades = grades;
   } catch (e) {
     console.error(e);
     showMessage(dataErrorMessage(e), true);
