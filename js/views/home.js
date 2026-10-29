@@ -18,7 +18,7 @@ export function renderHome(container) {
   const today = new Date();
   const day = today.getDay(); // 今日の曜日の番号（0=日曜 〜 6=土曜）
 
-  // あいさつ（ニックネームを入れている人だけ。例：「さくらさん、こんにちは」）
+  // あいさつ（例：「さくらさん、こんにちは」）。ニックネームは必須だが、念のため空なら出さない
   const greeting = document.createElement("p");
   greeting.className = "today-greeting";
   greeting.hidden = state.settings.nickname === "";

@@ -1,5 +1,5 @@
 // 最初の画面（プロフィールを入れていない人が、ログインしたあとに見る画面）
-//   入学年度と学部学科を入れないと先に進めない。入学年度から「今の学期」も合わせる
+//   入学年度・学部学科・ニックネームを入れないと先に進めない。入学年度から「今の学期」も合わせる
 import { saveSettings, dataErrorMessage } from "../db.js";
 import { state } from "../state.js";
 import { logout } from "../auth.js";
@@ -14,7 +14,7 @@ export function renderProfileSetup(container, onDone) {
 
   const text = document.createElement("p");
   text.className = "profile-lead";
-  text.textContent = "あなたに合わせて表示するため、入学年度と学部・学科を教えてください。あとから設定で直せます。";
+  text.textContent = "あなたに合わせて表示するため、入学年度・学部学科・ニックネームを教えてください。あとから設定で直せます。";
 
   const form = document.createElement("form");
   const profile = createProfileForm(state.settings);

@@ -6,7 +6,7 @@ import { createField, createTextInput } from "./form-parts.js";
 
 // settings：今の設定（入っている値を最初から入れておく）
 // 返す形：{ element：画面に置く部品, read()：入力された値 { entryYear, department, nickname, interests }
-//          入学年度か学部学科が空なら、かわりに { error：メッセージ, focus：その入力欄 } }
+//          入学年度・学部学科・ニックネームのどれかが空なら、かわりに { error：メッセージ, focus：その入力欄 } }
 export function createProfileForm(settings) {
   const wrap = document.createElement("div");
   wrap.className = "profile-form";
@@ -57,13 +57,14 @@ export function createProfileForm(settings) {
   wrap.append(
     createField("入学年度（必須）", yearSelect),
     createField("学部・学科（必須）", departmentSelect),
-    createField("ニックネーム（なくてもよい。ホームのあいさつに使います）", nicknameInput),
+    createField("ニックネーム（必須。ホームのあいさつに使います）", nicknameInput),
     interests,
   );
 
   function read() {
     if (yearSelect.value === "") return { error: "入学年度を選んでください。", focus: yearSelect };
     if (departmentSelect.value === "") return { error: "学部・学科を選んでください。", focus: departmentSelect };
+    if (nicknameInput.value.trim() === "") return { error: "ニックネームを入れてください。", focus: nicknameInput };
     return {
       entryYear: Number(yearSelect.value),
       department: departmentSelect.value,
