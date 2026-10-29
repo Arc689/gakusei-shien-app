@@ -128,7 +128,8 @@ def catalog_entry(syl=None, tt=None):
         "grades": grades,
         "credits": credits,
         "remote": remote,
-        # 対象の学科・学年（例：["文化2", "観光2"]）。時間割にしかない情報なので、シラバスだけの科目は []
+        # 対象の学科・学年（例：["文化2", "観光2"]。「文化2」は国際文化学科の2年以上が取れる）。
+        # 時間割にしかない情報なので、シラバスだけの科目は []
         "targets": clean_targets(tt["targets"]) if tt else [],
     }
 

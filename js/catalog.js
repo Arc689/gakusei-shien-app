@@ -28,7 +28,7 @@ function fetchJson(file, notFoundMessage) {
 //   返す形：{ label: "2026年度 後期", courses: [ ... ] }
 //   courses の1件：{ code（授業コード。ないときは ""）, name, class, teachers, type（開講区分の配列）,
 //                   intensive, slots（曜日・時限と教室）, rooms（集中講義の教室）, grades, credits, remote,
-//                   targets（対象の学科・学年。例：["文化2", "共通1"]。わからない授業は []） }
+//                   targets（対象の学科・学年。例：["文化2", "共通1"]。「文化2」は国際文化学科の2年以上。わからない授業は []） }
 export async function loadCatalog(semester) {
   const entry = CATALOG_FILES[semester];
   if (!entry) return null;

@@ -44,8 +44,8 @@ export function openCourseSearch(target, onSelect) {
   gradeCheck.type = "checkbox";
   gradeCheck.checked = true; // 最初は自分向けの授業だけ
   gradeLabel.append(gradeCheck, department
-    ? `${department.name} ${grade}年向けの授業だけ表示`
-    : `${grade}年向けの授業だけ表示`);
+    ? `${department.name} ${grade}年が取れる授業だけ表示`
+    : `${grade}年が取れる授業だけ表示`);
 
   // 件数やお知らせを出す場所
   const status = document.createElement("p");
@@ -67,17 +67,20 @@ export function openCourseSearch(target, onSelect) {
   // このコマにある授業（読み込んだあとに入る）
   let candidates = [];
 
-  // 自分（プロフィールの学科と、今の学年）向けの授業か
-  //   時間割の「対象」があれば、「共通○」か「自分の学科○」が入っているか
+  // 自分（プロフィールの学科と、今の学年）が取れる授業か
+  //   「文化2」は「国際文化学科の2年以上が取れる」という意味。シラバスの学年（配当年次）も同じ
+  //   時間割の「対象」があれば、「共通○」か「自分の学科○」で、○が今の学年以下のものがあるか
   //   「対象」がない授業（シラバスにしかない授業など）は、学年だけで決める（わからなければ出す。見落とさないため）
   function isForMe(course) {
     if (course.targets?.length > 0) {
-      // プロフィールの学科がないときは、学年だけで決める
-      if (!department) return course.targets.some((t) => t.endsWith(String(grade)));
-      const mine = [`${COMMON_TARGET}${grade}`, `${department.target}${grade}`];
-      return course.targets.some((t) => mine.includes(t));
+      return course.targets.some((t) => {
+        const [, who, from] = t.match(/^(\D+)(\d)$/) ?? [];
+        if (!who || Number(from) > grade) return false;
+        // プロフィールの学科がないときは、学年だけで決める
+        return !department || who === COMMON_TARGET || who === department.target;
+      });
     }
-    return course.grades.length === 0 || course.grades.includes(grade);
+    return course.grades.length === 0 || Math.min(...course.grades) <= grade;
   }
 
   // 絞り込みの条件に合う授業だけを、一覧に出す
@@ -116,7 +119,8 @@ export function openCourseSearch(target, onSelect) {
       .filter((s) => s !== "")
       .join("・");
 
-    // 授業コードと、開講区分・対象などの印（例：「jgk0480」「集中講義」「遠隔」「対象 文化2・観光2」）
+    // 授業コードと、開講区分・対象などの印（例：「jgk0480」「集中講義」「遠隔」「対象 文化2〜・観光2〜」）
+    // 対象の数字は「その学年以上」なので「〜」を付ける
     // 「週間授業」はほとんどの授業がそうなので、出さない
     const meta = document.createElement("span");
     meta.className = "search-meta";
@@ -128,7 +132,7 @@ export function openCourseSearch(target, onSelect) {
     }
     const tags = course.type.filter((t) => t !== "週間授業");
     if (course.remote) tags.push("遠隔");
-    if (course.targets?.length > 0) tags.push(`対象 ${course.targets.join("・")}`);
+    if (course.targets?.length > 0) tags.push(`対象 ${course.targets.map((t) => `${t}〜`).join("・")}`);
     for (const t of tags) {
       const tag = document.createElement("span");
       tag.className = "search-tag";
