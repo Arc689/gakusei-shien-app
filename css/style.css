@@ -91,6 +91,25 @@ body {
   margin-top: 0;
 }
 
+/* 使い方ガイドの画面の写真 */
+.doc-figure {
+  margin: 12px 0 20px;
+}
+
+.doc-figure img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.doc-figure figcaption {
+  margin-top: 4px;
+  color: var(--text-sub);
+  font-size: 12px;
+}
+
 .doc-date {
   margin-top: 32px;
   color: var(--text-sub);
