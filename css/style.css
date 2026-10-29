@@ -1306,6 +1306,11 @@ body {
   font-size: 14px;
 }
 
+/* チェックが2つ続くときは、間をつめる */
+.search-grade + .search-grade {
+  margin-top: -4px;
+}
+
 .search-grade input {
   width: 18px;
   height: 18px;

@@ -47,6 +47,14 @@ export function openCourseSearch(target, onSelect) {
     ? `${department.name} ${grade}年が取れる授業だけ表示`
     : `${grade}年が取れる授業だけ表示`);
 
+  // シラバスがある授業（授業コードがあり、「シラバス」ボタンが出る授業）だけにするか
+  const syllabusLabel = document.createElement("label");
+  syllabusLabel.className = "search-grade";
+  const syllabusCheck = document.createElement("input");
+  syllabusCheck.type = "checkbox";
+  syllabusCheck.checked = true; // 最初はシラバスがある授業だけ
+  syllabusLabel.append(syllabusCheck, "シラバスがある授業だけ表示");
+
   // 件数やお知らせを出す場所
   const status = document.createElement("p");
   status.className = "search-status";
@@ -59,7 +67,7 @@ export function openCourseSearch(target, onSelect) {
   const closeButton = createButton("閉じる", "btn btn-outline search-close");
   closeButton.addEventListener("click", () => dialog.close());
 
-  dialog.append(title, source, keyword, gradeLabel, status, list, closeButton);
+  dialog.append(title, source, keyword, gradeLabel, syllabusLabel, status, list, closeButton);
   document.body.append(dialog);
   dialog.addEventListener("close", () => dialog.remove());
   dialog.showModal();
@@ -88,6 +96,7 @@ export function openCourseSearch(target, onSelect) {
     const words = keyword.value.trim().toLowerCase().split(/\s+/).filter((w) => w !== "");
     const shown = candidates.filter(({ course, slot }) => {
       if (gradeCheck.checked && !isForMe(course)) return false;
+      if (syllabusCheck.checked && !course.code) return false;
       // キーワード：全部の言葉が、科目名・クラス・先生・教室・授業コード・対象のどこかに入っているか
       const text = [course.name, course.class, ...course.teachers, ...slot.rooms, course.code, ...(course.targets ?? [])]
         .join(" ").toLowerCase();
@@ -161,6 +170,7 @@ export function openCourseSearch(target, onSelect) {
 
   keyword.addEventListener("input", renderList);
   gradeCheck.addEventListener("change", renderList);
+  syllabusCheck.addEventListener("change", renderList);
 
   // --- 授業の一覧を読み込む ---
   loadCatalog(currentSemester())
@@ -169,6 +179,7 @@ export function openCourseSearch(target, onSelect) {
         status.textContent = "この学期の授業のデータはまだありません。";
         keyword.disabled = true;
         gradeCheck.disabled = true;
+        syllabusCheck.disabled = true;
         return;
       }
       source.textContent = `${catalog.label} のシラバスと時間割（大学の公開データ）より`;
