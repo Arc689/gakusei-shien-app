@@ -807,6 +807,25 @@ body {
   font-size: 12px;
 }
 
+/* 見出しの横に、ボタンを2つ並べる */
+.header-buttons {
+  display: flex;
+  gap: 6px;
+}
+
+/* 時間割の下の「成績・単位」への入り口 */
+.grades-link {
+  display: block;
+  margin-top: 16px;
+  text-align: center;
+  text-decoration: none;
+}
+
+/* 目標の単位数の入力欄（いつもの持ち物の欄より細く） */
+.goal-input {
+  max-width: 120px;
+}
+
 .grade-term {
   margin: 16px 0 8px;
   color: var(--text-sub);

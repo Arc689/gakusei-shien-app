@@ -2,7 +2,7 @@
 import { logout, confirmIdentity, deleteLoginAccount, loginErrorMessage } from "../auth.js";
 import { saveSettings, deleteAllUserData, dataErrorMessage } from "../db.js";
 import { state, normalizeItems } from "../state.js";
-import { MAX_LENGTH } from "../constants.js";
+import { MAX_LENGTH, MAX_GOAL_CREDITS } from "../constants.js";
 import { createTextArea } from "./form-parts.js";
 
 export function renderSettings(container) {
@@ -10,6 +10,7 @@ export function renderSettings(container) {
   container.append(
     createDisplaySection(),
     createCommonItemsSection(),
+    createGoalSection(),
     createAccountSection(),
     createDeleteSection(),
   );
@@ -66,8 +67,68 @@ function createCommonItemsSection() {
   return section;
 }
 
+// --- 目標の単位数（成績・単位の画面で、目標までの残りを出すため） ---
+function createGoalSection() {
+  const section = document.createElement("div");
+  section.className = "settings-section";
+
+  const title = document.createElement("h2");
+  title.textContent = "目標の単位数";
+
+  const text = document.createElement("p");
+  text.className = "delete-text";
+  text.textContent = "時間割の下の「成績・単位」で、目標までの残りを出すのに使います。卒業に必要な単位数は、学部・学科の学生便覧で確かめてください。";
+
+  const input = document.createElement("input");
+  input.type = "number";
+  input.inputMode = "numeric";
+  input.min = "0";
+  input.max = String(MAX_GOAL_CREDITS);
+  input.step = "1";
+  input.className = "common-items-input goal-input";
+  input.value = state.settings.goalCredits;
+  input.setAttribute("aria-label", "目標の単位数");
+
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "btn-small";
+  button.textContent = "保存";
+
+  // 保存の結果を出す場所（「保存しました」・エラー）
+  const status = document.createElement("p");
+  status.className = "common-items-status";
+  status.setAttribute("role", "status");
+
+  button.addEventListener("click", async () => {
+    status.textContent = "";
+    status.classList.remove("error-text");
+    const goal = Number(input.value);
+    if (input.value === "" || !Number.isInteger(goal) || goal < 0 || goal > MAX_GOAL_CREDITS) {
+      status.textContent = `0〜${MAX_GOAL_CREDITS} の数で入れてください。`;
+      status.classList.add("error-text");
+      return;
+    }
+    const before = state.settings;
+    state.settings = { ...before, goalCredits: goal };
+    button.disabled = true;
+    try {
+      await saveSettings(state.user.uid, state.settings);
+      status.textContent = "保存しました";
+    } catch (e) {
+      state.settings = before; // 保存に失敗したら元に戻す
+      status.textContent = dataErrorMessage(e);
+      status.classList.add("error-text");
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  section.append(title, text, input, button, status);
+  return section;
+}
+
 // --- データの削除（このアプリをやめるとき） ---
-// 消すもの：Firestore のデータ全部（設定・時間割・集中講義・課題）と、Firebase に残るログインの記録
+// 消すもの：Firestore のデータ全部（設定・時間割・集中講義・課題・成績）と、Firebase に残るログインの記録
 // 消す前に、もう一度 Google でログインして本人か確かめる
 function createDeleteSection() {
   const section = document.createElement("div");
@@ -78,7 +139,7 @@ function createDeleteSection() {
 
   const text = document.createElement("p");
   text.className = "delete-text";
-  text.textContent = "このアプリに保存した、すべての学期の時間割・集中講義・課題・設定と、"
+  text.textContent = "このアプリに保存した、すべての学期の時間割・集中講義・課題・成績・設定と、"
     + "ログインの記録（Google アカウントの名前・メールアドレス）を削除します。削除すると元に戻せません。"
     + "削除の前に、もう一度 Google アカウントを選んでもらいます。";
 

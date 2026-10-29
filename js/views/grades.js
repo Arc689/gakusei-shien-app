@@ -1,8 +1,13 @@
 // 成績・単位の画面（#grades）。時間割タブの下のボタンから開く
 //   取れた単位の合計と目標までの残り、学期ごとの成績の一覧
 import { TERMS, OTHER_TERM, GRADE_STATUSES } from "../constants.js";
-import { state } from "../state.js";
+import { state, currentSemester } from "../state.js";
+import { loadCatalog } from "../catalog.js";
+import { saveGrade, dataErrorMessage } from "../db.js";
 import { openGradeDialog } from "./grade-dialog.js";
+
+// 取り込むとき、授業の一覧で単位数がわからない授業に入れておく単位数（あとで直せる）
+const UNKNOWN_CREDITS = 2;
 
 // 成績・単位の画面を container の中に表示する
 export function renderGrades(container) {
@@ -17,7 +22,7 @@ export function renderGrades(container) {
   const entries = Object.entries(state.grades);
   container.append(back, createSummary(entries.map(([, g]) => g)));
 
-  // 見出しと「＋ 追加」ボタン
+  // 見出しと「時間割から取り込む」「＋ 追加」ボタン
   const header = document.createElement("div");
   header.className = "section-header";
   const title = document.createElement("h2");
@@ -27,13 +32,21 @@ export function renderGrades(container) {
   addButton.className = "btn-small";
   addButton.textContent = "＋ 追加";
   addButton.addEventListener("click", () => openGradeDialog(null, rerender));
-  header.append(title, addButton);
+  const importButton = document.createElement("button");
+  importButton.type = "button";
+  importButton.className = "btn-small";
+  importButton.textContent = "時間割から取り込む";
+  importButton.addEventListener("click", () => importFromTimetable(importButton, rerender));
+  const headerButtons = document.createElement("div");
+  headerButtons.className = "header-buttons";
+  headerButtons.append(importButton, addButton);
+  header.append(title, headerButtons);
   container.append(header);
 
   if (entries.length === 0) {
     const none = document.createElement("p");
     none.className = "intensive-none";
-    none.textContent = "まだ登録がありません。「＋ 追加」から、授業ごとの単位数と、取れたかどうかを登録できます。";
+    none.textContent = "まだ登録がありません。「時間割から取り込む」で今の学期の授業をまとめて入れるか、「＋ 追加」から1つずつ登録できます。";
     container.append(none);
     return;
   }
@@ -55,6 +68,54 @@ export function renderGrades(container) {
       list.append(createGradeItem(id, grade, rerender));
     }
     container.append(heading, list);
+  }
+}
+
+// 今の学期の時間割（科目と集中講義）から、まだ成績に入っていない授業を「履修中」として取り込む
+//   同じ科目名のコマは1つにまとめる（2コマ続きの授業で、単位を二重に数えないため）
+//   単位数は授業の一覧（シラバス）から入れる。わからないものは UNKNOWN_CREDITS にしておく
+async function importFromTimetable(button, onChange) {
+  const termId = state.settings.currentTerm;
+  const termLabel = TERMS.find((t) => t.id === termId)?.label ?? "";
+  const have = new Set(Object.values(state.grades).filter((g) => g.termId === termId).map((g) => g.name));
+  const candidates = new Map(); // 科目名 → 授業コード
+  for (const c of [...Object.values(state.courses), ...Object.values(state.intensives)]) {
+    if (have.has(c.name) || candidates.has(c.name)) continue;
+    candidates.set(c.name, c.syllabusId ?? "");
+  }
+  if (candidates.size === 0) {
+    alert(`${termLabel}の時間割に、まだ取り込んでいない授業はありません。`);
+    return;
+  }
+  if (!confirm(`${termLabel}の時間割から、${candidates.size}件の授業を「履修中」として取り込みますか？\n`
+    + `単位数は授業の一覧から入れます。わからないものは${UNKNOWN_CREDITS}単位にするので、あとで直してください。`)) return;
+
+  button.disabled = true;
+  let catalog = null;
+  try {
+    catalog = await loadCatalog(currentSemester());
+  } catch {
+    // 授業の一覧を読めなければ、すべて UNKNOWN_CREDITS にする
+  }
+  let unknown = 0;
+  try {
+    for (const [name, syllabusId] of candidates) {
+      const found = syllabusId ? catalog?.courses.find((x) => x.code === syllabusId) : undefined;
+      let credits = found?.credits;
+      if (!Number.isInteger(credits)) {
+        credits = UNKNOWN_CREDITS;
+        unknown++;
+      }
+      const grade = { termId, name, credits, status: "taking", gradeNote: "", syllabusId };
+      const id = await saveGrade(state.user.uid, null, grade);
+      state.grades[id] = grade;
+    }
+  } catch (e) {
+    alert(dataErrorMessage(e));
+  }
+  onChange();
+  if (unknown > 0) {
+    alert(`${unknown}件は単位数がわからなかったので、${UNKNOWN_CREDITS}単位にしました。押して直してください。`);
   }
 }
 

@@ -12,7 +12,17 @@ export function renderTimetable(container) {
     createTermPicker(container),
     createTable(container),
     createIntensiveSection(container),
+    createGradesLink(),
   );
+}
+
+// 成績・単位の画面への入り口
+function createGradesLink() {
+  const a = document.createElement("a");
+  a.className = "btn btn-outline btn-search grades-link";
+  a.href = "#grades";
+  a.textContent = "📊 成績・単位";
+  return a;
 }
 
 // 学期の選択欄（「1年 前期 ▼」）を作る
