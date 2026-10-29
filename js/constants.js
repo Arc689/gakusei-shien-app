@@ -83,6 +83,48 @@ export const ATTENDANCE_STATUSES = [
 // 欠席の上限（科目ごとに自分で入れる回数）の最大。firestore.rules と合わせている
 export const MAX_ABSENCE_LIMIT = 99;
 
+// ===== プロフィール（最初のログインで入れてもらう） =====
+
+// 学部・学科（設定の department に、学科の id を保存する）
+//   ※ firestore.rules の学科の id と合わせている。変えるときは両方直す
+export const FACULTIES = [
+  {
+    id: "intl",
+    name: "国際学部",
+    departments: [
+      { id: "intl-culture", name: "国際文化学科" },
+      { id: "intl-tourism", name: "国際観光産業学科" },
+    ],
+  },
+  {
+    id: "health",
+    name: "人間健康学部",
+    departments: [
+      { id: "sports-health", name: "スポーツ健康学科" },
+      { id: "nursing", name: "看護学科" },
+      { id: "health-info", name: "健康情報学科" },
+    ],
+  },
+];
+
+// 関心のあること（設定の interests に、いくつでも id を保存する）。firestore.rules と合わせている
+export const INTERESTS = [
+  { id: "study", label: "授業・単位" },
+  { id: "job", label: "就活" },
+  { id: "abroad", label: "留学" },
+  { id: "license", label: "資格" },
+  { id: "club", label: "サークル・イベント" },
+  { id: "life", label: "生活" },
+];
+
+// 入学年度として選べる範囲（今年から何年前まで）。4年より長く在学する人もいるので、少し広めにする
+export const ENTRY_YEAR_RANGE = 8;
+
+// 前期・後期が始まる月（日はどちらも1日）。正しい日付は大学の学年暦で確かめる
+export const TERM_START_MONTH = { s1: 4, s2: 9 };
+
+export const MAX_NICKNAME = 20;
+
 // 成績・単位のメモ（成績の一覧の status に保存する id）
 //   単位の合計に数えるのは「取得」だけ
 export const GRADE_STATUSES = [

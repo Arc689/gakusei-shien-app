@@ -11,6 +11,12 @@ export const DEFAULT_SETTINGS = {
   currentTerm: DEFAULT_TERM, // 今の学期（例："y2-s2" ＝ 2年後期）
   commonItems: "",           // いつもの持ち物（毎日持っていくもの。1行に1つ。全学期で共通）
   goalCredits: DEFAULT_GOAL_CREDITS, // 目標の単位数（成績・単位の画面で使う）
+  // ↓ プロフィール（最初のログインで入れてもらう。入学年度と学部学科は必ず入れる）
+  entryYear: null,           // 入学年度（例：2025）。まだ入れていなければ null
+  department: "",            // 学科の id（FACULTIES）。まだ入れていなければ ""
+  nickname: "",              // ニックネーム（なくてもよい）
+  interests: [],             // 関心のあること（INTERESTS の id。いくつでも）
+  termPromptAsked: "",       // 「学期を切り替えますか？」を最後に聞いた学期の id（同じ学期で何度も聞かないため）
 };
 
 export const state = {
@@ -21,6 +27,11 @@ export const state = {
   assignments: {},                  // 課題（学期に関係なく全部）。キーは Firestore が自動で付けた ID
   grades: {},                       // 成績・単位のメモ（全学期）。キーは Firestore が自動で付けた ID
 };
+
+// プロフィール（入学年度と学部学科）を入れ終わっているか
+export function hasProfile() {
+  return state.settings.entryYear !== null && state.settings.department !== "";
+}
 
 // 今の学期の学年（例："y2-s2" → 2）
 export function currentGrade() {

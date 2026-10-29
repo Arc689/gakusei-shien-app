@@ -27,8 +27,13 @@ service cloud.firestore {
     // ・表示のON/OFFは true / false、currentTerm は学期の ID、commonItems（いつもの持ち物）は300文字まで
     // ・commonItems は「あってもなくてもよい」（持ち物の機能より前のアプリからも保存できるように）
     // ・goalCredits（目標の単位数）は 0〜300 の整数。あってもなくてもよい
+    // ・プロフィール（どれも、あってもなくてもよい）
+    //   entryYear（入学年度）は 2000〜2100 の整数か null、department（学科）は決まった5つか ""、
+    //   nickname は20文字まで、interests（関心）は決まった6つの中から、termPromptAsked は学期の ID か ""
+    //   ※ 学科と関心の id は js/constants.js の FACULTIES・INTERESTS と合わせている
     function isValidSettings(data) {
-      return data.keys().hasOnly(['showSaturday', 'showSunday', 'showPeriod6', 'showPeriod7', 'currentTerm', 'commonItems', 'goalCredits'])
+      return data.keys().hasOnly(['showSaturday', 'showSunday', 'showPeriod6', 'showPeriod7', 'currentTerm', 'commonItems', 'goalCredits',
+                                  'entryYear', 'department', 'nickname', 'interests', 'termPromptAsked'])
         && data.keys().hasAll(['showSaturday', 'showSunday', 'showPeriod6', 'showPeriod7', 'currentTerm'])
         && data.showSaturday is bool
         && data.showSunday is bool
@@ -36,7 +41,15 @@ service cloud.firestore {
         && data.showPeriod7 is bool
         && isValidTermId(data.currentTerm)
         && (!('commonItems' in data) || isShortString(data.commonItems, 300))
-        && (!('goalCredits' in data) || (data.goalCredits is int && data.goalCredits >= 0 && data.goalCredits <= 300));
+        && (!('goalCredits' in data) || (data.goalCredits is int && data.goalCredits >= 0 && data.goalCredits <= 300))
+        && (!('entryYear' in data) || data.entryYear == null
+            || (data.entryYear is int && data.entryYear >= 2000 && data.entryYear <= 2100))
+        && (!('department' in data)
+            || data.department in ['', 'intl-culture', 'intl-tourism', 'sports-health', 'nursing', 'health-info'])
+        && (!('nickname' in data) || isShortString(data.nickname, 20))
+        && (!('interests' in data) || (data.interests is list && data.interests.size() <= 6
+            && data.interests.hasOnly(['study', 'job', 'abroad', 'license', 'club', 'life'])))
+        && (!('termPromptAsked' in data) || data.termPromptAsked == '' || isValidTermId(data.termPromptAsked));
     }
 
     // 科目のデータとして正しい形か

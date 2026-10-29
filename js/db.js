@@ -58,6 +58,11 @@ export async function loadSettings(uid) {
     currentTerm: termIsValid ? saved.currentTerm : DEFAULT_SETTINGS.currentTerm,
     commonItems: saved.commonItems ?? DEFAULT_SETTINGS.commonItems,
     goalCredits: saved.goalCredits ?? DEFAULT_GOAL_CREDITS,
+    entryYear: saved.entryYear ?? DEFAULT_SETTINGS.entryYear,
+    department: saved.department ?? DEFAULT_SETTINGS.department,
+    nickname: saved.nickname ?? DEFAULT_SETTINGS.nickname,
+    interests: saved.interests ?? DEFAULT_SETTINGS.interests,
+    termPromptAsked: saved.termPromptAsked ?? DEFAULT_SETTINGS.termPromptAsked,
   };
 }
 
@@ -72,6 +77,11 @@ export async function saveSettings(uid, settings) {
     currentTerm: settings.currentTerm,
     commonItems: settings.commonItems,
     goalCredits: settings.goalCredits,
+    entryYear: settings.entryYear,
+    department: settings.department,
+    nickname: settings.nickname,
+    interests: settings.interests,
+    termPromptAsked: settings.termPromptAsked,
   });
 }
 

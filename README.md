@@ -249,7 +249,7 @@ python tools/build_catalog.py data/syllabus-2026-s2.json data/timetable-2026-s2.
 
 | 場所 | 中身 |
 |---|---|
-| `users/{uid}` | 設定：`showSaturday`, `showSunday`, `showPeriod6`, `showPeriod7`（true / false。全学期共通）, `currentTerm`（今の学期）, `commonItems`（いつもの持ち物。1行に1つ）, `goalCredits`（目標の単位数。0〜300。ないときは124） |
+| `users/{uid}` | 設定：`showSaturday`, `showSunday`, `showPeriod6`, `showPeriod7`（true / false。全学期共通）, `currentTerm`（今の学期）, `commonItems`（いつもの持ち物。1行に1つ）, `goalCredits`（目標の単位数。0〜300。ないときは124）, プロフィール：`entryYear`（入学年度か null）, `department`（学科の id：intl-culture・intl-tourism・sports-health・nursing・health-info か ""）, `nickname`（20文字まで）, `interests`（関心：study・job・abroad・license・club・life の配列）, `termPromptAsked`（「学期を切り替えますか？」を最後に聞いた学期） |
 | `users/{uid}/terms/{学期}/courses/{曜日-時限}` | 科目：`name`, `day`（0=日〜6=土）, `period`（1〜7）, `room`, `teacher`, `memo`, `syllabusId`（授業コード）, `items`（持ち物。1行に1つ。同じ科目名のコマでそろえる）, `attendance`（出席の記録。`{ "2026-10-22": "present" }` の形。present 出席／absent 欠席／late 遅刻／excused 公欠）, `absenceLimit`（欠席の上限。自分で入れる回数か null）, `createdAt`, `updatedAt` |
 | `users/{uid}/terms/{学期}/intensives/{自動ID}` | 集中講義：`name`, `schedule`（日程。自由に書ける）, `room`, `teacher`, `memo`, `syllabusId`, `createdAt`, `updatedAt` |
 | `users/{uid}/grades/{自動ID}` | 成績・単位のメモ（学期に関係なく1つのリスト。1つの授業が1件）：`termId`（学期の ID か `other`）, `name`, `credits`（0〜20）, `status`（taking 履修中・earned 取得・failed 不可）, `gradeNote`（評価のメモ。10文字まで）, `syllabusId`, `createdAt`, `updatedAt` |
