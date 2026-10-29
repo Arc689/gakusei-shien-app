@@ -4,7 +4,14 @@ js/firebase-config.js
 # 大学が公開している時間割の Excel など（元のファイル）。Git には入れない
 # 取得元：https://www.meio-u.ac.jp/student/assets/r8_jikanwari_1006.xlsx
 # 大学のサイトからいつでも取れるので、Git には変換した JSON（data/）だけを入れる
-教室/
+元データ/
+
+# 集めたままのシラバス（先生のメールアドレス入り）。PC にだけ置き、Git には入れない
+# アプリが使うのは、ここからメールを除いて作った data/catalog-*.json と data/syllabus/ のほう
+data/syllabus-*.json
+
+# Claude に見てほしいファイルを入れる場所（「受け渡し の ○○ を見て」と頼む）。Git には入れない
+受け渡し/
 
 # メンバーが書き込む「調べもの」の Excel（Google ドライブなどで共有する。Git には入れない）
 調べもの/

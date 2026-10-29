@@ -1,7 +1,7 @@
 # 大学が公開している時間割の Excel を、アプリで使う JSON に変換するプログラム
 #
 # 使い方：
-#   python tools/convert_timetable.py 教室/【R8年度後学期時間割】.xlsx data/timetable-2026-s2.json --source-updated 2026-10-07
+#   python tools/convert_timetable.py 元データ/【R8年度後学期時間割】.xlsx data/timetable-2026-s2.json --source-updated 2026-10-07
 #
 # Excel は「1行 ＝ 1つのコマの1つの教室」になっているので、
 # 「科目名＋クラス＋先生」が同じ行を、1つの科目にまとめる。

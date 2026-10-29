@@ -78,11 +78,11 @@ JavaScript の import / export を使っているので、ファイルをダブ�
 大学のホームページで公開されている時間割の Excel から、`data/timetable-{年度}-{学期}.json` を作ります。
 学期が変わったときや、大学が Excel を更新したときに行います（Python と openpyxl が必要）。
 
-1. 大学のホームページから時間割の Excel をダウンロードし、`教室/` に置く（`教室/` は Git に入らない）
+1. 大学のホームページから時間割の Excel をダウンロードし、`元データ/` に置く（`元データ/` は Git に入らない）
 2. 次を実行する（ファイル名・更新日は、そのときのものに変える）
 
    ```
-   python tools/convert_timetable.py 教室/【R8年度後学期時間割】.xlsx data/timetable-2026-s2.json --source-updated 2026-10-07
+   python tools/convert_timetable.py 元データ/【R8年度後学期時間割】.xlsx data/timetable-2026-s2.json --source-updated 2026-10-07
    ```
 
 3. 「確認してほしいこと」が出たら、元の Excel を見て確認する
@@ -290,7 +290,7 @@ Firebase Hosting で公開します。設定は `firebase.json`（公開する�
    - `（アドレス）/data/syllabus-2026-s2.json`、`（アドレス）/.git/HEAD`、`（アドレス）/README.md`、`（アドレス）/tools/build_catalog.py` が **開けない**（404）
 
 ### 公開しないもの（`firebase.json` の `ignore`）
-元のシラバスのデータ（`data/syllabus-2026-s2.json`。先生のメールアドレス入り）、時間割の元のデータ、`tools/`、`docs/`、`教室/`、`調べもの/`、
+元のシラバスのデータ（`data/syllabus-2026-s2.json`。先生のメールアドレス入り）、時間割の元のデータ、`tools/`、`docs/`、`元データ/`、`調べもの/`、`受け渡し/`、
 `README.md`、`firestore.rules`、`.` で始まるファイルとフォルダの中身（`.git` など）。ファイルやフォルダを足したら、公開してよいものか確かめて、必要ならここに足す。
 
 - **注意**：`ignore` の書き方は「ファイル1つ1つの道のり」に当てはめて判断される。`**/.*` だけでは `.git` フォルダの**中身**（`.git/HEAD` など）は除けない
