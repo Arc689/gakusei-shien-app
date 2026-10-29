@@ -16,16 +16,18 @@ import { renderAssignments } from "./views/assignments.js";
 import { renderSettings } from "./views/settings.js";
 import { renderCampus } from "./views/campus.js";
 import { renderGrades } from "./views/grades.js";
+import { renderCalendarView } from "./views/calendar-view.js";
 import { campusEnabled } from "./campus-data.js";
 
 // ログイン後の画面の一覧。名前（URLの #〇〇）と、見出し、表示する関数の組み合わせ
-//   tab：下のタブに専用のものがない画面で、印をつけるタブ（成績・単位は「時間割」）
+//   tab：下のタブに専用のものがない画面で、印をつけるタブ（成績・単位は「時間割」、学年暦は「ホーム」）
 const VIEWS = {
   home: { title: "ホーム", render: renderHome },
   timetable: { title: "時間割", render: renderTimetable },
   assignments: { title: "締切", render: renderAssignments },
   campus: { title: "キャンパス", render: renderCampus },
   grades: { title: "成績・単位", render: renderGrades, tab: "timetable" },
+  calendar: { title: "学年暦", render: renderCalendarView, tab: "home" },
   settings: { title: "設定", render: renderSettings },
 };
 

@@ -1,4 +1,4 @@
-// ホーム画面（今日の授業と出席の記録、持ち物、締切が近い課題）
+// ホーム画面（今日の授業と出席の記録、持ち物、次の予定、締切が近い課題）
 import { DAY_NAMES, PERIODS, TERMS } from "../constants.js";
 import { state, coursesOfDay } from "../state.js";
 import { dueGroup, compareDue } from "../due.js";
@@ -6,6 +6,7 @@ import { createAssignmentItem } from "./assignments.js";
 import { createItemsSection } from "./home-items.js";
 import { createAttendanceButtons } from "./home-attendance.js";
 import { dayInfo, calendarSource } from "../calendar.js";
+import { createNextEventsSection } from "./home-calendar.js";
 import { campusEnabled, loadCampus, matchRoom } from "../campus-data.js";
 import { campusHref } from "./campus-parts.js";
 
@@ -41,6 +42,7 @@ export function renderHome(container) {
     term,
     createCoursesSection(today, () => renderHome(container)),
     createItemsSection(today, () => renderHome(container)),
+    ...[createNextEventsSection(today)].filter((s) => s !== null), // 学年暦がないときは出さない
     createAssignmentsSection(today, () => renderHome(container)),
   );
 }

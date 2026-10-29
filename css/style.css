@@ -469,6 +469,108 @@ body {
 }
 
 /* 「今日の授業はありません」など */
+/* ===== 学年暦（ホームの「次の予定」と、学年暦の画面） ===== */
+.home-calendar {
+  margin-top: 24px;
+}
+
+.home-calendar h2 {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+
+.calendar-list {
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.calendar-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+}
+
+.calendar-date {
+  flex-shrink: 0;
+  min-width: 5.5em;
+  color: var(--text-sub);
+  font-size: 13px;
+}
+
+.calendar-title {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.calendar-when {
+  flex-shrink: 0;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: bold;
+}
+
+/* 種類ごとの色（講義なし・休みは灰色、試験は黄色っぽく） */
+.calendar-noClass .calendar-title,
+.calendar-break .calendar-title {
+  color: var(--text-sub);
+}
+
+.calendar-exam .calendar-title {
+  font-weight: bold;
+}
+
+.calendar-kind {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: #f0efec;
+  color: #555;
+  font-size: 11px;
+  font-weight: bold;
+  vertical-align: 1px;
+}
+
+.calendar-procedure .calendar-kind { background: #eff4ff; color: #1d4ed8; }
+.calendar-exam .calendar-kind { background: #fff3bf; color: #8a6100; }
+.calendar-swap .calendar-kind { background: #e7f6ec; color: #18794e; }
+.calendar-entrance .calendar-kind { background: #fdeceb; color: #b42318; }
+
+/* 過ぎた予定はうすく */
+.calendar-done {
+  opacity: 0.5;
+}
+
+.calendar-heading {
+  margin: 0 0 4px;
+  font-size: 18px;
+}
+
+.calendar-source {
+  margin: 0 0 8px;
+  color: var(--text-sub);
+  font-size: 12px;
+}
+
+.calendar-source a {
+  color: var(--accent);
+}
+
+.calendar-past {
+  margin: 4px 0 8px;
+}
+
+.calendar-month {
+  margin: 16px 0 4px;
+  color: var(--text-sub);
+  font-size: 14px;
+}
+
 /* 学年暦からのお知らせ（振替・講義がない日・試験期間など） */
 .today-notice {
   margin: 0 0 12px;
