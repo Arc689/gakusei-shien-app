@@ -4,6 +4,7 @@ import { watchLoginState, logout } from "./auth.js";
 import { loadSettings, saveSettings, loadCourses, loadIntensives, loadAssignments, loadGrades, dataErrorMessage } from "./db.js";
 import { TERMS } from "./constants.js";
 import { expectedTerm } from "./profile.js";
+import { prepareCalendar } from "./calendar.js";
 import { state, DEFAULT_SETTINGS, hasProfile } from "./state.js";
 import { dateKey } from "./due.js";
 import { setupPwa } from "./pwa.js";
@@ -130,6 +131,7 @@ async function handleLoginState(user) {
     state.intensives = {};
     state.assignments = {};
     state.grades = {};
+    state.calendar = null;
     for (const section of document.querySelectorAll(".view")) {
       section.replaceChildren();
     }
@@ -161,7 +163,7 @@ async function handleLoginState(user) {
     if (state.user !== user) return;
   }
 
-  // 次に、今の学期の科目・集中講義と、課題・成績を読み込む
+  // 次に、今の学期の科目・集中講義と、課題・成績、学年暦を読み込む（学年暦は読めなくても先に進む）
   try {
     const term = state.settings.currentTerm;
     const [courses, intensives, assignments, grades] = await Promise.all([
@@ -169,6 +171,7 @@ async function handleLoginState(user) {
       loadIntensives(user.uid, term),
       loadAssignments(user.uid),
       loadGrades(user.uid),
+      prepareCalendar(),
     ]);
     if (state.user !== user) return; // 読み込み中にログアウトされたら何もしない
     state.courses = courses;

@@ -26,6 +26,7 @@ export const state = {
   intensives: {},                   // 今の学期の集中講義。キーは Firestore が自動で付けた ID
   assignments: {},                  // 課題（学期に関係なく全部）。キーは Firestore が自動で付けた ID
   grades: {},                       // 成績・単位のメモ（全学期）。キーは Firestore が自動で付けた ID
+  calendar: null,                   // 今の年度の学年暦（data/calendar-*.json）。ないときは null
 };
 
 // プロフィール（入学年度・学部学科・ニックネーム）を入れ終わっているか

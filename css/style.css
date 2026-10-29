@@ -469,6 +469,31 @@ body {
 }
 
 /* 「今日の授業はありません」など */
+/* 学年暦からのお知らせ（振替・講義がない日・試験期間など） */
+.today-notice {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--accent-light);
+  font-size: 14px;
+}
+
+.today-notice-noClass,
+.today-notice-break {
+  background: #f0efec;
+}
+
+.today-notice-exam {
+  background: #fff3bf;
+}
+
+.today-notice-source {
+  display: block;
+  margin-top: 2px;
+  color: var(--text-sub);
+  font-size: 11px;
+}
+
 .home-none {
   margin: 8px 0;
   color: var(--text-sub);

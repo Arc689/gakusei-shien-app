@@ -5,6 +5,7 @@
 //     → 過ぎた日のチェックは、自動で消す
 import { state, coursesOfDay, itemsList } from "../state.js";
 import { dateKey } from "../due.js";
+import { dayInfo } from "../calendar.js";
 
 // 「今日」と「明日」のどちらを見ているか（ほかのタブに移って戻ってきても、そのままにする）
 let showTomorrow = false;
@@ -47,7 +48,9 @@ export function createItemsSection(now, onChange) {
   const key = dateKey(date);
   removeOldChecks(dateKey(now));
 
-  const entries = itemsOfDay(date.getDay());
+  // 学年暦に合わせた曜日（振替の日は別の曜日、講義がない日は null）
+  const weekday = dayInfo(date).weekday;
+  const entries = weekday === null ? null : itemsOfDay(weekday);
   const dayWord = showTomorrow ? "明日" : "今日";
   if (entries === null) {
     section.append(note(`${dayWord}は授業がないので、持ち物はありません`));

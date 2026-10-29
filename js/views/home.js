@@ -5,6 +5,7 @@ import { dueGroup, compareDue } from "../due.js";
 import { createAssignmentItem } from "./assignments.js";
 import { createItemsSection } from "./home-items.js";
 import { createAttendanceButtons } from "./home-attendance.js";
+import { dayInfo, calendarSource } from "../calendar.js";
 import { campusEnabled, loadCampus, matchRoom } from "../campus-data.js";
 import { campusHref } from "./campus-parts.js";
 
@@ -38,7 +39,7 @@ export function renderHome(container) {
     greeting,
     heading,
     term,
-    createCoursesSection(day, () => renderHome(container)),
+    createCoursesSection(today, () => renderHome(container)),
     createItemsSection(today, () => renderHome(container)),
     createAssignmentsSection(today, () => renderHome(container)),
   );
@@ -53,14 +54,33 @@ function greetingWord(now) {
 }
 
 // --- 今日の授業 ---
+//   学年暦があれば、それに合わせる（振替の日は別の曜日の時間割、講義を行わない日・休業中は「講義がありません」）
 //   onChange：出席を記録したあとに呼ぶ関数（ホームを描き直すため）
-function createCoursesSection(day, onChange) {
-  const courses = coursesOfDay(day);
+function createCoursesSection(today, onChange) {
+  const section = document.createElement("div");
+  section.className = "today-courses";
+  const info = dayInfo(today);
+
+  // 学年暦からのお知らせ（例：「今日は月曜日の講義の日です（講義日程の変更）」）
+  if (info.message) {
+    const notice = document.createElement("p");
+    notice.className = `today-notice today-notice-${info.type}`;
+    notice.textContent = info.message;
+    const source = document.createElement("span");
+    source.className = "today-notice-source";
+    source.textContent = calendarSource();
+    notice.append(source);
+    section.append(notice);
+  }
+  if (info.weekday === null) return section; // 講義がない日は、お知らせだけ
+
+  const courses = coursesOfDay(info.weekday);
   if (courses.length === 0) {
     const none = document.createElement("p");
     none.className = "home-none";
     none.textContent = "今日の授業はありません";
-    return none;
+    section.append(none);
+    return section;
   }
 
   // 授業の一覧
@@ -69,7 +89,8 @@ function createCoursesSection(day, onChange) {
   for (const course of courses) {
     list.append(createItem(course, onChange));
   }
-  return list;
+  section.append(list);
+  return section;
 }
 
 // --- 締切が近い課題（期限切れ・今日・明日の、未完了の課題） ---

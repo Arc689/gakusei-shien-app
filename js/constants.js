@@ -45,6 +45,12 @@ export const CATALOG_FILES = {
   s2: { catalog: "data/catalog-2026-s2.json", syllabusDir: "data/syllabus/2026-s2" },
 };
 
+// 学年暦のファイル（年度ごと。型は docs/calendar-format.md）
+// 新しい年度の学年暦を作ったら、ここに足す。その年度のファイルがなければ、学年暦なし（曜日だけ）で動く
+export const CALENDAR_FILES = {
+  2026: "data/calendar-2026.json",
+};
+
 // 「キャンパス」の画面（data/campus.json）を、公開中のアプリにも出すか
 //   false：localhost（自分の PC）で開いたときだけ、下のタブに「キャンパス」を出す（データが仮のあいだ）
 //   true ：どこで開いても出す（本物のデータに入れかえたら true にする）
