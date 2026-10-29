@@ -81,6 +81,17 @@ def find_match(syl, timetable):
     return None, "科目名は同じだが、先生・コマ・クラスが合わない"
 
 
+def clean_targets(targets):
+    # 時間割の「対象」（例：「文化2」「共通1」）をそろえる
+    #   「看護2（改行）看護編」のように2行目に補足があるものは、1行目だけにする
+    result = []
+    for t in targets:
+        first = t.split("\n")[0].strip()
+        if first and first not in result:
+            result.append(first)
+    return result
+
+
 def catalog_entry(syl=None, tt=None):
     # 「授業を探す」の一覧の1件を作る
     #   シラバスと時間割の両方があるとき：名前・先生・開講区分・学年・単位はシラバス、コマと教室は時間割のものを使う
@@ -117,6 +128,8 @@ def catalog_entry(syl=None, tt=None):
         "grades": grades,
         "credits": credits,
         "remote": remote,
+        # 対象の学科・学年（例：["文化2", "観光2"]）。時間割にしかない情報なので、シラバスだけの科目は []
+        "targets": clean_targets(tt["targets"]) if tt else [],
     }
 
 
