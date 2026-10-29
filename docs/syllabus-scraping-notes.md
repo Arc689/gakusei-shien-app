@@ -2,7 +2,9 @@
 
 シラバスから `data/syllabus-{年度}-{学期}.json` を作る作業（2026-10-10）で、
 調べたこと・決めたこと・気づいたことのまとめです。
-使い方は `README.md` の「シラバスのデータを作る」、型は `docs/syllabus-format.md` を見てください。
+使い方は `docs/data.md` の「シラバスのデータを作る」、型は `docs/syllabus-format.md` を見てください。
+（2026-10-29 追記：README を分けたので、使い方は `docs/data.md` に移った。また `data/syllabus-2026-s2.json` は
+先生のメールアドレスが入っているため、Git の管理から外した。集めた人の PC にだけある）
 
 ## 作ったもの・変えたもの
 
