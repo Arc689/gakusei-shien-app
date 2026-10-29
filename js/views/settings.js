@@ -341,13 +341,16 @@ function createAccountSection() {
     // ログアウトすると、app.js がログイン画面に切り替える
   });
 
-  // プライバシーポリシーへのリンク
+  // 使い方ガイドと、プライバシーポリシーへのリンク
   const privacy = document.createElement("p");
   privacy.className = "settings-link";
+  const helpLink = document.createElement("a");
+  helpLink.href = "help.html";
+  helpLink.textContent = "使い方ガイド";
   const link = document.createElement("a");
   link.href = "privacy.html";
   link.textContent = "プライバシーポリシー";
-  privacy.append(link);
+  privacy.append(helpLink, "　", link);
 
   section.append(title, name, email, logoutButton, privacy);
   return section;

@@ -77,8 +77,18 @@ body {
   color: var(--accent);
 }
 
-.doc-page ul {
+.doc-page ul,
+.doc-page ol {
   padding-left: 1.4em;
+}
+
+.doc-page h3 {
+  margin: 20px 0 4px;
+  font-size: 15px;
+}
+
+.doc-page h3 + p {
+  margin-top: 0;
 }
 
 .doc-date {

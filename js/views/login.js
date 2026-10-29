@@ -37,5 +37,13 @@ export function renderLogin(container) {
   link.textContent = "プライバシーポリシー";
   note.append("ログインすると、", link, "に同意したものとします。");
 
-  container.replaceChildren(title, button, error, note);
+  // はじめての人向けに、使い方ガイドへのリンクも出す（ログインしなくても読める）
+  const help = document.createElement("p");
+  help.className = "login-note";
+  const helpLink = document.createElement("a");
+  helpLink.href = "help.html";
+  helpLink.textContent = "使い方ガイド";
+  help.append("はじめての方は ", helpLink, " をどうぞ");
+
+  container.replaceChildren(title, button, error, note, help);
 }
