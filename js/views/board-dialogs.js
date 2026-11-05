@@ -27,7 +27,7 @@ export const CANNOT_WRITE_TEXT = `書き込めるのは、大学のメール（@
 // 小窓の共通の部品（タイトル・エラー・ボタン）
 function createDialog(titleText) {
   const dialog = document.createElement("dialog");
-  dialog.className = "course-dialog";
+  dialog.className = "course-dialog board-dialog"; // 掲示板の小窓は、書きやすいように PC では広くする
   const form = document.createElement("form");
   const title = document.createElement("h2");
   title.textContent = titleText;

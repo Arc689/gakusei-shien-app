@@ -194,11 +194,19 @@ h4.board-heading { font-size: 15px; }
   cursor: pointer;
 }
 
-.board-checklist input {
+/* 書く小窓のプレビューでは、入力欄の見た目（.field input の横幅いっぱい）がかからないようにする */
+.board-body .board-checklist input {
+  flex: none;
   width: 18px;
   height: 18px;
-  margin-top: 4px;
+  margin: 4px 0 0;
+  padding: 0;
   accent-color: var(--accent);
+}
+
+.board-checklist label span {
+  flex: 1;
+  min-width: 0;
 }
 
 .board-done span {
@@ -1909,6 +1917,12 @@ h4.board-heading { font-size: 15px; }
 
 /* ===== シラバスを見る ===== */
 /* クラスを2つ並べて書くのは、あとに書いてある .course-dialog（横幅480px）より優先させるため */
+/* 掲示板の小窓：書きやすいように、PC では登録画面（480px）より広くする。スマホでは画面いっぱい */
+.course-dialog.board-dialog {
+  max-width: 760px;
+  overflow-y: auto;
+}
+
 .course-dialog.syllabus-dialog {
   max-width: 800px; /* 本文を読みやすいように、PC では登録画面（480px）より広くする。スマホでは画面いっぱい */
   overflow-y: auto; /* 本文が長いので、小窓の中でスクロールする */
