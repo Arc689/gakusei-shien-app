@@ -60,9 +60,10 @@ export const CAMPUS_PUBLIC = true;
 export const CAMPUS_FILE = "data/campus.json";
 
 // キャンパスマップ（大学の地図の画像に、建物の印を置く）を、公開中のアプリにも出すか
-//   false：localhost（自分の PC）で開いたときだけ出す。大学から地図を使う許可が取れるまでは false
-//   true ：どこで開いても出す。true にするときは、firebase.json の ignore から "images/campus/**" も外す
-export const CAMPUS_MAP_PUBLIC = false;
+//   false：localhost（自分の PC）で開いたときだけ出す
+//   true ：どこで開いても出す（false にするときは、firebase.json の ignore に "images/campus/**" も足す）
+// 2026-11-05 に大学から地図を使う許可が取れたので、true にした
+export const CAMPUS_MAP_PUBLIC = true;
 export const CAMPUS_MAP = {
   file: "images/campus/map.jpg",
   width: 1600,

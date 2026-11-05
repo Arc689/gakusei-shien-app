@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>地図の印の位置を直す | 授業支援アプリ（開発用）</title>
+  <!--
+    開発用のページ：キャンパスマップの上の、建物の印の位置を直す
+    ・localhost で開く：http://localhost:8000/tools/map-editor.html （tools/ は公開されない）
+    ・印をドラッグして動かす（または、左の一覧で建物を選んでから地図を押す）
+    ・「位置を書き出す」で map-positions.json をダウンロードし、
+      python tools/build_campus.py --map map-positions.json で data/campus.json に入れる
+  -->
+  <style>
+    /* ブラウザが暗い表示のときも読めるように、背景は白に固定する */
+    :root { color-scheme: light; }
+    body { margin: 0; font-family: system-ui, sans-serif; font-size: 14px; color: #1f2937; background: #fff; }
+    header { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+             padding: 8px 12px; background: #fff; border-bottom: 1px solid #e5e7eb; }
+    header h1 { margin: 0 8px 0 0; font-size: 16px; }
+    button { padding: 6px 12px; border: 1px solid #2563eb; border-radius: 8px; background: #fff; color: #2563eb;
+             font: inherit; cursor: pointer; }
+    button.primary { background: #2563eb; color: #fff; }
+    #status { color: #6b7280; }
+    main { display: flex; gap: 12px; padding: 12px; }
+    #list { flex: 0 0 220px; max-height: calc(100vh - 80px); overflow: auto; margin: 0; padding: 0; list-style: none; }
+    #list li { padding: 6px 8px; border-radius: 6px; cursor: pointer; }
+    #list li.selected { background: #eff4ff; font-weight: bold; }
+    #list li.moved::after { content: "（動かした）"; color: #dc2626; font-size: 12px; }
+    #list li.none { color: #9ca3af; }
+    #map { position: relative; flex: 1; min-width: 600px; align-self: flex-start; touch-action: none; }
+    #map img { display: block; width: 100%; height: auto; user-select: none; -webkit-user-drag: none; }
+    .pin { position: absolute; width: 18px; height: 18px; margin: -9px 0 0 -9px; border: 2px solid #fff; border-radius: 50%;
+           background: #2563eb; box-shadow: 0 0 0 1px rgba(0,0,0,.3); cursor: grab; }
+    .pin.selected { background: #dc2626; width: 24px; height: 24px; margin: -12px 0 0 -12px; z-index: 1; }
+    .pin span { position: absolute; left: 22px; top: -4px; white-space: nowrap; padding: 0 4px; border-radius: 4px;
+                background: rgba(255,255,255,.9); font-size: 12px; pointer-events: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>地図の印の位置を直す</h1>
+    <button type="button" id="export" class="primary">位置を書き出す</button>
+    <button type="button" id="reset">はじめの位置に戻す</button>
+    <span id="status">読み込み中…</span>
+  </header>
+  <main>
+    <ul id="list"></ul>
+    <div id="map"><img src="../images/campus/map.jpg" alt="キャンパスマップ"></div>
+  </main>
+
+  <script>
+    // 印を動かして、位置（地図の左からの %、上からの %）を書き出す
+    (async function () {
+      const status = document.getElementById("status");
+      const map = document.getElementById("map");
+      const list = document.getElementById("list");
+      const data = await (await fetch("../data/campus.json", { cache: "no-store" })).json();
+      const original = Object.fromEntries(data.buildings.map((b) => [b.id, b.map ? { ...b.map } : null]));
+      const positions = Object.fromEntries(data.buildings.map((b) => [b.id, b.map ? { ...b.map } : null]));
+      let selected = null;
+
+      const round = (v) => Math.round(Math.min(100, Math.max(0, v)) * 10) / 10;
+
+      // 地図の上の、指・マウスの位置を % にする
+      function toPercent(event) {
+        const r = map.getBoundingClientRect();
+        return { x: round(((event.clientX - r.left) / r.width) * 100), y: round(((event.clientY - r.top) / r.height) * 100) };
+      }
+
+      function render() {
+        map.querySelectorAll(".pin").forEach((p) => p.remove());
+        list.replaceChildren();
+        for (const b of data.buildings) {
+          const pos = positions[b.id];
+          const li = document.createElement("li");
+          li.textContent = b.name;
+          const moved = JSON.stringify(pos) !== JSON.stringify(original[b.id]);
+          li.className = [b.id === selected ? "selected" : "", moved ? "moved" : "", pos ? "" : "none"].join(" ");
+          li.title = pos ? `${pos.x}%, ${pos.y}%` : "地図に印なし（選んでから地図を押すと置ける）";
+          li.addEventListener("click", () => { selected = b.id; render(); });
+          list.append(li);
+          if (!pos) continue;
+          const pin = document.createElement("div");
+          pin.className = b.id === selected ? "pin selected" : "pin";
+          pin.style.left = `${pos.x}%`;
+          pin.style.top = `${pos.y}%`;
+          const label = document.createElement("span");
+          label.textContent = b.name;
+          pin.append(label);
+          // ドラッグで動かす
+          pin.addEventListener("pointerdown", (event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            selected = b.id;
+            pin.setPointerCapture(event.pointerId);
+            const move = (e) => {
+              positions[b.id] = toPercent(e);
+              pin.style.left = `${positions[b.id].x}%`;
+              pin.style.top = `${positions[b.id].y}%`;
+            };
+            const up = () => {
+              pin.removeEventListener("pointermove", move);
+              pin.removeEventListener("pointerup", up);
+              render();
+            };
+            pin.addEventListener("pointermove", move);
+            pin.addEventListener("pointerup", up);
+          });
+          map.append(pin);
+        }
+        const count = data.buildings.filter((b) => JSON.stringify(positions[b.id]) !== JSON.stringify(original[b.id])).length;
+        status.textContent = `動かした建物：${count}`;
+      }
+
+      // 建物を選んでから地図を押すと、そこへ動かす（印のない建物にも置ける）
+      map.addEventListener("pointerdown", (event) => {
+        if (!selected || event.target.closest(".pin")) return;
+        positions[selected] = toPercent(event);
+        render();
+      });
+
+      document.getElementById("reset").addEventListener("click", () => {
+        if (!confirm("動かした位置をすべて、はじめの位置に戻しますか？")) return;
+        for (const id of Object.keys(positions)) positions[id] = original[id] ? { ...original[id] } : null;
+        render();
+      });
+
+      // 位置のファイル（map-positions.json）をダウンロードする
+      document.getElementById("export").addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify(positions, null, 2) + "\n"], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "map-positions.json";
+        a.click();
+        URL.revokeObjectURL(a.href);
+      });
+
+      render();
+    })().catch((e) => {
+      document.getElementById("status").textContent = `読み込めませんでした：${e.message}（localhost で開いてください）`;
+    });
+  </script>
+</body>
+</html>

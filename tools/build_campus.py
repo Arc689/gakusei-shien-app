@@ -1,7 +1,10 @@
-# メンバーが調べた窓口の一覧（CSV）から、data/campus.json の「窓口」（offices）を作り直すプログラム
+# メンバーが調べたデータから、data/campus.json を作り直すプログラム
+#   ・窓口の一覧（CSV）から「窓口」（offices）を作り直す
+#   ・地図の印の位置のファイルから、建物の「map」を直す
 #
 # 使い方：
-#   python tools/build_campus.py --offices data/src/campus-offices.csv
+#   python tools/build_campus.py --offices data/src/campus-offices.csv   … 窓口を作り直す
+#   python tools/build_campus.py --map map-positions.json               … 地図の印の位置を直す（tools/map-editor.html で書き出したもの）
 #
 # CSV の列（1行目の見出し。順番は変えてもよい。型は docs/campus-format.md の「窓口の CSV」）：
 #   窓口ID, 窓口名（正式名称）, 略称・通称, 区分, 場所, 電話, 受付時間（公式記載）, できること（概要）, メモ
@@ -131,17 +134,10 @@ def to_office(row, buildings):
     return office
 
 
-def main():
-    parser = argparse.ArgumentParser(description="窓口の CSV から data/campus.json の窓口を作り直す")
-    parser.add_argument("--offices", required=True, help="窓口の CSV（例：data/src/campus-offices.csv）")
-    args = parser.parse_args()
-    sys.stdout.reconfigure(encoding="utf-8")
-
-    with open(CAMPUS_FILE, encoding="utf-8") as f:
-        data = json.load(f)
-
+def update_offices(data, path):
+    # 窓口の CSV から、窓口（offices）を作り直す
     offices, skipped = [], []
-    for row in read_rows(args.offices):
+    for row in read_rows(path):
         if HIDE_MARK in row["memo"]:
             skipped.append(f"{row['id']} {row['fullName']}")
             continue
@@ -152,6 +148,54 @@ def main():
 
     keep = [o for o in data["offices"] if not re.fullmatch(r"w\d+", o["id"])]
     data["offices"] = offices + keep
+
+    print(f"窓口：{len(offices)}件（CSV から）＋ {len(keep)}件（そのまま残した）")
+    for o in offices:
+        building = next((b["name"] for b in data["buildings"] if b["id"] == o["building"]), "建物は決めていない")
+        mark = "確かめた" if o["verified"] else "確認中"
+        print(f"  {o['id']} {o['name']}｜{building} {o['place']}｜{o['phone'] or '電話なし'}｜{mark}")
+    if skipped:
+        print("入れなかった（【アプリに出さない】）：" + "、".join(skipped))
+
+
+def update_map(data, path):
+    # tools/map-editor.html で書き出した位置のファイル（{ 建物の id: { x, y } か null }）を、建物の map に入れる
+    with open(path, encoding="utf-8") as f:
+        positions = json.load(f)
+    by_id = {b["id"]: b for b in data["buildings"]}
+    changed = []
+    for bid, pos in positions.items():
+        b = by_id.get(bid)
+        if b is None:
+            print(f"！ 建物 {bid} がないので入れませんでした")
+            continue
+        value = None if pos is None else {"x": round(float(pos["x"]), 1), "y": round(float(pos["y"]), 1)}
+        if value is not None and not (0 <= value["x"] <= 100 and 0 <= value["y"] <= 100):
+            print(f"！ {b['name']} の位置が地図の外なので入れませんでした：{value}")
+            continue
+        if b.get("map") != value:
+            changed.append(f"{b['name']}：{b.get('map')} → {value}")
+            b["map"] = value
+    print(f"地図の位置：{len(changed)}件を直した")
+    for c in changed:
+        print("  " + c)
+
+
+def main():
+    parser = argparse.ArgumentParser(description="調べたデータから data/campus.json を作り直す")
+    parser.add_argument("--offices", help="窓口の CSV（例：data/src/campus-offices.csv）")
+    parser.add_argument("--map", help="地図の位置のファイル（tools/map-editor.html で書き出した map-positions.json）")
+    args = parser.parse_args()
+    sys.stdout.reconfigure(encoding="utf-8")
+    if not args.offices and not args.map:
+        parser.error("--offices か --map のどちらかを指定してください")
+
+    with open(CAMPUS_FILE, encoding="utf-8") as f:
+        data = json.load(f)
+    if args.offices:
+        update_offices(data, args.offices)
+    if args.map:
+        update_map(data, args.map)
     data["updatedAt"] = datetime.date.today().isoformat()
 
     # 確かめること：こんなときは のリンク先の窓口があるか
@@ -166,13 +210,6 @@ def main():
         json.dump(data, f, ensure_ascii=False, indent=2)
         f.write("\n")
 
-    print(f"窓口：{len(offices)}件（CSV から）＋ {len(keep)}件（そのまま残した）")
-    for o in offices:
-        building = next((b["name"] for b in data["buildings"] if b["id"] == o["building"]), "建物は決めていない")
-        mark = "確かめた" if o["verified"] else "確認中"
-        print(f"  {o['id']} {o['name']}｜{building} {o['place']}｜{o['phone'] or '電話なし'}｜{mark}")
-    if skipped:
-        print("入れなかった（【アプリに出さない】）：" + "、".join(skipped))
     for p in problems:
         print("！ " + p)
     print("確かめること：" + ("なし" if not problems else f"{len(problems)}件（上の ！）"))

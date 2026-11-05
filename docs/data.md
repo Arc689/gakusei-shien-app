@@ -142,4 +142,12 @@ python tools/build_catalog.py data/syllabus-2026-s2.json data/timetable-2026-s2.
   ```
 
   実行すると、窓口ごとの建物・電話・確認中かどうかの一覧と、「こんなときは」のリンク先がなくなっていないかが表示される
+- **地図の印の位置**は、ローカルサーバーを動かして http://localhost:8000/tools/map-editor.html を開き、印をドラッグして直す。
+  「位置を書き出す」でダウンロードされた `map-positions.json` を、次のように入れる
+
+  ```
+  python tools/build_campus.py --map map-positions.json
+  ```
+- **地図の画像**（`images/campus/map.jpg`）は、大学のキャンパスマップの PDF の中の画像を取り出したもの。
+  大学が新しい地図を出したら差し替え、印の位置も見直す
 今は仮のデータ（`"draft": true`、すべて確認中）で、メンバーが `調べもの/` の Excel で確かめた内容から作り直す予定です。

@@ -1,7 +1,7 @@
 // キャンパスマップ（大学の地図の画像の上に、建物の印を置く）
 //   ・キャンパスのトップ：すべての建物の印。押すと、その建物のページへ
 //   ・建物のページ：その建物の印だけを目立たせる
-//   地図の画像は大学のもの（images/campus/map.jpg）。使う許可が取れるまでは localhost でだけ出す（mapEnabled）
+//   地図の画像は大学のもの（images/campus/map.jpg。2026-11-05 に大学から使う許可を得た）
 //   建物の位置は campus.json の buildings[].map（左からの %、上からの %）
 import { CAMPUS_MAP } from "../constants.js";
 import { campusHref } from "./campus-parts.js";

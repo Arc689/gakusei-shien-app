@@ -19,7 +19,6 @@
       "調べもの/**",
       "data/syllabus-*.json",
       "data/src/**",
-      "images/campus/**",
       "data/timetable-*.json",
       "data/syllabus.example.json",
       "js/firebase-config.example.js"
