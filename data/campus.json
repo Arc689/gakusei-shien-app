@@ -40,7 +40,7 @@
       "id": "main",
       "name": "本館",
       "aliases": [],
-      "description": "",
+      "description": "2階に学生食堂がある",
       "lat": null,
       "lng": null,
       "map": {
@@ -201,17 +201,20 @@
       "checkedAt": ""
     },
     {
-      "id": "cafeteria",
-      "name": "学生食堂・売店",
+      "id": "store",
+      "name": "売店",
       "aliases": [],
-      "description": "",
+      "description": "附属図書館の下、第2講義棟の左",
       "lat": null,
       "lng": null,
-      "map": null,
+      "map": {
+        "x": 80.9,
+        "y": 55.8
+      },
       "entrance": "",
-      "verified": false,
-      "source": "キャンパスマップ（https://www.meio-u.ac.jp/campus/map/）の建物名から作った下書き",
-      "checkedAt": ""
+      "verified": true,
+      "source": "メンバーが大学で確かめた（地図の印の位置は、説明から置いたもの）",
+      "checkedAt": "2026-11-05"
     },
     {
       "id": "gym1",
@@ -2078,16 +2081,20 @@
       "interests": [
         "life"
       ],
-      "answer": "（確認中）学生食堂・売店",
+      "answer": "学生食堂は本館の2階、売店は附属図書館の下（第2講義棟の左）",
       "links": [
         {
           "type": "building",
-          "id": "cafeteria"
+          "id": "main"
+        },
+        {
+          "type": "building",
+          "id": "store"
         }
       ],
-      "verified": false,
-      "source": "",
-      "checkedAt": ""
+      "verified": true,
+      "source": "メンバーが大学で確かめた",
+      "checkedAt": "2026-11-05"
     },
     {
       "id": "abroad",
