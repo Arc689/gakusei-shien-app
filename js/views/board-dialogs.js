@@ -1,7 +1,7 @@
 // 掲示板の小窓（書く・直す、利用のルールへの同意、通報）
 import { BOARD_TYPES, BOARD_LIMITS, BOARD_STUDENT_DOMAIN } from "../constants.js";
 import { state } from "../state.js";
-import { saveSettings, savePost, reportItem, dataErrorMessage } from "../db.js";
+import { saveSettings, savePost, saveReply, reportItem, dataErrorMessage } from "../db.js";
 import { createField, createTextInput, createTextArea, createButton } from "./form-parts.js";
 import { createFormatEditor } from "./board-format.js";
 
@@ -135,6 +135,47 @@ export function openPostDialog(post, onSaved) {
       const id = await savePost(post?.id ?? null, input, { uid: state.user.uid, name: state.settings.nickname });
       dialog.close();
       onSaved(id);
+    } catch (e) {
+      error.textContent = boardErrorMessage(e);
+      save.disabled = false;
+    }
+  });
+  document.body.append(dialog);
+  dialog.showModal();
+}
+
+// 回答・コメントを直す小窓。onSaved()：保存したあとに呼ぶ
+//   直すと「（編集済み）」と出る
+export function openReplyDialog(reply, onSaved) {
+  const { dialog, form, error } = createDialog("回答・コメントを直す");
+  const input = createTextArea(reply.body, BOARD_LIMITS.reply);
+  input.rows = 6;
+  input.setAttribute("aria-label", "回答・コメント");
+  const field = document.createElement("div");
+  field.className = "field";
+  const label = document.createElement("span");
+  label.textContent = `回答・コメント（${BOARD_LIMITS.reply}文字まで）`;
+  field.append(label, createFormatEditor(input));
+  const cancel = createButton("キャンセル", "btn btn-outline");
+  const save = createButton("保存", "btn btn-primary");
+  save.type = "submit";
+  const buttons = document.createElement("div");
+  buttons.className = "dialog-buttons";
+  buttons.append(cancel, save);
+  form.append(field, error, buttons);
+  cancel.addEventListener("click", () => dialog.close());
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const body = input.value.trim();
+    if (!body) {
+      error.textContent = "回答・コメントを入れてください。";
+      return;
+    }
+    save.disabled = true;
+    try {
+      await saveReply(reply.id, reply.postId, body, null);
+      dialog.close();
+      onSaved();
     } catch (e) {
       error.textContent = boardErrorMessage(e);
       save.disabled = false;

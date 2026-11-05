@@ -254,6 +254,33 @@ h4.board-heading { font-size: 15px; }
   margin: 4px 0 12px;
 }
 
+/* 一覧の上の、探す言葉・並べ方・自分の書き込みだけ */
+.board-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 4px;
+}
+
+.board-tools .search-keyword {
+  flex: 1 1 200px;
+  margin: 0;
+}
+
+.board-tools select {
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+}
+
+.board-tools .search-grade {
+  margin: 0;
+}
+
 .board-liked {
   border-color: var(--accent);
   background: var(--accent-light);

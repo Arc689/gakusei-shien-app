@@ -11,11 +11,15 @@ import {
 import { createButton, createTextArea } from "./form-parts.js";
 import { renderFormatted, createFormatEditor } from "./board-format.js";
 import {
-  canWriteBoard, CANNOT_WRITE_TEXT, ensureRulesAgreed, openPostDialog, openReportDialog, boardErrorMessage,
+  canWriteBoard, CANNOT_WRITE_TEXT, ensureRulesAgreed, openPostDialog, openReplyDialog, openReportDialog, boardErrorMessage,
 } from "./board-dialogs.js";
+import { normalizeText } from "../campus-data.js";
 
-// 絞り込みの種類（"all" ＝すべて）。ほかのタブに移っても、そのままにする
-let typeFilter = "all";
+// 一覧の絞り込み・探す言葉・並べ方（ほかのタブに移っても、そのままにする）
+let typeFilter = "all";   // 種類（"all" ＝すべて）
+let keyword = "";         // 探す言葉（題名と本文から）
+let sortBy = "new";       // "new"：新しい順、"like"：役に立った順
+let onlyMine = false;     // 自分の書き込みだけ
 
 const TYPE_LABEL = Object.fromEntries(BOARD_TYPES.map((t) => [t.id, t.label]));
 
@@ -82,10 +86,52 @@ async function renderList(container) {
   }
   container.append(bar);
 
-  const shown = posts.filter((p) => canSee(p) && (typeFilter === "all" || p.type === typeFilter));
+  // 探す言葉・並べ方・自分の書き込みだけ
+  const tools = document.createElement("div");
+  tools.className = "board-tools";
+  const search = document.createElement("input");
+  search.type = "search";
+  search.className = "search-keyword";
+  search.placeholder = "題名・本文から探す";
+  search.setAttribute("aria-label", "掲示板を探す");
+  search.value = keyword;
+  const sort = document.createElement("select");
+  sort.setAttribute("aria-label", "並べ方");
+  sort.append(new Option("新しい順", "new", false, sortBy === "new"), new Option("役に立った順", "like", false, sortBy === "like"));
+  const mineLabel = document.createElement("label");
+  mineLabel.className = "search-grade";
+  const mineCheck = document.createElement("input");
+  mineCheck.type = "checkbox";
+  mineCheck.checked = onlyMine;
+  mineLabel.append(mineCheck, "自分の書き込みだけ");
+  tools.append(search, sort, mineLabel);
+  container.append(tools);
+
+  // 一覧（言葉を入れるたびに、ここだけ描き直す。入力欄から指が離れないように）
+  const results = document.createElement("div");
+  container.append(results);
+  const update = () => {
+    keyword = search.value;
+    sortBy = sort.value;
+    onlyMine = mineCheck.checked;
+    results.replaceChildren(createPostList(posts));
+  };
+  search.addEventListener("input", update);
+  sort.addEventListener("change", update);
+  mineCheck.addEventListener("change", update);
+  update();
+}
+
+// 絞り込み・探す言葉・並べ方に合う書き込みの一覧
+function createPostList(posts) {
+  const words = keyword.split(/\s+/).map(normalizeText).filter((w) => w !== "");
+  const shown = posts
+    .filter((p) => canSee(p) && (typeFilter === "all" || p.type === typeFilter))
+    .filter((p) => !onlyMine || p.authorUid === state.user.uid)
+    .filter((p) => words.every((w) => normalizeText(`${p.title} ${p.body} ${p.authorName}`).includes(w)))
+    .sort((a, b) => (sortBy === "like" ? b.likeCount - a.likeCount : 0) || (b.createdAt ?? 0) - (a.createdAt ?? 0));
   if (shown.length === 0) {
-    container.append(note("まだ書き込みはありません。"));
-    return;
+    return note(posts.length === 0 ? "まだ書き込みはありません。" : "条件に合う書き込みはありません。");
   }
   const list = document.createElement("ul");
   list.className = "board-list";
@@ -109,7 +155,7 @@ async function renderList(container) {
     li.append(a);
     list.append(li);
   }
-  container.append(list);
+  return list;
 }
 
 // ===== 詳しいページ =====
@@ -232,9 +278,9 @@ async function actions(kind, item, mine, rerender, onDeleted) {
     }
   });
   bar.append(like);
-  if (mine && kind === "post") {
+  if (mine) {
     const edit = createButton("直す", "btn-small");
-    edit.addEventListener("click", () => openPostDialog(item, rerender));
+    edit.addEventListener("click", () => (kind === "post" ? openPostDialog(item, rerender) : openReplyDialog(item, rerender)));
     bar.append(edit);
   }
   if (mine || state.isAdmin) {
