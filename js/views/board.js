@@ -6,6 +6,7 @@ import { BOARD_TYPES, BOARD_LIMITS, BOARD_HIDE_REPORTS } from "../constants.js";
 import { state } from "../state.js";
 import {
   loadPosts, loadPost, deletePost, loadReplies, saveReply, deleteReply, hasReported, setHidden, loadReports,
+  setLike, hasLiked, setSolved,
 } from "../db.js";
 import { createButton, createTextArea } from "./form-parts.js";
 import { renderFormatted, createFormatEditor } from "./board-format.js";
@@ -98,7 +99,12 @@ async function renderList(container) {
     name.append(typeBadge(p.type), p.title);
     const meta = document.createElement("span");
     meta.className = "board-meta";
-    meta.textContent = [p.authorName, dateText(p.createdAt), hiddenText(p)].filter((s) => s).join("・");
+    meta.textContent = [
+      p.authorName, dateText(p.createdAt),
+      p.likeCount > 0 ? `役に立った ${p.likeCount}` : "",
+      p.type === "question" && p.solvedReplyId ? "✔ 解決済み" : "",
+      hiddenText(p),
+    ].filter((s) => s).join("・");
     a.append(name, meta);
     li.append(a);
     list.append(li);
@@ -139,14 +145,37 @@ async function renderDetail(container, id) {
   const visible = replies.filter(canSee);
   h3.textContent = `回答・コメント（${visible.length}）`;
   section.append(h3);
+  // 解決にした回答を、いちばん上に出す
+  visible.sort((a, b) => (b.id === post.solvedReplyId) - (a.id === post.solvedReplyId));
   for (const r of visible) {
     const div = document.createElement("div");
-    div.className = "board-reply";
+    const solved = r.id === post.solvedReplyId;
+    div.className = solved ? "board-reply is-solved" : "board-reply";
+    if (solved) {
+      const mark = document.createElement("p");
+      mark.className = "board-solved";
+      mark.textContent = "✔ 質問した人が「解決」にした回答";
+      div.append(mark);
+    }
     const rmeta = document.createElement("p");
     rmeta.className = "board-meta";
     rmeta.textContent = [r.authorName, dateText(r.createdAt) + editedText(r), hiddenText(r)].filter((s) => s).join("・");
     const rbody = renderFormatted(r.body, `${state.user.uid}:reply:${r.id}`);
-    div.append(rmeta, rbody, await actions("reply", r, r.authorUid === state.user.uid, rerender, rerender));
+    const bar = await actions("reply", r, r.authorUid === state.user.uid, rerender, rerender);
+    // 質問を書いた人：この回答を「解決」にする・やめる
+    if (mine && post.type === "question") {
+      const solve = createButton(solved ? "解決をやめる" : "✔ 解決にする", "btn-small");
+      solve.addEventListener("click", async () => {
+        try {
+          await setSolved(post.id, solved ? "" : r.id);
+          rerender();
+        } catch (e) {
+          alert(boardErrorMessage(e));
+        }
+      });
+      bar.prepend(solve);
+    }
+    div.append(rmeta, rbody, bar);
     section.append(div);
   }
 
@@ -186,6 +215,23 @@ async function renderDetail(container, id) {
 async function actions(kind, item, mine, rerender, onDeleted) {
   const bar = document.createElement("div");
   bar.className = "board-actions";
+  // 役に立った（自分の書き込みには押せない。数はだれにでも見える）
+  const liked = mine ? false : await hasLiked(kind, item.id, state.user.uid);
+  const like = createButton(`👍 役に立った ${item.likeCount}`, liked ? "btn-small board-liked" : "btn-small");
+  like.setAttribute("aria-pressed", String(liked));
+  like.disabled = mine;
+  if (mine) like.title = "自分の書き込みには押せません";
+  like.addEventListener("click", async () => {
+    like.disabled = true;
+    try {
+      await setLike(kind, item.id, state.user.uid, !liked);
+      rerender();
+    } catch (e) {
+      alert(boardErrorMessage(e));
+      like.disabled = false;
+    }
+  });
+  bar.append(like);
   if (mine && kind === "post") {
     const edit = createButton("直す", "btn-small");
     edit.addEventListener("click", () => openPostDialog(item, rerender));

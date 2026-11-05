@@ -372,7 +372,9 @@ export async function deleteGrade(uid, id) {
 //   posts/{自動ID}   … 書き込み：type, title, body, authorUid, authorName（ニックネーム）, hidden, reportCount, createdAt, updatedAt
 //   replies/{自動ID} … 回答・コメント：postId, body, authorUid, authorName, hidden, reportCount, createdAt, updatedAt
 //   reports/{kind_targetId_uid} … 通報（1人1回）：kind（post / reply）, targetId, postId（どの書き込みのページか）, reporterUid, reason, createdAt。読めるのは管理者と本人
+//   likes/{kind_targetId_uid} … 「役に立った」（1人1回）：kind, targetId, likerUid, createdAt。読めるのは本人だけ
 //   meta/admin       … 管理者だけが読める場所（読めたら管理者）
+//   書き込みの likeCount（役に立ったの数）・solvedReplyId（解決にした回答）は、前の書き込みにはないことがある
 
 // 管理者か（管理者だけが読める場所を読めるかどうかで見分ける。管理者のメールアドレスはアプリに書かない）
 export async function checkAdmin() {
@@ -389,14 +391,16 @@ function pickPost(d) {
   const x = d.data();
   return {
     id: d.id, type: x.type, title: x.title, body: x.body, authorUid: x.authorUid, authorName: x.authorName,
-    hidden: x.hidden, reportCount: x.reportCount, createdAt: x.createdAt?.toDate?.() ?? null, updatedAt: x.updatedAt?.toDate?.() ?? null,
+    hidden: x.hidden, reportCount: x.reportCount, likeCount: x.likeCount ?? 0, solvedReplyId: x.solvedReplyId ?? "",
+    createdAt: x.createdAt?.toDate?.() ?? null, updatedAt: x.updatedAt?.toDate?.() ?? null,
   };
 }
 function pickReply(d) {
   const x = d.data();
   return {
     id: d.id, postId: x.postId, body: x.body, authorUid: x.authorUid, authorName: x.authorName,
-    hidden: x.hidden, reportCount: x.reportCount, createdAt: x.createdAt?.toDate?.() ?? null, updatedAt: x.updatedAt?.toDate?.() ?? null,
+    hidden: x.hidden, reportCount: x.reportCount, likeCount: x.likeCount ?? 0,
+    createdAt: x.createdAt?.toDate?.() ?? null, updatedAt: x.updatedAt?.toDate?.() ?? null,
   };
 }
 
@@ -419,7 +423,7 @@ export async function savePost(id, { type, title, body }, author) {
     const ref = doc(collection(db, "posts"));
     await setDoc(ref, {
       type, title, body, authorUid: author.uid, authorName: author.name,
-      hidden: false, reportCount: 0, createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
+      hidden: false, reportCount: 0, likeCount: 0, solvedReplyId: "", createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
     });
     return ref.id;
   }
@@ -450,7 +454,7 @@ export async function saveReply(id, postId, body, author) {
     const ref = doc(collection(db, "replies"));
     await setDoc(ref, {
       postId, body, authorUid: author.uid, authorName: author.name,
-      hidden: false, reportCount: 0, createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
+      hidden: false, reportCount: 0, likeCount: 0, createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
     });
     return ref.id;
   }
@@ -485,6 +489,32 @@ export async function hasReported(kind, targetId, uid) {
   }
 }
 
+// 「役に立った」を押す（on：true）・やめる（false）。記録と数を同時に変える（ルールで確かめている）
+export async function setLike(kind, targetId, uid, on) {
+  assertOnline();
+  const batch = writeBatch(db);
+  const ref = doc(db, "likes", `${kind}_${targetId}_${uid}`);
+  if (on) batch.set(ref, { kind, targetId, likerUid: uid, createdAt: serverTimestamp() });
+  else batch.delete(ref);
+  batch.update(doc(db, kind === "post" ? "posts" : "replies", targetId), { likeCount: increment(on ? 1 : -1) });
+  await batch.commit();
+}
+
+// 自分が「役に立った」を押したか
+export async function hasLiked(kind, targetId, uid) {
+  try {
+    return (await getDoc(doc(db, "likes", `${kind}_${targetId}_${uid}`))).exists();
+  } catch {
+    return false;
+  }
+}
+
+// 質問を書いた人：解決にした回答を決める（replyId）・やめる（""）
+export async function setSolved(postId, replyId) {
+  assertOnline();
+  await updateDoc(doc(db, "posts", postId), { solvedReplyId: replyId });
+}
+
 // 管理者：隠す・戻す
 export async function setHidden(kind, id, hidden) {
   assertOnline();
@@ -499,7 +529,7 @@ export async function loadReports() {
 
 // ===== 自分のデータを全部消す =====
 
-// その人のデータを全部消す（設定、全学期の時間割と集中講義、課題、成績、掲示板の書き込み・回答・通報）
+// その人のデータを全部消す（設定、全学期の時間割と集中講義、課題、成績、掲示板の書き込み・回答・通報・役に立った）
 // Firestore には、ブラウザから「どんな学期のフォルダがあるか」を調べる機能がないので、
 // 決まっている8つの学期（TERMS）を1つずつ見て消す
 export async function deleteAllUserData(uid) {
@@ -525,6 +555,8 @@ export async function deleteAllUserData(uid) {
   refs.push(...myReplies.docs.map((d) => d.ref).filter((r) => !refs.some((x) => x.path === r.path)));
   const myReports = await getDocs(query(collection(db, "reports"), where("reporterUid", "==", uid)));
   refs.push(...myReports.docs.map((d) => d.ref));
+  const myLikes = await getDocs(query(collection(db, "likes"), where("likerUid", "==", uid)));
+  refs.push(...myLikes.docs.map((d) => d.ref));
   refs.push(userDocRef(uid)); // 最後に設定
 
   // まとめて消す（1回にまとめられるのは500件までなので、分けて送る）

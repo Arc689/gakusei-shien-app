@@ -226,8 +226,11 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('boardRulesAgreed', false) == true;
     }
 
+    // likeCount（役に立ったの数）・solvedReplyId（解決にした回答）は、あってもなくてもよい（前に書いた書き込みにはないため）
     function isValidPost(data) {
-      return data.keys().hasOnly(['type', 'title', 'body', 'authorUid', 'authorName', 'hidden', 'reportCount', 'createdAt', 'updatedAt'])
+      return data.keys().hasOnly(['type', 'title', 'body', 'authorUid', 'authorName', 'hidden', 'reportCount', 'likeCount', 'solvedReplyId', 'createdAt', 'updatedAt'])
+        && (!('likeCount' in data) || (data.likeCount is int && data.likeCount >= 0))
+        && (!('solvedReplyId' in data) || isShortString(data.solvedReplyId, 100))
         && data.keys().hasAll(['type', 'title', 'body', 'authorUid', 'authorName', 'hidden', 'reportCount', 'createdAt', 'updatedAt'])
         && data.type in ['question', 'tip', 'tutorial', 'notice']
         && isShortString(data.title, 60) && data.title.size() >= 1
@@ -238,7 +241,8 @@ service cloud.firestore {
     }
 
     function isValidReply(data) {
-      return data.keys().hasOnly(['postId', 'body', 'authorUid', 'authorName', 'hidden', 'reportCount', 'createdAt', 'updatedAt'])
+      return data.keys().hasOnly(['postId', 'body', 'authorUid', 'authorName', 'hidden', 'reportCount', 'likeCount', 'createdAt', 'updatedAt'])
+        && (!('likeCount' in data) || (data.likeCount is int && data.likeCount >= 0))
         && data.keys().hasAll(['postId', 'body', 'authorUid', 'authorName', 'hidden', 'reportCount', 'createdAt', 'updatedAt'])
         && data.postId is string
         && isShortString(data.body, 1000) && data.body.size() >= 1
@@ -255,6 +259,15 @@ service cloud.firestore {
         && existsAfter(/databases/$(database)/documents/reports/$(kind + '_' + id + '_' + request.auth.uid));
     }
 
+    // 「役に立った」で、数を「ちょうど1つ」増やす・減らすか（自分の「役に立った」の記録を、同時に作る・消すときだけ）
+    function isLikeChange(kind, id) {
+      let path = /databases/$(database)/documents/likes/$(kind + '_' + id + '_' + request.auth.uid);
+      let before = resource.data.get('likeCount', 0);
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likeCount'])
+        && ((request.resource.data.likeCount == before + 1 && !exists(path) && existsAfter(path))
+          || (request.resource.data.likeCount == before - 1 && exists(path) && !existsAfter(path)));
+    }
+
     // meta/admin：管理者だけが読める（アプリは、これを読めるかで管理者かを見分ける）
     match /meta/admin {
       allow read: if isAdmin();
@@ -268,6 +281,8 @@ service cloud.firestore {
         && request.resource.data.authorUid == request.auth.uid
         && request.resource.data.hidden == false
         && request.resource.data.reportCount == 0
+        && request.resource.data.get('likeCount', 0) == 0
+        && request.resource.data.get('solvedReplyId', '') == ''
         && request.resource.data.createdAt == request.time
         && request.resource.data.updatedAt == request.time;
       allow update: if
@@ -279,8 +294,15 @@ service cloud.firestore {
         // 管理者：隠す・戻す
         || (isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['hidden'])
           && request.resource.data.hidden is bool)
+        // 書いた本人：解決にした回答を決める・やめる（その書き込みへの回答だけ）
+        || (signedIn() && resource.data.authorUid == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['solvedReplyId'])
+          && (request.resource.data.solvedReplyId == ''
+            || get(/databases/$(database)/documents/replies/$(request.resource.data.solvedReplyId)).data.postId == postId))
         // 通報した人：通報の数を1つ増やす
-        || (signedIn() && isReportIncrement('post', postId));
+        || (signedIn() && isReportIncrement('post', postId))
+        // 「役に立った」を押した人・やめた人：数を1つ増やす・減らす
+        || (signedIn() && isLikeChange('post', postId));
       allow delete: if signedIn() && (resource.data.authorUid == request.auth.uid || isAdmin());
     }
 
@@ -293,6 +315,7 @@ service cloud.firestore {
         && request.resource.data.authorUid == request.auth.uid
         && request.resource.data.hidden == false
         && request.resource.data.reportCount == 0
+        && request.resource.data.get('likeCount', 0) == 0
         && request.resource.data.createdAt == request.time
         && request.resource.data.updatedAt == request.time;
       allow update: if
@@ -302,11 +325,26 @@ service cloud.firestore {
           && request.resource.data.updatedAt == request.time)
         || (isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['hidden'])
           && request.resource.data.hidden is bool)
-        || (signedIn() && isReportIncrement('reply', replyId));
+        || (signedIn() && isReportIncrement('reply', replyId))
+        || (signedIn() && isLikeChange('reply', replyId));
       // 消せる人：書いた本人・その書き込みを書いた人（書き込みを消すとき）・管理者
       allow delete: if signedIn() && (resource.data.authorUid == request.auth.uid || isAdmin()
         || !exists(/databases/$(database)/documents/posts/$(resource.data.postId))
         || get(/databases/$(database)/documents/posts/$(resource.data.postId)).data.authorUid == request.auth.uid);
+    }
+
+    // likes/{likeId}：「役に立った」（1人1回。ID は「種類_書き込みのID_押した人の uid」）
+    match /likes/{likeId} {
+      allow read: if signedIn() && resource.data.likerUid == request.auth.uid;
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['kind', 'targetId', 'likerUid', 'createdAt'])
+        && request.resource.data.keys().hasAll(['kind', 'targetId', 'likerUid', 'createdAt'])
+        && request.resource.data.kind in ['post', 'reply']
+        && request.resource.data.targetId is string
+        && request.resource.data.likerUid == request.auth.uid
+        && likeId == request.resource.data.kind + '_' + request.resource.data.targetId + '_' + request.auth.uid
+        && request.resource.data.createdAt == request.time;
+      allow delete: if signedIn() && resource.data.likerUid == request.auth.uid;
     }
 
     // reports/{reportId}：通報（1人1回。ID は「種類_書き込みのID_通報した人の uid」）

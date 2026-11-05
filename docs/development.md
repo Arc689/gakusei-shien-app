@@ -124,9 +124,10 @@
 | `users/{uid}/terms/{学期}/courses/{曜日-時限}` | 科目：`name`, `day`（0=日〜6=土）, `period`（1〜7）, `room`, `teacher`, `memo`, `syllabusId`（授業コード）, `items`（持ち物。1行に1つ。同じ科目名のコマでそろえる）, `attendance`（出席の記録。`{ "2026-10-22": "present" }` の形。present 出席／absent 欠席／late 遅刻／excused 公欠）, `absenceLimit`（欠席の上限。自分で入れる回数か null）, `createdAt`, `updatedAt` |
 | `users/{uid}/terms/{学期}/intensives/{自動ID}` | 集中講義：`name`, `schedule`（日程。自由に書ける）, `room`, `teacher`, `memo`, `syllabusId`, `createdAt`, `updatedAt` |
 | `users/{uid}/grades/{自動ID}` | 成績・単位のメモ（学期に関係なく1つのリスト。1つの授業が1件）：`termId`（学期の ID か `other`）, `name`, `credits`（0〜20）, `status`（taking 履修中・earned 取得・failed 不可）, `gradeNote`（評価のメモ。10文字まで）, `syllabusId`, `createdAt`, `updatedAt` |
-| `posts/{自動ID}` | 掲示板の書き込み（**ログインした人みんなが読める**）：`type`（question・tip・tutorial・notice）, `title`（60文字まで）, `body`（2000文字まで）, `authorUid`, `authorName`（ニックネーム）, `hidden`（管理者が隠した）, `reportCount`（通報の数。3以上で隠れる）, `createdAt`, `updatedAt` |
+| `posts/{自動ID}` | 掲示板の書き込み（**ログインした人みんなが読める**）：`type`（question・tip・tutorial・notice）, `title`（60文字まで）, `body`（2000文字まで）, `authorUid`, `authorName`（ニックネーム）, `hidden`（管理者が隠した）, `reportCount`（通報の数。3以上で隠れる）, `likeCount`（役に立ったの数）, `solvedReplyId`（質問を書いた人が「解決」にした回答。なしは ""）, `createdAt`, `updatedAt`。`likeCount`・`solvedReplyId` は前の書き込みにはないことがある |
 | `replies/{自動ID}` | 掲示板の回答・コメント：`postId`, `body`（1000文字まで）, `authorUid`, `authorName`, `hidden`, `reportCount`, `createdAt`, `updatedAt` |
 | `reports/{kind_targetId_uid}` | 通報（1人1回）：`kind`（post・reply）, `targetId`, `postId`, `reporterUid`, `reason`（200文字まで）, `createdAt`。読めるのは管理者と本人 |
+| `likes/{kind_targetId_uid}` | 「役に立った」（1人1回）：`kind`, `targetId`, `likerUid`, `createdAt`。読めるのは本人だけ。書き込み・回答の `likeCount` と同時に増やす・減らす |
 | `meta/admin` | 管理者だけが読める場所（アプリは、ここを読めるかで管理者かを見分ける。中身はなくてよい） |
 | `users/{uid}/assignments/{自動ID}` | 締切（学期に関係なく1つのリスト）：`title`, `courseName`（科目名のコピー）, `courseRef`（例：`y1-s2/courses/2-1`）, `dueDate`（`YYYY-MM-DD`）, `dueTime`（`HH:MM`）, `memo`, `done`, `kind`（種類：task・exam・procedure・job・other。ないものは task）, `createdAt`, `updatedAt` |
 

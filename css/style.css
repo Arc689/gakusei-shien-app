@@ -254,6 +254,26 @@ h4.board-heading { font-size: 15px; }
   margin: 4px 0 12px;
 }
 
+.board-liked {
+  border-color: var(--accent);
+  background: var(--accent-light);
+  font-weight: bold;
+}
+
+.board-reply.is-solved {
+  margin: 4px 0;
+  padding: 4px 8px;
+  border: 2px solid #18794e;
+  border-radius: 8px;
+}
+
+.board-solved {
+  margin: 4px 0 0;
+  color: #18794e;
+  font-size: 13px;
+  font-weight: bold;
+}
+
 .board-danger {
   border-color: var(--danger);
   color: var(--danger);
