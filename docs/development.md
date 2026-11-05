@@ -107,6 +107,8 @@
 | `docs/syllabus-scraping-notes.md` | シラバスのサイトの調べたこと（集め方のメモ） |
 | `docs/campus-format.md` | キャンパスのデータの型 |
 | `docs/calendar-format.md` | 学年暦のデータの型 |
+| `docs/design-brief-for-ai.md` | メンバーが AI にデザイン（色・ボタンなど）を頼むための資料 |
+| `docs/layout-brief-home.md` | メンバーが AI にホームの画面の配置を頼むための資料 |
 
 ### Git に入らないフォルダ（各自の PC にだけある）
 
