@@ -150,6 +150,29 @@ export const TERM_START_MONTH = { s1: 4, s2: 9 };
 
 export const MAX_NICKNAME = 20;
 
+// ===== 掲示板 =====
+
+// 書き込みの種類（posts の type）。※ firestore.rules と合わせている
+export const BOARD_TYPES = [
+  { id: "question", label: "質問" },
+  { id: "tip", label: "先輩のコツ" },
+  { id: "tutorial", label: "チュートリアル" },
+  { id: "notice", label: "お知らせ" },
+];
+
+// 文字数の上限。※ firestore.rules と合わせている
+export const BOARD_LIMITS = { title: 60, body: 2000, reply: 1000, reason: 200 };
+
+// 何人が通報したら、いったん隠すか
+export const BOARD_HIDE_REPORTS = 3;
+
+// 書き込めるメールアドレスのドメイン（大学のメール）。管理者は、ほかのメールでも書き込める
+// ※ firestore.rules と合わせている
+export const BOARD_STUDENT_DOMAIN = "mail.meio-u.ac.jp";
+
+// 一覧で一度に読み込む書き込みの数
+export const BOARD_PAGE_SIZE = 50;
+
 // 成績・単位のメモ（成績の一覧の status に保存する id）
 //   単位の合計に数えるのは「取得」だけ
 export const GRADE_STATUSES = [

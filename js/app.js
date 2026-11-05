@@ -1,7 +1,7 @@
 // アプリの入り口。ログイン状態に合わせた画面の切り替えを担当する
 import { isFirebaseConfigured } from "./firebase.js";
 import { watchLoginState, logout } from "./auth.js";
-import { loadSettings, saveSettings, loadCourses, loadIntensives, loadAssignments, loadGrades, dataErrorMessage } from "./db.js";
+import { loadSettings, saveSettings, loadCourses, loadIntensives, loadAssignments, loadGrades, checkAdmin, dataErrorMessage } from "./db.js";
 import { TERMS } from "./constants.js";
 import { expectedTerm } from "./profile.js";
 import { prepareCalendar } from "./calendar.js";
@@ -134,6 +134,7 @@ async function handleLoginState(user) {
     state.assignments = {};
     state.grades = {};
     state.calendar = null;
+    state.isAdmin = false;
     for (const section of document.querySelectorAll(".view")) {
       section.replaceChildren();
     }
@@ -174,6 +175,7 @@ async function handleLoginState(user) {
       loadAssignments(user.uid),
       loadGrades(user.uid),
       prepareCalendar(),
+      checkAdmin().then((admin) => { state.isAdmin = admin; }),
     ]);
     if (state.user !== user) return; // 読み込み中にログアウトされたら何もしない
     state.courses = courses;

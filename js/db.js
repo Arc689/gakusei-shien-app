@@ -7,6 +7,7 @@
 //   users/{uid}/terms/{学期}/intensives/{自動ID}  … 集中講義
 //   users/{uid}/assignments/{自動ID}              … 課題（学期に関係なく1つのリスト）
 //   users/{uid}/grades/{自動ID}                   … 成績・単位のメモ（学期に関係なく1つのリスト。1つの授業が1件）
+//   posts/{自動ID}・replies/{自動ID}・reports/{種類_ID_uid} … 掲示板（ログインした人みんなが読める。下の「掲示板」）
 //   ※ {uid} は、Firebase がログインした人ごとに付ける番号
 //   ※ 科目の ID を「曜日-時限」にしているので、同じ学期の同じコマに2つの科目は入らない
 import {
@@ -22,9 +23,14 @@ import {
   serverTimestamp,
   deleteField,
   writeBatch,
+  query,
+  where,
+  orderBy,
+  limit,
+  increment,
 } from "./firebase.js";
 import { DEFAULT_SETTINGS, courseId } from "./state.js";
-import { TERMS, DEFAULT_ASSIGNMENT_KIND, DEFAULT_GOAL_CREDITS } from "./constants.js";
+import { TERMS, DEFAULT_ASSIGNMENT_KIND, DEFAULT_GOAL_CREDITS, BOARD_PAGE_SIZE } from "./constants.js";
 
 // ===== オフラインのとき =====
 
@@ -63,6 +69,7 @@ export async function loadSettings(uid) {
     nickname: saved.nickname ?? DEFAULT_SETTINGS.nickname,
     interests: saved.interests ?? DEFAULT_SETTINGS.interests,
     termPromptAsked: saved.termPromptAsked ?? DEFAULT_SETTINGS.termPromptAsked,
+    boardRulesAgreed: saved.boardRulesAgreed ?? DEFAULT_SETTINGS.boardRulesAgreed,
   };
 }
 
@@ -82,6 +89,7 @@ export async function saveSettings(uid, settings) {
     nickname: settings.nickname,
     interests: settings.interests,
     termPromptAsked: settings.termPromptAsked,
+    boardRulesAgreed: settings.boardRulesAgreed,
   });
 }
 
@@ -359,9 +367,139 @@ export async function deleteGrade(uid, id) {
   await deleteDoc(doc(gradesRef(uid), id));
 }
 
+// ===== 掲示板 =====
+// ほかのデータとちがい、ログインした人みんなが読める（書けるのは大学のメールの人と管理者。firestore.rules）
+//   posts/{自動ID}   … 書き込み：type, title, body, authorUid, authorName（ニックネーム）, hidden, reportCount, createdAt, updatedAt
+//   replies/{自動ID} … 回答・コメント：postId, body, authorUid, authorName, hidden, reportCount, createdAt, updatedAt
+//   reports/{kind_targetId_uid} … 通報（1人1回）：kind（post / reply）, targetId, reporterUid, reason, createdAt。読めるのは管理者と本人
+//   meta/admin       … 管理者だけが読める場所（読めたら管理者）
+
+// 管理者か（管理者だけが読める場所を読めるかどうかで見分ける。管理者のメールアドレスはアプリに書かない）
+export async function checkAdmin() {
+  try {
+    await getDoc(doc(db, "meta", "admin"));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// 書き込み・回答の、画面で使う項目だけを取り出す（id も付ける）
+function pickPost(d) {
+  const x = d.data();
+  return {
+    id: d.id, type: x.type, title: x.title, body: x.body, authorUid: x.authorUid, authorName: x.authorName,
+    hidden: x.hidden, reportCount: x.reportCount, createdAt: x.createdAt?.toDate?.() ?? null, updatedAt: x.updatedAt?.toDate?.() ?? null,
+  };
+}
+function pickReply(d) {
+  const x = d.data();
+  return {
+    id: d.id, postId: x.postId, body: x.body, authorUid: x.authorUid, authorName: x.authorName,
+    hidden: x.hidden, reportCount: x.reportCount, createdAt: x.createdAt?.toDate?.() ?? null, updatedAt: x.updatedAt?.toDate?.() ?? null,
+  };
+}
+
+// 新しい順に、書き込みを読み込む
+export async function loadPosts() {
+  const snapshot = await getDocs(query(collection(db, "posts"), orderBy("createdAt", "desc"), limit(BOARD_PAGE_SIZE)));
+  return snapshot.docs.map(pickPost);
+}
+
+// 書き込みを1つ読み込む（なければ null）
+export async function loadPost(id) {
+  const d = await getDoc(doc(db, "posts", id));
+  return d.exists() ? pickPost(d) : null;
+}
+
+// 書き込みを保存する（新しく書く：id が null。直す：その id。直せるのは種類・題名・本文だけ）
+export async function savePost(id, { type, title, body }, author) {
+  assertOnline();
+  if (id === null) {
+    const ref = doc(collection(db, "posts"));
+    await setDoc(ref, {
+      type, title, body, authorUid: author.uid, authorName: author.name,
+      hidden: false, reportCount: 0, createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
+    });
+    return ref.id;
+  }
+  await updateDoc(doc(db, "posts", id), { type, title, body, updatedAt: serverTimestamp() });
+  return id;
+}
+
+// 書き込みを消す（その書き込みへの回答も消す。書いた本人と管理者だけ）
+export async function deletePost(id) {
+  assertOnline();
+  const replies = await getDocs(query(collection(db, "replies"), where("postId", "==", id)));
+  const batch = writeBatch(db);
+  for (const r of replies.docs) batch.delete(r.ref);
+  batch.delete(doc(db, "posts", id));
+  await batch.commit();
+}
+
+// その書き込みへの回答を、古い順に読み込む（並べかえは、ここでする。Firestore の複合インデックスがいらないように）
+export async function loadReplies(postId) {
+  const snapshot = await getDocs(query(collection(db, "replies"), where("postId", "==", postId)));
+  return snapshot.docs.map(pickReply).sort((a, b) => (a.createdAt ?? 0) - (b.createdAt ?? 0));
+}
+
+// 回答を書く・直す（直せるのは本文だけ）
+export async function saveReply(id, postId, body, author) {
+  assertOnline();
+  if (id === null) {
+    const ref = doc(collection(db, "replies"));
+    await setDoc(ref, {
+      postId, body, authorUid: author.uid, authorName: author.name,
+      hidden: false, reportCount: 0, createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
+    });
+    return ref.id;
+  }
+  await updateDoc(doc(db, "replies", id), { body, updatedAt: serverTimestamp() });
+  return id;
+}
+
+// 回答を消す（書いた本人・その書き込みを書いた人・管理者）
+export async function deleteReply(id) {
+  assertOnline();
+  await deleteDoc(doc(db, "replies", id));
+}
+
+// 通報する（1人1回。通報の記録を作り、通報の数を1つ増やす。ルールで「同時に」行うことを確かめている）
+//   kind："post" か "reply"
+export async function reportItem(kind, targetId, uid, reason) {
+  assertOnline();
+  const batch = writeBatch(db);
+  batch.set(doc(db, "reports", `${kind}_${targetId}_${uid}`), {
+    kind, targetId, reporterUid: uid, reason, createdAt: serverTimestamp(),
+  });
+  batch.update(doc(db, kind === "post" ? "posts" : "replies", targetId), { reportCount: increment(1) });
+  await batch.commit();
+}
+
+// 自分が通報したか
+export async function hasReported(kind, targetId, uid) {
+  try {
+    return (await getDoc(doc(db, "reports", `${kind}_${targetId}_${uid}`))).exists();
+  } catch {
+    return false;
+  }
+}
+
+// 管理者：隠す・戻す
+export async function setHidden(kind, id, hidden) {
+  assertOnline();
+  await updateDoc(doc(db, kind === "post" ? "posts" : "replies", id), { hidden });
+}
+
+// 管理者：通報の一覧（新しい順）
+export async function loadReports() {
+  const snapshot = await getDocs(query(collection(db, "reports"), orderBy("createdAt", "desc"), limit(100)));
+  return snapshot.docs.map((d) => ({ id: d.id, ...d.data(), createdAt: d.data().createdAt?.toDate?.() ?? null }));
+}
+
 // ===== 自分のデータを全部消す =====
 
-// その人のデータを全部消す（設定、全学期の時間割と集中講義、課題、成績）
+// その人のデータを全部消す（設定、全学期の時間割と集中講義、課題、成績、掲示板の書き込み・回答・通報）
 // Firestore には、ブラウザから「どんな学期のフォルダがあるか」を調べる機能がないので、
 // 決まっている8つの学期（TERMS）を1つずつ見て消す
 export async function deleteAllUserData(uid) {
@@ -377,6 +515,16 @@ export async function deleteAllUserData(uid) {
   refs.push(...assignments.docs.map((d) => d.ref));
   const grades = await getDocs(gradesRef(uid));
   refs.push(...grades.docs.map((d) => d.ref));
+  // 掲示板：自分の書き込み（とそれへの回答）、自分の回答、自分の通報
+  const myPosts = await getDocs(query(collection(db, "posts"), where("authorUid", "==", uid)));
+  for (const p of myPosts.docs) {
+    const replies = await getDocs(query(collection(db, "replies"), where("postId", "==", p.id)));
+    refs.push(...replies.docs.map((d) => d.ref), p.ref);
+  }
+  const myReplies = await getDocs(query(collection(db, "replies"), where("authorUid", "==", uid)));
+  refs.push(...myReplies.docs.map((d) => d.ref).filter((r) => !refs.some((x) => x.path === r.path)));
+  const myReports = await getDocs(query(collection(db, "reports"), where("reporterUid", "==", uid)));
+  refs.push(...myReports.docs.map((d) => d.ref));
   refs.push(userDocRef(uid)); // 最後に設定
 
   // まとめて消す（1回にまとめられるのは500件までなので、分けて送る）

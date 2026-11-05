@@ -17,6 +17,7 @@ export const DEFAULT_SETTINGS = {
   nickname: "",              // ニックネーム（必ず入れる。まだ入れていなければ ""）
   interests: [],             // 関心のあること（INTERESTS の id。いくつでも）
   termPromptAsked: "",       // 「学期を切り替えますか？」を最後に聞いた学期の id（同じ学期で何度も聞かないため）
+  boardRulesAgreed: false,   // 掲示板の利用のルールに同意したか（同意しないと書き込めない）
 };
 
 export const state = {
@@ -27,6 +28,7 @@ export const state = {
   assignments: {},                  // 課題（学期に関係なく全部）。キーは Firestore が自動で付けた ID
   grades: {},                       // 成績・単位のメモ（全学期）。キーは Firestore が自動で付けた ID
   calendar: null,                   // 今の年度の学年暦（data/calendar-*.json）。ないときは null
+  isAdmin: false,                   // 掲示板の管理者か（ログインしたときに確かめる）
 };
 
 // プロフィール（入学年度・学部学科・ニックネーム）を入れ終わっているか

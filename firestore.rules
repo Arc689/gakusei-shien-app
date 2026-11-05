@@ -33,7 +33,7 @@ service cloud.firestore {
     //   ※ 学科と関心の id は js/constants.js の FACULTIES・INTERESTS と合わせている
     function isValidSettings(data) {
       return data.keys().hasOnly(['showSaturday', 'showSunday', 'showPeriod6', 'showPeriod7', 'currentTerm', 'commonItems', 'goalCredits',
-                                  'entryYear', 'department', 'nickname', 'interests', 'termPromptAsked'])
+                                  'entryYear', 'department', 'nickname', 'interests', 'termPromptAsked', 'boardRulesAgreed'])
         && data.keys().hasAll(['showSaturday', 'showSunday', 'showPeriod6', 'showPeriod7', 'currentTerm'])
         && data.showSaturday is bool
         && data.showSunday is bool
@@ -49,7 +49,8 @@ service cloud.firestore {
         && (!('nickname' in data) || isShortString(data.nickname, 20))
         && (!('interests' in data) || (data.interests is list && data.interests.size() <= 6
             && data.interests.hasOnly(['study', 'job', 'abroad', 'license', 'club', 'life'])))
-        && (!('termPromptAsked' in data) || data.termPromptAsked == '' || isValidTermId(data.termPromptAsked));
+        && (!('termPromptAsked' in data) || data.termPromptAsked == '' || isValidTermId(data.termPromptAsked))
+        && (!('boardRulesAgreed' in data) || data.boardRulesAgreed is bool);
     }
 
     // 科目のデータとして正しい形か
@@ -198,5 +199,129 @@ service cloud.firestore {
           && request.resource.data.createdAt == resource.data.createdAt;
       }
     }
+
+    // ===== 掲示板（ここから下は、ログインした人みんなが読めるデータ） =====
+    // 書き込み（posts）・回答（replies）・通報（reports）・管理者の目印（meta/admin）
+    // ※ 種類・文字数・ドメインは js/constants.js の BOARD_TYPES・BOARD_LIMITS・BOARD_STUDENT_DOMAIN と合わせている
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // 管理者（このアプリを作っているチームの代表）。メールアドレスはアプリのファイルには書かない
+    function isAdmin() {
+      return signedIn() && request.auth.token.email == 'xingnanyibu57@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+
+    // 大学のメール（@mail.meio-u.ac.jp）でログインしているか
+    function isStudent() {
+      return signedIn() && request.auth.token.email_verified == true
+        && request.auth.token.email.matches('.*@mail[.]meio-u[.]ac[.]jp$');
+    }
+
+    // 書き込める人：大学のメールの人か管理者で、利用のルールに同意している人
+    function canWrite() {
+      return (isStudent() || isAdmin())
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('boardRulesAgreed', false) == true;
+    }
+
+    function isValidPost(data) {
+      return data.keys().hasOnly(['type', 'title', 'body', 'authorUid', 'authorName', 'hidden', 'reportCount', 'createdAt', 'updatedAt'])
+        && data.keys().hasAll(['type', 'title', 'body', 'authorUid', 'authorName', 'hidden', 'reportCount', 'createdAt', 'updatedAt'])
+        && data.type in ['question', 'tip', 'tutorial', 'notice']
+        && isShortString(data.title, 60) && data.title.size() >= 1
+        && isShortString(data.body, 2000) && data.body.size() >= 1
+        && isShortString(data.authorName, 20)
+        && data.hidden is bool
+        && data.reportCount is int && data.reportCount >= 0;
+    }
+
+    function isValidReply(data) {
+      return data.keys().hasOnly(['postId', 'body', 'authorUid', 'authorName', 'hidden', 'reportCount', 'createdAt', 'updatedAt'])
+        && data.keys().hasAll(['postId', 'body', 'authorUid', 'authorName', 'hidden', 'reportCount', 'createdAt', 'updatedAt'])
+        && data.postId is string
+        && isShortString(data.body, 1000) && data.body.size() >= 1
+        && isShortString(data.authorName, 20)
+        && data.hidden is bool
+        && data.reportCount is int && data.reportCount >= 0;
+    }
+
+    // 通報で、通報の数を「ちょうど1つ」増やしているか（同じ書き込みで、自分の通報の記録を同時に作っているときだけ）
+    function isReportIncrement(kind, id) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reportCount'])
+        && request.resource.data.reportCount == resource.data.reportCount + 1
+        && !exists(/databases/$(database)/documents/reports/$(kind + '_' + id + '_' + request.auth.uid))
+        && existsAfter(/databases/$(database)/documents/reports/$(kind + '_' + id + '_' + request.auth.uid));
+    }
+
+    // meta/admin：管理者だけが読める（アプリは、これを読めるかで管理者かを見分ける）
+    match /meta/admin {
+      allow read: if isAdmin();
+    }
+
+    // posts/{postId}：書き込み
+    match /posts/{postId} {
+      allow read: if signedIn();
+      allow create: if canWrite()
+        && isValidPost(request.resource.data)
+        && request.resource.data.authorUid == request.auth.uid
+        && request.resource.data.hidden == false
+        && request.resource.data.reportCount == 0
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+      allow update: if
+        // 書いた本人：種類・題名・本文だけ直せる
+        (signedIn() && resource.data.authorUid == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['type', 'title', 'body', 'updatedAt'])
+          && isValidPost(request.resource.data)
+          && request.resource.data.updatedAt == request.time)
+        // 管理者：隠す・戻す
+        || (isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['hidden'])
+          && request.resource.data.hidden is bool)
+        // 通報した人：通報の数を1つ増やす
+        || (signedIn() && isReportIncrement('post', postId));
+      allow delete: if signedIn() && (resource.data.authorUid == request.auth.uid || isAdmin());
+    }
+
+    // replies/{replyId}：回答・コメント
+    match /replies/{replyId} {
+      allow read: if signedIn();
+      allow create: if canWrite()
+        && isValidReply(request.resource.data)
+        && exists(/databases/$(database)/documents/posts/$(request.resource.data.postId))
+        && request.resource.data.authorUid == request.auth.uid
+        && request.resource.data.hidden == false
+        && request.resource.data.reportCount == 0
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+      allow update: if
+        (signedIn() && resource.data.authorUid == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['body', 'updatedAt'])
+          && isValidReply(request.resource.data)
+          && request.resource.data.updatedAt == request.time)
+        || (isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['hidden'])
+          && request.resource.data.hidden is bool)
+        || (signedIn() && isReportIncrement('reply', replyId));
+      // 消せる人：書いた本人・その書き込みを書いた人（書き込みを消すとき）・管理者
+      allow delete: if signedIn() && (resource.data.authorUid == request.auth.uid || isAdmin()
+        || !exists(/databases/$(database)/documents/posts/$(resource.data.postId))
+        || get(/databases/$(database)/documents/posts/$(resource.data.postId)).data.authorUid == request.auth.uid);
+    }
+
+    // reports/{reportId}：通報（1人1回。ID は「種類_書き込みのID_通報した人の uid」）
+    match /reports/{reportId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.reporterUid == request.auth.uid);
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['kind', 'targetId', 'reporterUid', 'reason', 'createdAt'])
+        && request.resource.data.keys().hasAll(['kind', 'targetId', 'reporterUid', 'reason', 'createdAt'])
+        && request.resource.data.kind in ['post', 'reply']
+        && request.resource.data.reporterUid == request.auth.uid
+        && reportId == request.resource.data.kind + '_' + request.resource.data.targetId + '_' + request.auth.uid
+        && isShortString(request.resource.data.reason, 200)
+        && request.resource.data.createdAt == request.time;
+      allow delete: if isAdmin() || (signedIn() && resource.data.reporterUid == request.auth.uid);
+    }
+
   }
 }
