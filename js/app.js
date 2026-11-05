@@ -8,6 +8,7 @@ import { prepareCalendar } from "./calendar.js";
 import { state, DEFAULT_SETTINGS, hasProfile } from "./state.js";
 import { dateKey } from "./due.js";
 import { setupPwa } from "./pwa.js";
+import { setupDialogSize } from "./dialog-size.js";
 import { renderLogin } from "./views/login.js";
 import { renderProfileSetup } from "./views/profile-setup.js";
 import { renderHome } from "./views/home.js";
@@ -200,6 +201,9 @@ window.appStarted = true;
 
 // PWA の準備（Service Worker の登録と、新しいバージョンのお知らせ）
 setupPwa();
+
+// 小窓の大きさを変えられるようにする（右上のボタンで画面いっぱい、パソコンでは右下の角で自由に）
+setupDialogSize();
 
 // 「キャンパス」のタブは、出してよいとき（公開の設定が true か、自分の PC で開いているとき）だけ表示する
 document.querySelector('.tab[data-view="campus"]').hidden = !campusEnabled();

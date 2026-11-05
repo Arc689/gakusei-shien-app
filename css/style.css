@@ -1919,13 +1919,11 @@ h4.board-heading { font-size: 15px; }
 /* クラスを2つ並べて書くのは、あとに書いてある .course-dialog（横幅480px）より優先させるため */
 /* 掲示板の小窓：書きやすいように、PC では登録画面（480px）より広くする。スマホでは画面いっぱい */
 .course-dialog.board-dialog {
-  max-width: 760px;
-  overflow-y: auto;
+  width: min(760px, calc(100% - 32px));
 }
 
 .course-dialog.syllabus-dialog {
-  max-width: 800px; /* 本文を読みやすいように、PC では登録画面（480px）より広くする。スマホでは画面いっぱい */
-  overflow-y: auto; /* 本文が長いので、小窓の中でスクロールする */
+  width: min(800px, calc(100% - 32px)); /* 本文を読みやすいように、PC では登録画面（480px）より広くする。スマホでは画面いっぱい */
 }
 
 /* 基本の情報：左に見出し、右に値 */
@@ -1981,14 +1979,51 @@ h4.board-heading { font-size: 15px; }
 
 /* ===== 科目の登録・編集ダイアログ ===== */
 .course-dialog {
-  width: calc(100% - 32px);
-  max-width: 480px;
+  width: min(480px, calc(100% - 32px));
+  max-width: calc(100vw - 16px);   /* 右下の角で広げられるのは、画面の大きさまで */
   max-height: calc(100vh - 32px);  /* dvh が使えない古いブラウザ用 */
   max-height: calc(100dvh - 32px); /* スマホのアドレスバーなどを除いた、実際に見えている高さ */
+  min-width: 280px;
+  min-height: 160px;
   padding: 20px 16px;
   border: none;
   border-radius: 12px;
   color: var(--text);
+  overflow: auto;
+  resize: both; /* パソコンでは、右下の角をつまんで大きさを変えられる */
+}
+
+/* 右上の「大きくする」ボタン（js/dialog-size.js が足す）。小窓の中をスクロールしても上に残る */
+.dialog-size-button {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  float: right;
+  width: 32px;
+  height: 32px;
+  margin: -12px -8px 0 8px;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--accent);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* 「授業を探す」の小窓は中身を縦に並べているので、ボタンは右上に重ねる */
+.search-dialog .dialog-size-button {
+  align-self: flex-end;
+  margin-bottom: -20px;
+}
+
+/* 画面いっぱいにしたとき（右下の角で変えた大きさよりも優先する） */
+.course-dialog.is-maximized {
+  width: calc(100vw - 16px) !important;
+  height: calc(100vh - 16px) !important;
+  height: calc(100dvh - 16px) !important;
+  max-height: none;
+  resize: none;
 }
 
 /* ダイアログの後ろの暗い部分 */
