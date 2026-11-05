@@ -58,7 +58,7 @@
       "aliases": [
         "サクラウム"
       ],
-      "description": "",
+      "description": "2階にカフェがある",
       "lat": null,
       "lng": null,
       "map": {
@@ -2081,11 +2081,15 @@
       "interests": [
         "life"
       ],
-      "answer": "学生食堂は本館の2階、売店は附属図書館の下（第2講義棟の左）",
+      "answer": "学生食堂は本館の2階、カフェは学生会館 SAKURAUM の2階、売店は附属図書館の下（第2講義棟の左）",
       "links": [
         {
           "type": "building",
           "id": "main"
+        },
+        {
+          "type": "building",
+          "id": "sakuraum"
         },
         {
           "type": "building",
