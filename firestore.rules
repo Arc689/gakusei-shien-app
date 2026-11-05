@@ -313,8 +313,9 @@ service cloud.firestore {
     match /reports/{reportId} {
       allow read: if isAdmin() || (signedIn() && resource.data.reporterUid == request.auth.uid);
       allow create: if signedIn()
-        && request.resource.data.keys().hasOnly(['kind', 'targetId', 'reporterUid', 'reason', 'createdAt'])
-        && request.resource.data.keys().hasAll(['kind', 'targetId', 'reporterUid', 'reason', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['kind', 'targetId', 'postId', 'reporterUid', 'reason', 'createdAt'])
+        && request.resource.data.keys().hasAll(['kind', 'targetId', 'postId', 'reporterUid', 'reason', 'createdAt'])
+        && request.resource.data.postId is string
         && request.resource.data.kind in ['post', 'reply']
         && request.resource.data.reporterUid == request.auth.uid
         && reportId == request.resource.data.kind + '_' + request.resource.data.targetId + '_' + request.auth.uid

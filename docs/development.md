@@ -79,6 +79,8 @@
 | `js/views/campus-parts.js` | 「キャンパス」の画面で共通に使う部品 |
 | `js/campus-data.js` | 「キャンパス」のデータ（`data/campus.json`）の読み込みと、探す処理（ひらがな・カタカナ、全角・半角のちがいは無視） |
 | `js/free-rooms.js` | 空き教室を数える処理（授業の一覧の曜日・時限・教室と、`data/campus.json` の教室を比べる。体育施設・屋外は出さない） |
+| `js/views/board.js` | 掲示板（`#board`：一覧、`#board/post/<id>`：詳しいページと回答、`#board/reports`：管理者だけの通報の一覧） |
+| `js/views/board-dialogs.js` | 掲示板の小窓（書く・直す、利用のルールへの同意、通報）。利用のルールの文もここ |
 | `js/views/settings.js` | 設定（プロフィール、土日・6限7限の表示、いつもの持ち物、目標の単位数、ログアウト、データをすべて削除） |
 
 ### データと道具
@@ -122,6 +124,10 @@
 | `users/{uid}/terms/{学期}/courses/{曜日-時限}` | 科目：`name`, `day`（0=日〜6=土）, `period`（1〜7）, `room`, `teacher`, `memo`, `syllabusId`（授業コード）, `items`（持ち物。1行に1つ。同じ科目名のコマでそろえる）, `attendance`（出席の記録。`{ "2026-10-22": "present" }` の形。present 出席／absent 欠席／late 遅刻／excused 公欠）, `absenceLimit`（欠席の上限。自分で入れる回数か null）, `createdAt`, `updatedAt` |
 | `users/{uid}/terms/{学期}/intensives/{自動ID}` | 集中講義：`name`, `schedule`（日程。自由に書ける）, `room`, `teacher`, `memo`, `syllabusId`, `createdAt`, `updatedAt` |
 | `users/{uid}/grades/{自動ID}` | 成績・単位のメモ（学期に関係なく1つのリスト。1つの授業が1件）：`termId`（学期の ID か `other`）, `name`, `credits`（0〜20）, `status`（taking 履修中・earned 取得・failed 不可）, `gradeNote`（評価のメモ。10文字まで）, `syllabusId`, `createdAt`, `updatedAt` |
+| `posts/{自動ID}` | 掲示板の書き込み（**ログインした人みんなが読める**）：`type`（question・tip・tutorial・notice）, `title`（60文字まで）, `body`（2000文字まで）, `authorUid`, `authorName`（ニックネーム）, `hidden`（管理者が隠した）, `reportCount`（通報の数。3以上で隠れる）, `createdAt`, `updatedAt` |
+| `replies/{自動ID}` | 掲示板の回答・コメント：`postId`, `body`（1000文字まで）, `authorUid`, `authorName`, `hidden`, `reportCount`, `createdAt`, `updatedAt` |
+| `reports/{kind_targetId_uid}` | 通報（1人1回）：`kind`（post・reply）, `targetId`, `postId`, `reporterUid`, `reason`（200文字まで）, `createdAt`。読めるのは管理者と本人 |
+| `meta/admin` | 管理者だけが読める場所（アプリは、ここを読めるかで管理者かを見分ける。中身はなくてよい） |
 | `users/{uid}/assignments/{自動ID}` | 締切（学期に関係なく1つのリスト）：`title`, `courseName`（科目名のコピー）, `courseRef`（例：`y1-s2/courses/2-1`）, `dueDate`（`YYYY-MM-DD`）, `dueTime`（`HH:MM`）, `memo`, `done`, `kind`（種類：task・exam・procedure・job・other。ないものは task）, `createdAt`, `updatedAt` |
 
 - `{uid}` は、Firebase がログインした人ごとに付ける番号
@@ -131,7 +137,10 @@
 
 ### セキュリティルールの考え方
 
-- ログインした本人だけが、自分の `users/{uid}` 以下を読み書きできる。ほかの場所はすべて拒否
+- ログインした本人だけが、自分の `users/{uid}` 以下を読み書きできる。ほかの場所はすべて拒否（掲示板の `posts`・`replies`・`reports`・`meta` は下のとおり）
+- 掲示板：読むのはログインした人。書けるのは大学のメール（`@mail.meio-u.ac.jp`、メールが確かめ済み）の人か管理者で、設定の `boardRulesAgreed` が `true` の人。
+  管理者は `firestore.rules` の `isAdmin()` にメールアドレスで書いている（アプリのファイルには書かない）。管理者を変えるときは、ここを書きかえてルールを反映する
+- 通報は、通報の記録（`reports`）を作るのと同時に、通報の数を「ちょうど1つ」増やすときだけ認める（1人で何回も数を増やせないように）
 - 保存できる項目・型・文字数を決めていて、それ以外のデータは保存できない
 - 科目の ID（曜日-時限）と中身の曜日・時限が一致しないと保存できない
 - **新しく足す項目は「あってもなくてもよい」にする**（例：`items`、`commonItems`）。

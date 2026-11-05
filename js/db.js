@@ -371,7 +371,7 @@ export async function deleteGrade(uid, id) {
 // ほかのデータとちがい、ログインした人みんなが読める（書けるのは大学のメールの人と管理者。firestore.rules）
 //   posts/{自動ID}   … 書き込み：type, title, body, authorUid, authorName（ニックネーム）, hidden, reportCount, createdAt, updatedAt
 //   replies/{自動ID} … 回答・コメント：postId, body, authorUid, authorName, hidden, reportCount, createdAt, updatedAt
-//   reports/{kind_targetId_uid} … 通報（1人1回）：kind（post / reply）, targetId, reporterUid, reason, createdAt。読めるのは管理者と本人
+//   reports/{kind_targetId_uid} … 通報（1人1回）：kind（post / reply）, targetId, postId（どの書き込みのページか）, reporterUid, reason, createdAt。読めるのは管理者と本人
 //   meta/admin       … 管理者だけが読める場所（読めたら管理者）
 
 // 管理者か（管理者だけが読める場所を読めるかどうかで見分ける。管理者のメールアドレスはアプリに書かない）
@@ -465,12 +465,12 @@ export async function deleteReply(id) {
 }
 
 // 通報する（1人1回。通報の記録を作り、通報の数を1つ増やす。ルールで「同時に」行うことを確かめている）
-//   kind："post" か "reply"
-export async function reportItem(kind, targetId, uid, reason) {
+//   kind："post" か "reply"、postId：その書き込み（回答なら、回答が書かれた書き込み）の id
+export async function reportItem(kind, targetId, postId, uid, reason) {
   assertOnline();
   const batch = writeBatch(db);
   batch.set(doc(db, "reports", `${kind}_${targetId}_${uid}`), {
-    kind, targetId, reporterUid: uid, reason, createdAt: serverTimestamp(),
+    kind, targetId, postId, reporterUid: uid, reason, createdAt: serverTimestamp(),
   });
   batch.update(doc(db, kind === "post" ? "posts" : "replies", targetId), { reportCount: increment(1) });
   await batch.commit();

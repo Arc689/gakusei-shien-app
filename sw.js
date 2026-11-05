@@ -9,7 +9,7 @@
 //
 // このファイル（sw.js）を書きかえて公開すると、アプリに「新しいバージョンがあります［更新］」が出る。
 // このファイルを書きかえたときは、CACHE_VERSION も上げる（古い保存を消すため）
-const CACHE_VERSION = "v25";
+const CACHE_VERSION = "v26";
 const APP_CACHE = `app-${CACHE_VERSION}`;    // アプリのファイル
 const DATA_CACHE = `data-${CACHE_VERSION}`;  // 授業のデータ（data/ の中）
 const LIB_CACHE = "firebase-lib";            // Firebase のプログラム（中身が変わらないので版は付けない）
@@ -45,6 +45,8 @@ const APP_FILES = [
   "js/views/assignment-dialog.js",
   "js/views/assignments.js",
   "js/views/attendance-editor.js",
+  "js/views/board.js",
+  "js/views/board-dialogs.js",
   "js/views/calendar-view.js",
   "js/views/campus.js",
   "js/views/campus-detail.js",
