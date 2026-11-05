@@ -13,7 +13,7 @@
 | 関心のあること | `js/constants.js` の `INTERESTS` と、`firestore.rules` の `interests` の一覧 |
 | 締切の種類 | `js/constants.js` の `ASSIGNMENT_KINDS` と、`firestore.rules` の `kind` の一覧 |
 | アクセントカラー | `css/style.css` の最初にある `--accent` と `--accent-light` |
-| 「キャンパス」を公開中のアプリにも出す | `js/constants.js` の `CAMPUS_PUBLIC` を `true` にする（`false` のあいだは、localhost で開いたときだけ出る） |
+| 「キャンパス」を公開中のアプリに出すか | `js/constants.js` の `CAMPUS_PUBLIC`（今は `true`。`false` にすると、localhost で開いたときだけ出る） |
 | Firebase のバージョン | `js/firebase.js` の URL にある `13.0.0`（全部） |
 
 `firestore.rules` を変えたら、README の「セキュリティルールを反映する」をやり直してください。

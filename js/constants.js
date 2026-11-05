@@ -52,9 +52,11 @@ export const CALENDAR_FILES = {
 };
 
 // 「キャンパス」の画面（data/campus.json）を、公開中のアプリにも出すか
-//   false：localhost（自分の PC）で開いたときだけ、下のタブに「キャンパス」を出す（データが仮のあいだ）
-//   true ：どこで開いても出す（本物のデータに入れかえたら true にする）
-export const CAMPUS_PUBLIC = false;
+//   false：localhost（自分の PC）で開いたときだけ、下のタブに「キャンパス」を出す
+//   true ：どこで開いても出す
+// 2026-11-05 に公開した（データはまだ確認中のものが多い。campus.json の draft が true のあいだは、
+// 画面の上に「まだチームで確かめているところです」と出る）
+export const CAMPUS_PUBLIC = true;
 export const CAMPUS_FILE = "data/campus.json";
 
 // 大学のシラバス照会のページ（アプリにない情報は、ここで見てもらう）
