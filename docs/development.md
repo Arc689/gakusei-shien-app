@@ -108,7 +108,8 @@
 | `docs/campus-format.md` | キャンパスのデータの型 |
 | `docs/calendar-format.md` | 学年暦のデータの型 |
 | `docs/design-brief-for-ai.md` | メンバーが AI にデザイン（色・ボタンなど）を頼むための資料 |
-| `docs/layout-brief-home.md` | メンバーが AI にホームの画面の配置を頼むための資料 |
+| `docs/layout-brief.md` | メンバーが AI にアプリ全部の画面の配置を頼むための資料（画面ごとに並んでいるもの・条件・頼む順番） |
+| `docs/layout-brief-home.md` | 上のうち、ホームのくわしい資料 |
 
 ### Git に入らないフォルダ（各自の PC にだけある）
 
