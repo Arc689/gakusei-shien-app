@@ -38,7 +38,7 @@ export function createCampusMap(data, current = null) {
   scroll.append(inner);
 
   const caption = document.createElement("figcaption");
-  caption.append(`地図：${CAMPUS_MAP.source}。印の位置は確認中です。`);
+  caption.append(`地図：${CAMPUS_MAP.source}（大学の許可を得て使用）`);
   wrap.append(scroll, caption);
 
   // 建物のページでは、その建物の印が見えるところまで横にずらす（画面に置かれたあとで）
