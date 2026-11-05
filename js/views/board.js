@@ -8,6 +8,7 @@ import {
   loadPosts, loadPost, deletePost, loadReplies, saveReply, deleteReply, hasReported, setHidden, loadReports,
 } from "../db.js";
 import { createButton, createTextArea } from "./form-parts.js";
+import { renderFormatted, createFormatEditor } from "./board-format.js";
 import {
   canWriteBoard, CANNOT_WRITE_TEXT, ensureRulesAgreed, openPostDialog, openReportDialog, boardErrorMessage,
 } from "./board-dialogs.js";
@@ -123,11 +124,9 @@ async function renderDetail(container, id) {
   h2.append(typeBadge(post.type), post.title);
   const meta = document.createElement("p");
   meta.className = "board-meta";
-  const edited = post.updatedAt && post.createdAt && post.updatedAt - post.createdAt > 60000 ? "（直しました）" : "";
-  meta.textContent = [post.authorName, dateText(post.createdAt) + edited, hiddenText(post)].filter((s) => s).join("・");
-  const body = document.createElement("p");
-  body.className = "board-body";
-  body.textContent = post.body; // 書かれた文字をそのまま出す（HTML としては読まない）
+  meta.textContent = [post.authorName, dateText(post.createdAt) + editedText(post), hiddenText(post)].filter((s) => s).join("・");
+  // 本文は書式つき（見出し・箇条書き・チェックリストなど）。チェックはこの端末に保存する
+  const body = renderFormatted(post.body, `${state.user.uid}:post:${post.id}`);
   article.append(h2, meta, body, await actions("post", post, mine, rerender, () => {
     location.hash = "#board";
   }));
@@ -145,10 +144,8 @@ async function renderDetail(container, id) {
     div.className = "board-reply";
     const rmeta = document.createElement("p");
     rmeta.className = "board-meta";
-    rmeta.textContent = [r.authorName, dateText(r.createdAt), hiddenText(r)].filter((s) => s).join("・");
-    const rbody = document.createElement("p");
-    rbody.className = "board-body";
-    rbody.textContent = r.body;
+    rmeta.textContent = [r.authorName, dateText(r.createdAt) + editedText(r), hiddenText(r)].filter((s) => s).join("・");
+    const rbody = renderFormatted(r.body, `${state.user.uid}:reply:${r.id}`);
     div.append(rmeta, rbody, await actions("reply", r, r.authorUid === state.user.uid, rerender, rerender));
     section.append(div);
   }
@@ -176,7 +173,7 @@ async function renderDetail(container, id) {
     }));
     const form = document.createElement("div");
     form.className = "board-reply-form";
-    form.append(input, error, send);
+    form.append(createFormatEditor(input), error, send);
     section.append(form);
   } else {
     section.append(note(CANNOT_WRITE_TEXT));
@@ -269,6 +266,11 @@ async function renderReports(container) {
 function canSee(item) {
   const hidden = item.hidden || item.reportCount >= BOARD_HIDE_REPORTS;
   return !hidden || state.isAdmin || item.authorUid === state.user.uid;
+}
+
+// 書いたあとに直したときの印（1分より後に直したもの）
+function editedText(item) {
+  return item.updatedAt && item.createdAt && item.updatedAt - item.createdAt > 60000 ? "（編集済み）" : "";
 }
 
 // 隠されているときの説明（本人と管理者にだけ出る）

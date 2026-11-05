@@ -3,6 +3,7 @@ import { BOARD_TYPES, BOARD_LIMITS, BOARD_STUDENT_DOMAIN } from "../constants.js
 import { state } from "../state.js";
 import { saveSettings, savePost, reportItem, dataErrorMessage } from "../db.js";
 import { createField, createTextInput, createTextArea, createButton } from "./form-parts.js";
+import { createFormatEditor } from "./board-format.js";
 
 // 利用のルール（書き込む前に読んで同意してもらう）
 const RULES = [
@@ -93,8 +94,15 @@ export function openPostDialog(post, onSaved) {
   titleInput.required = true;
   titleInput.placeholder = "例：追試の申し込みはどこでしますか？";
   const bodyInput = createTextArea(post?.body, BOARD_LIMITS.body);
-  bodyInput.rows = 8;
-  bodyInput.required = true;
+  bodyInput.rows = 10;
+  bodyInput.setAttribute("aria-label", "本文");
+  bodyInput.placeholder = "例：\n## 申し込みの手順\n1. 教務課の窓口へ行く\n2. 申込書を書く\n- [ ] 学生証を持っていく";
+  // 本文の欄：書式のボタンを入れるので、label で包まない（見出しを押すとボタンが押されてしまうため）
+  const bodyField = document.createElement("div");
+  bodyField.className = "field";
+  const bodyLabel = document.createElement("span");
+  bodyLabel.textContent = `本文（${BOARD_LIMITS.body}文字まで）`;
+  bodyField.append(bodyLabel, createFormatEditor(bodyInput));
 
   const note = document.createElement("p");
   note.className = "board-note";
@@ -110,7 +118,7 @@ export function openPostDialog(post, onSaved) {
   form.append(
     createField("種類", typeSelect),
     createField(`題名（${BOARD_LIMITS.title}文字まで）`, titleInput),
-    createField(`本文（${BOARD_LIMITS.body}文字まで）`, bodyInput),
+    bodyField,
     note, error, buttons,
   );
   cancel.addEventListener("click", () => dialog.close());

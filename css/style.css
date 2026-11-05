@@ -150,11 +150,101 @@ body {
   overflow-wrap: anywhere;
 }
 
-/* 書かれた文字は、改行もそのまま出す */
+/* 書式つきの本文（見出し・箇条書き・チェックリスト・引用） */
 .board-body {
   margin: 8px 0;
-  white-space: pre-wrap;
   overflow-wrap: anywhere;
+  line-height: 1.7;
+}
+
+.board-body p {
+  margin: 0 0 8px;
+}
+
+.board-body ul,
+.board-body ol {
+  margin: 0 0 8px;
+  padding-left: 1.4em;
+}
+
+.board-heading {
+  margin: 12px 0 4px;
+}
+
+h3.board-heading { font-size: 17px; }
+h4.board-heading { font-size: 15px; }
+
+.board-quote {
+  margin: 0 0 8px;
+  padding: 4px 12px;
+  border-left: 3px solid var(--border);
+  color: var(--text-sub);
+}
+
+.board-checklist {
+  padding-left: 0 !important;
+  list-style: none;
+}
+
+.board-checklist label {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-height: 32px;
+  cursor: pointer;
+}
+
+.board-checklist input {
+  width: 18px;
+  height: 18px;
+  margin-top: 4px;
+  accent-color: var(--accent);
+}
+
+.board-done span {
+  color: var(--text-sub);
+  text-decoration: line-through;
+}
+
+.board-body a {
+  color: var(--accent);
+  overflow-wrap: anywhere;
+}
+
+/* 書くときの、書式のボタンとプレビュー */
+.board-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+
+.board-preview {
+  min-height: 120px;
+  padding: 8px 10px;
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+}
+
+.board-format-help {
+  margin: 4px 0 0;
+  color: var(--text-sub);
+  font-size: 12px;
+}
+
+.board-editor textarea {
+  display: block;
+  width: 100%;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+}
+
+.board-editor textarea[hidden] {
+  display: none;
 }
 
 .board-actions {
@@ -184,14 +274,8 @@ body {
   border-bottom: 1px solid var(--border);
 }
 
-.board-reply-form textarea {
-  display: block;
-  width: 100%;
-  margin: 8px 0;
-  padding: 10px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  font: inherit;
+.board-reply-form {
+  margin-top: 8px;
 }
 
 .board-rules {
