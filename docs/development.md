@@ -13,6 +13,7 @@
 | 関心のあること | `js/constants.js` の `INTERESTS` と、`firestore.rules` の `interests` の一覧 |
 | 締切の種類 | `js/constants.js` の `ASSIGNMENT_KINDS` と、`firestore.rules` の `kind` の一覧 |
 | アクセントカラー | `css/style.css` の最初にある `--accent` と `--accent-light` |
+| キャンパスマップを公開中のアプリに出す（大学の許可が取れたら） | `js/constants.js` の `CAMPUS_MAP_PUBLIC` を `true` にし、`firebase.json` の `ignore` から `images/campus/**` を外す |
 | 「キャンパス」を公開中のアプリに出すか | `js/constants.js` の `CAMPUS_PUBLIC`（今は `true`。`false` にすると、localhost で開いたときだけ出る） |
 | Firebase のバージョン | `js/firebase.js` の URL にある `13.0.0`（全部） |
 
@@ -71,6 +72,8 @@
 | `js/views/campus.js` | 「キャンパス」の画面のトップ（探す欄・空き教室さがしへの入り口・あなたへのおすすめ・こんなときは・建物・窓口） |
 | `js/views/campus-detail.js` | 「キャンパス」の詳しいページ（こんなときは・建物・窓口・教室。地図アプリで開く） |
 | `js/views/campus-free.js` | 「キャンパス」の中の、空き教室さがしの画面 |
+| `js/views/campus-map.js` | キャンパスマップ（大学の地図の画像に建物の印。トップではすべて、建物のページではその建物を目立たせる）。`CAMPUS_MAP_PUBLIC` が `false` のあいだは localhost だけ |
+| `images/campus/map.jpg` | 大学のキャンパスマップの画像（2026年5月版の PDF から取り出したもの）。**大学の許可が取れるまで公開しない**（`firebase.json` の `ignore` に入れてある） |
 | `js/views/campus-parts.js` | 「キャンパス」の画面で共通に使う部品 |
 | `js/campus-data.js` | 「キャンパス」のデータ（`data/campus.json`）の読み込みと、探す処理（ひらがな・カタカナ、全角・半角のちがいは無視） |
 | `js/free-rooms.js` | 空き教室を数える処理（授業の一覧の曜日・時限・教室と、`data/campus.json` の教室を比べる。体育施設・屋外は出さない） |

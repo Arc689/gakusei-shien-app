@@ -110,6 +110,66 @@ body {
   font-size: 12px;
 }
 
+/* ===== キャンパスマップ（大学の地図の上に建物の印） ===== */
+.campus-mapview {
+  margin: 0 0 12px;
+}
+
+/* 地図は横に長いので、スマホでは横にずらして見る */
+.campus-mapview-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.campus-mapview-inner {
+  position: relative;
+  width: max(100%, 640px);
+}
+
+.campus-mapview-inner img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* 建物の印。押しやすいように、見た目の点より押せる範囲を広くする */
+.map-pin {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  transform: translate(-50%, -50%);
+}
+
+.map-pin::after {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.2);
+}
+
+/* 建物のページの、その建物の印（大きく・赤く） */
+.map-pin.is-current {
+  z-index: 1;
+  width: 40px;
+  height: 40px;
+}
+
+.map-pin.is-current::after {
+  inset: 8px;
+  border-width: 3px;
+  background: var(--danger);
+}
+
+.campus-mapview figcaption {
+  margin-top: 4px;
+  color: var(--text-sub);
+  font-size: 12px;
+}
+
 /* 写真を大きく見る小窓（使い方ガイド） */
 .image-dialog {
   width: min(96vw, 1200px);

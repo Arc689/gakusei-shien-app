@@ -1,10 +1,15 @@
 // 「キャンパス」の画面で使うデータ（data/campus.json）の読み込みと、探すための関数
 // データの型は docs/campus-format.md
-import { CAMPUS_PUBLIC, CAMPUS_FILE } from "./constants.js";
+import { CAMPUS_PUBLIC, CAMPUS_FILE, CAMPUS_MAP_PUBLIC } from "./constants.js";
 
 // 「キャンパス」の画面を出してよいか（公開の設定が true か、自分の PC で開いているとき）
 export function campusEnabled() {
   return CAMPUS_PUBLIC || ["localhost", "127.0.0.1"].includes(location.hostname);
+}
+
+// キャンパスマップ（大学の地図の画像）を出してよいか（公開の設定が true か、自分の PC で開いているとき）
+export function mapEnabled() {
+  return CAMPUS_MAP_PUBLIC || ["localhost", "127.0.0.1"].includes(location.hostname);
 }
 
 // 一度読み込んだデータは取っておく

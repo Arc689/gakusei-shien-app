@@ -59,6 +59,17 @@ export const CALENDAR_FILES = {
 export const CAMPUS_PUBLIC = true;
 export const CAMPUS_FILE = "data/campus.json";
 
+// キャンパスマップ（大学の地図の画像に、建物の印を置く）を、公開中のアプリにも出すか
+//   false：localhost（自分の PC）で開いたときだけ出す。大学から地図を使う許可が取れるまでは false
+//   true ：どこで開いても出す。true にするときは、firebase.json の ignore から "images/campus/**" も外す
+export const CAMPUS_MAP_PUBLIC = false;
+export const CAMPUS_MAP = {
+  file: "images/campus/map.jpg",
+  width: 1600,
+  height: 1248,
+  source: "名桜大学 キャンパスマップ（2026年5月版）",
+};
+
 // 大学のシラバス照会のページ（アプリにない情報は、ここで見てもらう）
 export const SYLLABUS_SITE_URL = "https://mup.meio-u.ac.jp/uprx/up/pk/pky001/Pky00101.xhtml?guestlogin=Kmh006";
 

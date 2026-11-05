@@ -3,7 +3,8 @@
 //   詳しいページ（js/views/campus-detail.js）：
 //     #campus/guide/<id>、#campus/building/<id>、#campus/office/<id>、#campus/room/<教室名>
 //   空き教室さがし（js/views/campus-free.js）：#campus/free
-import { loadCampus, searchCampus } from "../campus-data.js";
+import { loadCampus, searchCampus, mapEnabled } from "../campus-data.js";
+import { createCampusMap } from "./campus-map.js";
 import { INTERESTS } from "../constants.js";
 import { state } from "../state.js";
 import { renderCampusDetail } from "./campus-detail.js";
@@ -126,9 +127,10 @@ function createGuidesSection(data) {
   return section;
 }
 
-// --- 建物 ---
+// --- 建物（キャンパスマップを出してよいときは、地図も） ---
 function createBuildingsSection(data) {
   const section = createSection("建物");
+  if (mapEnabled()) section.append(createCampusMap(data));
   const grid = document.createElement("div");
   grid.className = "campus-grid";
   for (const b of data.buildings) {

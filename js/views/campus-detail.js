@@ -2,6 +2,8 @@
 //   kind：ページの種類（"guide" | "building" | "office" | "room"）
 //   key ：その id（教室は教室名）
 import { campusHref, createSection, createLinkItem, createList, badge, note } from "./campus-parts.js";
+import { mapEnabled } from "../campus-data.js";
+import { createCampusMap } from "./campus-map.js";
 
 // 自習に使えるか（data/campus.json の study）の表示
 export const STUDY_LABELS = {
@@ -58,6 +60,8 @@ function buildingPage(data, building) {
     ["場所", building.description],
     ["入口・行き方", building.entrance],
   ]));
+  // キャンパスマップに、この建物の印を目立たせて出す（出してよいときで、位置が決まっている建物だけ）
+  if (mapEnabled() && building.map) parts.push(createCampusMap(data, building.id));
   parts.push(mapButton(building));
 
   // 中にある窓口
