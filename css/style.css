@@ -550,13 +550,19 @@ h4.board-heading { font-size: 15px; }
 }
 
 /* ===== ボタン ===== */
+/* ===== ボタン共通のベース ===== */
 .btn {
   min-width: 220px;
+  min-height: 48px; /* タッチしやすい48px以上をしっかり確保 */
   padding: 12px 20px;
-  border-radius: 8px;
+  border-radius: 12px; /* 8px → 12px にして今風の少し丸みのあるモダンな印象に */
   font: inherit;
   font-weight: bold;
   cursor: pointer;
+  transition: all 0.15s ease; /* 押したときのスムーズなアニメーション */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .btn:disabled {
@@ -564,16 +570,29 @@ h4.board-heading { font-size: 15px; }
   cursor: default;
 }
 
+/* プライマリボタン（決定・保存など） */
 .btn-primary {
-  border: 1px solid var(--accent);
+  border: none;
   background: var(--accent);
-  color: #fff;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(3, 105, 161, 0.25); /* ボタンと同系色の柔らかい影 */
 }
 
+/* 押したときに少し沈む（押せないボタンは沈まない） */
+.btn-primary:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: 0 2px 6px rgba(3, 105, 161, 0.2);
+}
+
+/* アウトラインボタン（キャンセル・詳細など） */
 .btn-outline {
-  border: 1px solid var(--border);
+  border: 1.5px solid var(--border);
   background: var(--surface);
   color: var(--text);
+}
+
+.btn-outline:active:not(:disabled) {
+  background: var(--bg);
 }
 
 /* ===== 設定 ===== */
