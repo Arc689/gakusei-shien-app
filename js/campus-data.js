@@ -60,7 +60,8 @@ export function searchCampus(data, keyword) {
   return [
     ...data.guides.filter((g) => hit(g.title, g.category, g.answer)).map((item) => ({ kind: "guide", item })),
     ...data.buildings.filter((b) => hit(b.name, b.aliases)).map((item) => ({ kind: "building", item })),
-    ...data.offices.filter((o) => hit(o.name, o.category, o.services)).map((item) => ({ kind: "office", item })),
+    ...data.offices.filter((o) => hit(o.name, o.fullName ?? "", o.aliases ?? [], o.category, o.services))
+      .map((item) => ({ kind: "office", item })),
     ...data.rooms.filter((r) => !r.notRoom && hit(r.name, r.kind)).map((item) => ({ kind: "room", item })),
   ];
 }

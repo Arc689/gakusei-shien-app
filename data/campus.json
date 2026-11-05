@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-10-22",
+  "updatedAt": "2026-11-05",
   "draft": true,
   "buildings": [
     {
@@ -1443,131 +1443,299 @@
   ],
   "offices": [
     {
-      "id": "academic",
+      "id": "w01",
+      "name": "学生課",
+      "fullName": "学生部 学生課（学生サポート係）",
+      "aliases": [],
+      "category": "事務部門",
+      "building": "main",
+      "place": "4階",
+      "phone": "0980-51-1057",
+      "email": "",
+      "hours": "平日9:00～17:00（大学代表は平日9:00～17:00）",
+      "closed": "",
+      "services": "学生証再発行／遺失物・拾得物／サークル（学生団体）設立・継続・活動の各種届出／学内施設使用・備品借用／掲示・文書配布／奨学金・授業料減免の申込受付／アルバイト紹介／学生保険・交通事故対応／各種相談の取次",
+      "url": "",
+      "verified": false,
+      "source": "",
+      "checkedAt": ""
+    },
+    {
+      "id": "w02",
       "name": "教務課",
-      "category": "手続き",
-      "building": null,
-      "place": "",
+      "fullName": "教務部 教務課（教務係・学習支援係）",
+      "aliases": [],
+      "category": "事務部門",
+      "building": "main",
+      "place": "4階",
       "phone": "0980-51-1055",
       "email": "",
-      "hours": "",
+      "hours": "平日9:00～17:00",
       "closed": "",
-      "services": "",
-      "url": "",
-      "verified": false,
-      "source": "UNIVERSAL PASSPORT のトップページ（問い合わせ先として書かれていた番号。2026-10-08 に見た）",
-      "checkedAt": ""
-    },
-    {
-      "id": "student",
-      "name": "学生課",
-      "category": "手続き",
-      "building": null,
-      "place": "",
-      "phone": "",
-      "email": "",
-      "hours": "",
-      "closed": "",
-      "services": "",
+      "services": "各種証明書の発行(対象書類：在学証明書、成績証明書、卒業見込証明書、健康診断証明書、学割証（学校学生生徒旅客運賃割引証）)／休学・復学・退学・再入学・転学部等の学籍手続き／履修登録／学割証／成績・授業関連／欠席届／記載事項変更",
       "url": "",
       "verified": false,
       "source": "",
       "checkedAt": ""
     },
     {
-      "id": "health",
+      "id": "w03",
+      "name": "入試・広報課",
+      "fullName": "教務部 入試・広報課",
+      "aliases": [],
+      "category": "事務部門",
+      "building": "main",
+      "place": "4階",
+      "phone": "0980-51-1056",
+      "email": "",
+      "hours": "平日9:00～17:00（就学相談）",
+      "closed": "",
+      "services": "やんばる奨学金の出願受付／就学相談・就学承諾書／入試関連の案内",
+      "url": "",
+      "verified": false,
+      "source": "",
+      "checkedAt": ""
+    },
+    {
+      "id": "w04",
+      "name": "キャリア支援課",
+      "fullName": "学生部 キャリア支援課",
+      "aliases": [],
+      "category": "事務部門",
+      "building": "sakuraum",
+      "place": "5階",
+      "phone": "0980-51-1058",
+      "email": "",
+      "hours": "平日9:00～17:00",
+      "closed": "",
+      "services": "就職ガイダンス・就職活動支援プログラム／就職・進路相談／進路決定報告／大学院進学相談／求人情報・就職ナビ",
+      "url": "",
+      "verified": false,
+      "source": "",
+      "checkedAt": ""
+    },
+    {
+      "id": "w05",
+      "name": "国際交流課",
+      "fullName": "国際交流課・国際交流センター",
+      "aliases": [],
+      "category": "事務部門・センター",
+      "building": "sakuraum",
+      "place": "5階",
+      "phone": "0980-51-1054",
+      "email": "",
+      "hours": "受付時間：8:30～17:00（月～金、土日祝日除く）",
+      "closed": "",
+      "services": "留学相談／海外協定大学派遣交換留学の募集・選考／学内留学プログラム／海外留学フェア／外国人留学生の修学・生活支援／単位互換手続きの案内",
+      "url": "",
+      "verified": false,
+      "source": "",
+      "checkedAt": ""
+    },
+    {
+      "id": "w06",
+      "name": "言語学習センター",
+      "fullName": "言語学習センター（Language Learning Center）",
+      "aliases": [
+        "LLC"
+      ],
+      "category": "学習支援センター",
+      "building": "sakuraum",
+      "place": "4階",
+      "phone": "0980-51-1117",
+      "email": "",
+      "hours": "月～木曜日 8:45～17:45／金曜日 8:45～16:30",
+      "closed": "",
+      "services": "外国語の学習サポート（学生チューターによるチュータリング・ワークショップ・授業連携）／自主学習スペース・多言語教材（辞書・テキスト）の利用",
+      "url": "",
+      "verified": false,
+      "source": "",
+      "checkedAt": ""
+    },
+    {
+      "id": "w07",
+      "name": "数理学習センター",
+      "fullName": "数理学習センター（Mathematical Science Learning Center）",
+      "aliases": [
+        "MSLC"
+      ],
+      "category": "学習支援センター",
+      "building": "sakuraum",
+      "place": "4階",
+      "phone": "0980-51-1027",
+      "email": "",
+      "hours": "8:45～17:45（月～金、土日祝日除く）",
+      "closed": "",
+      "services": "数理系科目・統計・情報系科目の質問・学習相談／数学専任教員による教育相談／参考書・問題集の利用／検定・試験対策",
+      "url": "",
+      "verified": false,
+      "source": "",
+      "checkedAt": ""
+    },
+    {
+      "id": "w08",
+      "name": "ライティングセンター",
+      "fullName": "ライティングセンター（Meio Writing Center）",
+      "aliases": [
+        "MWC"
+      ],
+      "category": "学習支援センター",
+      "building": "sakuraum",
+      "place": "4階",
+      "phone": "0980-51-1277",
+      "email": "",
+      "hours": "10:30～18:00（月～金）",
+      "closed": "",
+      "services": "文章作成（レポート・論文等）のチュータリング／学部生チューターによる対話型のライティング支援／レポート表紙の配布",
+      "url": "",
+      "verified": false,
+      "source": "",
+      "checkedAt": ""
+    },
+    {
+      "id": "w09",
       "name": "保健センター",
-      "category": "健康",
+      "fullName": "保健センター（保健室）",
+      "aliases": [],
+      "category": "健康・相談",
       "building": "hall",
-      "place": "",
-      "phone": "",
+      "place": "1階",
+      "phone": "0980-51-1066",
       "email": "",
-      "hours": "",
+      "hours": "月～金 8:30～17:00（土日・祝祭日・年末年始を除く）",
       "closed": "",
-      "services": "",
+      "services": "応急処置／健康チェック（血圧・体脂肪・視力等）／定期健康診断／健康相談／カウンセリング予約の取次",
       "url": "",
       "verified": false,
-      "source": "キャンパスマップ（https://www.meio-u.ac.jp/campus/map/）の建物名から作った下書き",
+      "source": "",
       "checkedAt": ""
     },
     {
-      "id": "counseling",
-      "name": "カウンセリング室",
-      "category": "相談",
+      "id": "w10",
+      "name": "学生相談室",
+      "fullName": "学生相談室（カウンセリング室）",
+      "aliases": [],
+      "category": "健康・相談",
       "building": "hall",
-      "place": "",
-      "phone": "",
+      "place": "1階",
+      "phone": "0980-51-1066（保健室）",
       "email": "",
-      "hours": "",
+      "hours": "原則予約制（予約は保健室経由）／長期休暇期間中は閉室予定",
       "closed": "",
-      "services": "",
+      "services": "専門カウンセラーによるカウンセリング（学業・進路・人間関係・心の悩み等）／必要に応じた他の専門機関の紹介",
       "url": "",
       "verified": false,
-      "source": "キャンパスマップ（https://www.meio-u.ac.jp/campus/map/）の建物名から作った下書き",
+      "source": "",
       "checkedAt": ""
     },
     {
-      "id": "library",
-      "name": "附属図書館",
-      "category": "図書",
+      "id": "w11",
+      "name": "図書館",
+      "fullName": "附属図書館（図書課 情報サービス係）",
+      "aliases": [],
+      "category": "図書館",
       "building": "library",
       "place": "",
-      "phone": "",
+      "phone": "0980-51-1062",
       "email": "",
-      "hours": "",
+      "hours": "開館：平日（授業のある日）8:45～22:00／平日（長期休暇等）8:45～17:00／土曜12:00～18:00／日曜・館長が休館と認めた日は休館",
       "closed": "",
-      "services": "",
-      "url": "",
-      "verified": false,
-      "source": "キャンパスマップ（https://www.meio-u.ac.jp/campus/map/）の建物名から作った下書き",
-      "checkedAt": ""
-    },
-    {
-      "id": "career",
-      "name": "キャリア支援",
-      "category": "就活",
-      "building": null,
-      "place": "",
-      "phone": "",
-      "email": "",
-      "hours": "",
-      "closed": "",
-      "services": "",
+      "services": "資料の貸出・返却／予約・リクエスト／複写／レファレンス／ILL（相互貸借）／MyLibrary／データベース・電子ジャーナル",
       "url": "",
       "verified": false,
       "source": "",
       "checkedAt": ""
     },
     {
-      "id": "mnc",
-      "name": "メディアネットワークセンター",
-      "category": "パソコン",
-      "building": "lecture1",
-      "place": "",
-      "phone": "",
+      "id": "w12",
+      "name": "教員養成支援センター",
+      "fullName": "",
+      "aliases": [],
+      "category": "学習支援センター",
+      "building": "main",
+      "place": "4階",
+      "phone": "0980-51-1560",
       "email": "",
-      "hours": "",
+      "hours": "月～金 8:30～17:00（土日・祝祭日は休み。長期休暇中も利用可）",
       "closed": "",
-      "services": "",
+      "services": "教職相談（教員免許・教員採用試験等）／教職関連資料・採用試験過去問の閲覧・貸出／教職課程の案内",
       "url": "",
       "verified": false,
-      "source": "キャンパスマップ（https://www.meio-u.ac.jp/campus/map/）の建物名から作った下書き",
+      "source": "",
       "checkedAt": ""
     },
     {
-      "id": "international",
-      "name": "留学生センター",
-      "category": "その他",
-      "building": "international",
-      "place": "",
+      "id": "w13",
+      "name": "メディアネットワークセンター",
+      "fullName": "メディアネットワークセンター（Media Network Center）",
+      "aliases": [
+        "MNC"
+      ],
+      "category": "情報システム",
+      "building": "lecture1",
+      "place": "202教室",
+      "phone": "0980-51-1243",
+      "email": "",
+      "hours": "8:30~19:00",
+      "closed": "",
+      "services": "学内ネットワーク・情報システムの管理・相談／アクティブラーニング教室の設置運営／システム・IT関連の問い合わせ受付",
+      "url": "",
+      "verified": false,
+      "source": "",
+      "checkedAt": ""
+    },
+    {
+      "id": "w14",
+      "name": "ウェルナビ",
+      "fullName": "名桜ウェルナビ",
+      "aliases": [],
+      "category": "学生支援団体",
+      "building": "sakuraum",
+      "place": "4階",
       "phone": "",
       "email": "",
       "hours": "",
-      "closed": "",
-      "services": "",
+      "closed": "電話・受付時間は公式サイトに記載がありません",
+      "services": "学生ボランティアによる新入生支援（大学生活・履修方法のアドバイス）／学内イベントの企画・運営",
       "url": "",
       "verified": false,
-      "source": "キャンパスマップ（https://www.meio-u.ac.jp/campus/map/）の建物名から作った下書き",
+      "source": "",
+      "checkedAt": ""
+    },
+    {
+      "id": "w15",
+      "name": "留学生センター",
+      "fullName": "",
+      "aliases": [],
+      "category": "国際・寮",
+      "building": null,
+      "place": "国際交流センター（施設）",
+      "phone": "",
+      "email": "",
+      "hours": "",
+      "closed": "電話・受付時間は公式サイトに記載がありません",
+      "services": "外国人留学生向けの学習・生活支援／留学生寮（全95室・全室個室）の運営",
+      "url": "",
+      "verified": false,
+      "source": "",
+      "checkedAt": ""
+    },
+    {
+      "id": "w16",
+      "name": "ハラスメント相談",
+      "fullName": "ハラスメント相談窓口（学生相談室・保健室・学生課・総務課）",
+      "aliases": [],
+      "category": "健康・相談",
+      "building": null,
+      "place": "学生相談室・保健室（多目的ホール1階）／学生課（本館4階）／総務課（本館5階）",
+      "phone": "0980-51-1066／0980-51-1057／0980-51-1100",
+      "email": "",
+      "hours": "平日9:00～17:00",
+      "closed": "",
+      "services": "セクシュアル・ハラスメント、アカデミック・ハラスメント等の相談受付（秘密厳守・不利益な取扱いなし）／書面による郵送相談（総務課長あて親展）",
+      "url": "",
+      "verified": false,
+      "source": "",
       "checkedAt": ""
     },
     {
@@ -1600,7 +1768,7 @@
       "links": [
         {
           "type": "office",
-          "id": "academic"
+          "id": "w02"
         }
       ],
       "verified": false,
@@ -1618,7 +1786,7 @@
       "links": [
         {
           "type": "office",
-          "id": "academic"
+          "id": "w02"
         }
       ],
       "verified": false,
@@ -1663,7 +1831,7 @@
       "links": [
         {
           "type": "office",
-          "id": "student"
+          "id": "w01"
         }
       ],
       "verified": false,
@@ -1681,7 +1849,7 @@
       "links": [
         {
           "type": "office",
-          "id": "health"
+          "id": "w09"
         },
         {
           "type": "building",
@@ -1703,7 +1871,7 @@
       "links": [
         {
           "type": "office",
-          "id": "counseling"
+          "id": "w10"
         }
       ],
       "verified": false,
@@ -1721,7 +1889,7 @@
       "links": [
         {
           "type": "office",
-          "id": "student"
+          "id": "w01"
         }
       ],
       "verified": false,
@@ -1757,7 +1925,7 @@
       "links": [
         {
           "type": "office",
-          "id": "mnc"
+          "id": "w13"
         }
       ],
       "verified": false,
@@ -1775,7 +1943,7 @@
       "links": [
         {
           "type": "office",
-          "id": "mnc"
+          "id": "w13"
         }
       ],
       "verified": false,
@@ -1811,7 +1979,7 @@
       "links": [
         {
           "type": "office",
-          "id": "international"
+          "id": "w05"
         }
       ],
       "verified": false,
@@ -1829,7 +1997,7 @@
       "links": [
         {
           "type": "office",
-          "id": "career"
+          "id": "w04"
         }
       ],
       "verified": false,
@@ -1847,7 +2015,7 @@
       "links": [
         {
           "type": "office",
-          "id": "career"
+          "id": "w04"
         }
       ],
       "verified": false,
@@ -1865,7 +2033,7 @@
       "links": [
         {
           "type": "office",
-          "id": "career"
+          "id": "w04"
         }
       ],
       "verified": false,

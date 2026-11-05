@@ -92,6 +92,8 @@
 | `tools/check_syllabus.py` | シラバスのデータが型どおりかをチェックする |
 | `tools/build_catalog.py` | シラバスと時間割を照らし合わせて、アプリ用のファイルを作る |
 | `tools/make_icons.py` | 仮のアイコンを作る |
+| `tools/build_campus.py` | 窓口の CSV から `data/campus.json` の窓口を作り直す |
+| `data/src/campus-offices.csv` | メンバーが調べた窓口の一覧（元のデータ。公開はしない） |
 | `docs/data.md` | データの作り方 |
 | `docs/deploy.md` | 公開のしかた |
 | `docs/syllabus-format.md` | シラバスのデータの型（メンバー向け） |

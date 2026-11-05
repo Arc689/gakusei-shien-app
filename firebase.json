@@ -18,6 +18,7 @@
       "受け渡し/**",
       "調べもの/**",
       "data/syllabus-*.json",
+      "data/src/**",
       "data/timetable-*.json",
       "data/syllabus.example.json",
       "js/firebase-config.example.js"

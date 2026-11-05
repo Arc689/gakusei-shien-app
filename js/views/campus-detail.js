@@ -93,16 +93,24 @@ function buildingPage(data, building) {
 function officePage(data, office) {
   const building = data.buildings.find((b) => b.id === office.building);
   const parts = [title(office.name, office.verified, office.category)];
+  // 電話は「／」で区切って複数書けるので、1つずつ電話のリンクにする
+  //   例：「0980-51-1066（保健室）」→ 番号の部分だけをリンク先に使う
+  const phones = (office.phone ?? "").split("／").map((s) => s.trim()).filter((s) => s);
+  const phoneRows = phones.map((p) => {
+    const number = p.match(/[\d-]{9,}/)?.[0] ?? "";
+    return ["電話", p, number ? `tel:${number.replace(/-/g, "")}` : ""];
+  });
   parts.push(infoList([
+    ["正式な名前", office.fullName],
     ["場所", [building?.name, office.place].filter((s) => s).join(" "), building ? campusHref.building(building.id) : ""],
-    ["電話", office.phone, office.phone ? `tel:${office.phone.replace(/[^\d+]/g, "")}` : ""],
+    ...phoneRows,
     ["メール", office.email, office.email ? `mailto:${office.email}` : ""],
     ["受付時間", office.hours],
     ["休み・注意", office.closed],
     ["できること", office.services],
     ["大学の案内", office.url ? "大学のページを開く" : "", office.url, true],
   ]));
-  if (!office.phone && !office.hours && !office.services) {
+  if (!office.phone && !office.hours && !office.closed && !office.services) {
     parts.push(note("場所・電話・受付時間などは、いま調べているところです。"));
   }
 

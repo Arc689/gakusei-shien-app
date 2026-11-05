@@ -134,4 +134,12 @@ python tools/build_catalog.py data/syllabus-2026-s2.json data/timetable-2026-s2.
 ## キャンパスのデータ
 
 「キャンパス」の画面（建物・教室・窓口・こんなときは）は `data/campus.json` を使います。型は `docs/campus-format.md` です。
+
+- **窓口**は、メンバーが調べた `data/src/campus-offices.csv` から作ります。CSV を直したら、次を実行する
+
+  ```
+  python tools/build_campus.py --offices data/src/campus-offices.csv
+  ```
+
+  実行すると、窓口ごとの建物・電話・確認中かどうかの一覧と、「こんなときは」のリンク先がなくなっていないかが表示される
 今は仮のデータ（`"draft": true`、すべて確認中）で、メンバーが `調べもの/` の Excel で確かめた内容から作り直す予定です。
