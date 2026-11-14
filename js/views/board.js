@@ -14,6 +14,7 @@ import {
   canWriteBoard, CANNOT_WRITE_TEXT, ensureRulesAgreed, openPostDialog, openReplyDialog, openReportDialog, boardErrorMessage,
 } from "./board-dialogs.js";
 import { normalizeText } from "../campus-data.js";
+import { canEditPost, coEditedText, createCoEditPanel } from "./board-coedit.js";
 
 // 一覧の絞り込み・探す言葉・並べ方（ほかのタブに移っても、そのままにする）
 let typeFilter = "all";   // 種類（"all" ＝すべて）
@@ -176,12 +177,15 @@ async function renderDetail(container, id) {
   h2.append(typeBadge(post.type), post.title);
   const meta = document.createElement("p");
   meta.className = "board-meta";
-  meta.textContent = [post.authorName, dateText(post.createdAt) + editedText(post), hiddenText(post)].filter((s) => s).join("・");
+  meta.textContent = [post.authorName, dateText(post.createdAt) + editedText(post) + coEditedText(post), hiddenText(post)].filter((s) => s).join("・");
   // 本文は書式つき（見出し・箇条書き・チェックリストなど）。チェックはこの端末に保存する
   const body = renderFormatted(post.body, `${state.user.uid}:post:${post.id}`);
   article.append(h2, meta, body, await actions("post", post, mine, rerender, () => {
     location.hash = "#board";
   }));
+  // みんなで直す（直せる人の設定・合言葉・直す人・直した記録）
+  const coEdit = await createCoEditPanel(post, rerender);
+  if (coEdit) article.append(coEdit);
   container.append(article);
 
   // 回答・コメント
@@ -278,9 +282,14 @@ async function actions(kind, item, mine, rerender, onDeleted) {
     }
   });
   bar.append(like);
-  if (mine) {
+  // 直す：書いた本人と、共同編集で直せる人（書き込みだけ）
+  if (mine || (kind === "post" && (await canEditPost(item)))) {
     const edit = createButton("直す", "btn-small");
-    edit.addEventListener("click", () => (kind === "post" ? openPostDialog(item, rerender) : openReplyDialog(item, rerender)));
+    edit.addEventListener("click", () => {
+      if (kind !== "post") openReplyDialog(item, rerender);
+      else if (mine) openPostDialog(item, rerender);
+      else ensureRulesAgreed(() => openPostDialog(item, rerender));
+    });
     bar.append(edit);
   }
   if (mine || state.isAdmin) {

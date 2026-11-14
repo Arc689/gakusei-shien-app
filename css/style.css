@@ -265,6 +265,89 @@ h4.board-heading { font-size: 15px; }
   margin: 4px 0 12px;
 }
 
+/* みんなで直す（共同編集）の欄 */
+.board-coedit {
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--card-radius);
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
+}
+
+.board-coedit h3 {
+  margin: 0 0 6px;
+  font-size: 15px;
+}
+
+.board-coedit p {
+  margin: 0 0 8px;
+}
+
+.board-coedit .btn-small {
+  margin: 0 6px 8px 0;
+}
+
+.board-code {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--accent-light);
+  color: var(--accent);
+  font-family: ui-monospace, "Consolas", monospace;
+  font-size: 18px;
+  letter-spacing: 0.12em;
+  user-select: all; /* 押すと全部選べる（コピーしやすく） */
+}
+
+.board-coedit-sub {
+  font-weight: bold;
+}
+
+.board-editor-list,
+.board-history {
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.board-editor-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  border-bottom: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+
+.board-editor-list li .btn-small {
+  margin: 0;
+}
+
+/* 直した記録の小窓 */
+.board-history li {
+  padding: 8px 0 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.board-history-head {
+  margin: 0 0 4px;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.board-history-body {
+  margin: 0 0 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--bg);
+}
+
+.board-history-title {
+  margin: 0 0 4px;
+  font-weight: bold;
+}
+
 /* 一覧の上の、探す言葉・並べ方・自分の書き込みだけ */
 .board-tools {
   display: flex;

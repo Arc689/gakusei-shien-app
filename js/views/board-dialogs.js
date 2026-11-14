@@ -4,6 +4,7 @@ import { state } from "../state.js";
 import { saveSettings, savePost, saveReply, reportItem, dataErrorMessage } from "../db.js";
 import { createField, createTextInput, createTextArea, createButton } from "./form-parts.js";
 import { createFormatEditor } from "./board-format.js";
+import { createEditModeField } from "./board-coedit.js";
 
 // 利用のルール（書き込む前に読んで同意してもらう）
 const RULES = [
@@ -24,7 +25,8 @@ export function canWriteBoard() {
 // 書き込めない人に出す説明
 export const CANNOT_WRITE_TEXT = `書き込めるのは、大学のメール（@${BOARD_STUDENT_DOMAIN}）でログインした人だけです。読むことはできます。`;
 
-// 小窓の共通の部品（タイトル・エラー・ボタン）
+// 小窓の共通の部品（タイトル・エラー・ボタン）。共同編集の小窓でも使う
+export { createDialog as createBoardDialog };
 function createDialog(titleText) {
   const dialog = document.createElement("dialog");
   dialog.className = "course-dialog board-dialog"; // 掲示板の小窓は、書きやすいように PC では広くする
@@ -83,8 +85,10 @@ export function ensureRulesAgreed(onAgree) {
 
 // 書き込みを書く・直す小窓
 //   post：直すときはその書き込み、新しく書くときは null。onSaved(id)：保存したあとに呼ぶ
+//   書いた本人以外（共同編集で直す人）は、題名と本文だけ直せる（種類・直せる人の欄は出さない）
 export function openPostDialog(post, onSaved) {
   const { dialog, form, error } = createDialog(post ? "書き込みを直す" : "書き込む");
+  const isAuthor = !post || post.authorUid === state.user.uid;
 
   const typeSelect = document.createElement("select");
   for (const t of BOARD_TYPES) {
@@ -106,7 +110,10 @@ export function openPostDialog(post, onSaved) {
 
   const note = document.createElement("p");
   note.className = "board-note";
-  note.textContent = `ニックネーム「${state.settings.nickname}」で書き込みます。個人がわかる情報は書かないでください。`;
+  note.textContent = isAuthor
+    ? `ニックネーム「${state.settings.nickname}」で書き込みます。個人がわかる情報は書かないでください。`
+    : `「${post.authorName}」さんの書き込みを、ニックネーム「${state.settings.nickname}」で直します。直した記録は、書いた人に見えます。`;
+  const editMode = isAuthor ? createEditModeField(post) : null;
 
   const cancel = createButton("キャンセル", "btn btn-outline");
   const save = createButton(post ? "保存" : "書き込む", "btn btn-primary");
@@ -116,9 +123,10 @@ export function openPostDialog(post, onSaved) {
   buttons.append(cancel, save);
 
   form.append(
-    createField("種類", typeSelect),
+    ...(isAuthor ? [createField("種類", typeSelect)] : []),
     createField(`題名（${BOARD_LIMITS.title}文字まで）`, titleInput),
     bodyField,
+    ...(editMode ? [editMode.element] : []),
     note, error, buttons,
   );
   cancel.addEventListener("click", () => dialog.close());
@@ -132,7 +140,7 @@ export function openPostDialog(post, onSaved) {
     save.disabled = true;
     error.textContent = "";
     try {
-      input.editMode = post?.editMode ?? "owner"; // 直せる人（選ぶ欄は次の段階で足す）
+      input.editMode = editMode ? editMode.select.value : post.editMode; // 直せる人（書いた本人だけが変えられる）
       const id = await savePost(post ?? null, input, { uid: state.user.uid, name: state.settings.nickname });
       dialog.close();
       onSaved(id);
