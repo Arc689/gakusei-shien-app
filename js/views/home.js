@@ -3,7 +3,7 @@ import { DAY_NAMES, PERIODS, TERMS } from "../constants.js";
 import { state, coursesOfDay } from "../state.js";
 import { dueGroup, compareDue } from "../due.js";
 import { createAssignmentItem } from "./assignments.js";
-import { createItemsSection } from "./home-items.js";
+import { createItemsSection, createCourseItems } from "./home-items.js";
 import { createAttendanceButtons } from "./home-attendance.js";
 import { dayInfo, calendarSource } from "../calendar.js";
 import { createNextEventsSection } from "./home-calendar.js";
@@ -36,10 +36,14 @@ export function renderHome(container) {
   term.className = "today-term";
   term.textContent = TERMS.find((t) => t.id === state.settings.currentTerm)?.label ?? "";
 
+  // 日付と学期は1行に並べる（学期は右寄せ）
+  const dateRow = document.createElement("div");
+  dateRow.className = "today-date-row";
+  dateRow.append(heading, term);
+
   container.append(
     greeting,
-    heading,
-    term,
+    dateRow,
     createCoursesSection(today, () => renderHome(container)),
     createItemsSection(today, () => renderHome(container)),
     ...[createNextEventsSection(today)].filter((s) => s !== null), // 学年暦がないときは出さない
@@ -76,10 +80,15 @@ function createCoursesSection(today, onChange) {
   }
   if (info.weekday === null) return section; // 講義がない日は、お知らせだけ
 
+  const title = document.createElement("h2");
+  title.className = "home-title";
+  title.textContent = "今日の授業";
+  section.append(title);
+
   const courses = coursesOfDay(info.weekday);
   if (courses.length === 0) {
     const none = document.createElement("p");
-    none.className = "home-none";
+    none.className = "home-none home-card";
     none.textContent = "今日の授業はありません";
     section.append(none);
     return section;
@@ -89,7 +98,7 @@ function createCoursesSection(today, onChange) {
   const list = document.createElement("ul");
   list.className = "today-list";
   for (const course of courses) {
-    list.append(createItem(course, onChange));
+    list.append(createItem(course, today, onChange));
   }
   section.append(list);
   return section;
@@ -111,7 +120,7 @@ function createAssignmentsSection(now, onChange) {
 
   if (entries.length === 0) {
     const none = document.createElement("p");
-    none.className = "home-none";
+    none.className = "home-none home-card";
     none.textContent = "期限切れ・今日・明日が締切のものはありません";
     section.append(none);
   } else {
@@ -127,18 +136,21 @@ function createAssignmentsSection(now, onChange) {
   const link = document.createElement("a");
   link.className = "home-more";
   link.href = "#assignments";
-  link.textContent = "すべての締切を見る";
+  link.textContent = "すべての締切を見る ＞";
   section.append(link);
   return section;
 }
 
-// 授業1つ分の行を作る（時限と時間、科目名、教室、出席の記録のボタン）
-function createItem(course, onChange) {
+// 授業1つ分のカードを作る
+//   1行目：時限と時間（左）・教室（右）、2行目：科目名、その下：持ち物（チェックつき）・出席の記録のボタン
+function createItem(course, today, onChange) {
   const item = document.createElement("li");
   item.className = "today-item";
 
-  // 左側：時限と時間
-  const time = document.createElement("div");
+  // 1行目：時限と時間、教室
+  const top = document.createElement("div");
+  top.className = "today-top";
+  const time = document.createElement("span");
   time.className = "today-time";
   const periodText = document.createElement("strong");
   periodText.textContent = `${course.period}限`;
@@ -146,20 +158,21 @@ function createItem(course, onChange) {
   const range = document.createElement("span");
   range.textContent = p ? `${p.start}〜${p.end}` : "";
   time.append(periodText, range);
+  const room = document.createElement("span");
+  room.className = "today-room";
+  room.textContent = course.room || "教室未登録";
+  linkRoom(room, course.room);
+  top.append(time, room);
 
-  // 右側：科目名と教室
-  const info = document.createElement("div");
-  info.className = "today-info";
+  // 2行目：科目名
   const name = document.createElement("p");
   name.className = "today-name";
   name.textContent = course.name;
-  const room = document.createElement("p");
-  room.className = "today-room";
-  room.textContent = course.room || "教室未登録";
-  info.append(name, room, createAttendanceButtons(course, onChange));
-  linkRoom(room, course.room);
 
-  item.append(time, info);
+  item.append(top, name);
+  const items = createCourseItems(course, today); // 持ち物がなければ出さない
+  if (items) item.append(items);
+  item.append(createAttendanceButtons(course, onChange));
   return item;
 }
 

@@ -1,8 +1,10 @@
-// ホームの「持ち物」の欄
-//   ・「今日」「明日」を切り替えて、その日の授業の持ち物と、いつもの持ち物をまとめて出す
+// ホームの「持ち物」の欄と、授業のカードの中の持ち物
+//   ・「今日」は、いつもの持ち物だけを出す（授業の持ち物は、上の「今日の授業」のカードの中に出す）
+//   ・「明日」は、明日の授業の持ち物と、いつもの持ち物をまとめて出す
 //   ・かばんに入れたらチェックする。チェックは、このブラウザの中だけに日付ごとに保存する（localStorage）
 //     → 前の夜に「明日」でチェックしておけば、次の朝「今日」で見てもチェックが残っている
 //     → 過ぎた日のチェックは、自動で消す
+//     → 授業のカードの中のチェックと、この欄のチェックは同じ保存を使う（どちらで付けても同じ）
 import { state, coursesOfDay, itemsList } from "../state.js";
 import { dateKey } from "../due.js";
 import { dayInfo } from "../calendar.js";
@@ -50,20 +52,24 @@ export function createItemsSection(now, onChange) {
 
   // 学年暦に合わせた曜日（振替の日は別の曜日、講義がない日は null）
   const weekday = dayInfo(date).weekday;
-  const entries = weekday === null ? null : itemsOfDay(weekday);
+  const entries = weekday === null ? null : itemsOfDay(weekday, showTomorrow);
   const dayWord = showTomorrow ? "明日" : "今日";
   if (entries === null) {
     section.append(note(`${dayWord}は授業がないので、持ち物はありません`));
     return section;
   }
   if (entries.length === 0) {
-    section.append(note("持ち物は登録されていません。時間割で科目をタップすると登録できます。"));
+    // 「今日」で、授業の持ち物だけあるときは、カードにあることを伝える
+    const courseItems = !showTomorrow && itemsOfDay(weekday, true).length > 0;
+    section.append(note(courseItems
+      ? "授業の持ち物は、上の授業のカードにあります。いつもの持ち物は、設定で登録できます。"
+      : "持ち物は登録されていません。時間割で科目をタップすると登録できます。"));
     return section;
   }
 
   const checked = loadChecks(key);
   const list = document.createElement("ul");
-  list.className = "items-list";
+  list.className = "items-list home-card";
   for (const entry of entries) {
     const item = document.createElement("li");
     const label = document.createElement("label");
@@ -73,9 +79,11 @@ export function createItemsSection(now, onChange) {
     check.type = "checkbox";
     check.checked = checked.has(entry.name);
     check.addEventListener("change", () => {
-      if (check.checked) checked.add(entry.name);
-      else checked.delete(entry.name);
-      saveChecks(key, checked);
+      // 保存の中身は、押したときに読み直す（授業のカードで付けたチェックを消さないため）
+      const latest = loadChecks(key);
+      if (check.checked) latest.add(entry.name);
+      else latest.delete(entry.name);
+      saveChecks(key, latest);
       label.classList.toggle("items-done", check.checked);
     });
 
@@ -96,8 +104,9 @@ export function createItemsSection(now, onChange) {
 }
 
 // その曜日の持ち物を返す。授業がない日は null
+//   withCourses：授業の持ち物も入れるか（false なら、いつもの持ち物だけ）
 //   返す形：[{ name: "運動靴", from: ["体育実技I"] }, ...]（いつもの持ち物が先、そのあと時限の順）
-function itemsOfDay(day) {
+function itemsOfDay(day, withCourses) {
   const courses = coursesOfDay(day);
   if (courses.length === 0) return null;
 
@@ -108,6 +117,7 @@ function itemsOfDay(day) {
     if (!e.from.includes(from)) e.from.push(from);
   };
   for (const name of itemsList(state.settings.commonItems)) add(name, "いつもの持ち物");
+  if (!withCourses) return [...entries.values()];
   for (const course of courses) {
     for (const name of itemsList(course.items)) add(name, course.name);
   }
@@ -119,6 +129,41 @@ function note(text) {
   p.className = "home-none";
   p.textContent = text;
   return p;
+}
+
+// 授業のカードの中に出す、その授業の持ち物（今日の分。チェックは上の欄と同じ保存を使う）
+//   持ち物がなければ null を返す
+export function createCourseItems(course, now) {
+  const names = itemsList(course.items);
+  if (names.length === 0) return null;
+  const key = dateKey(now);
+  const box = document.createElement("ul");
+  box.className = "course-items";
+  box.setAttribute("aria-label", `「${course.name}」の持ち物`);
+  for (const name of names) {
+    const li = document.createElement("li");
+    const label = document.createElement("label");
+    label.className = "course-item";
+    const check = document.createElement("input");
+    check.type = "checkbox";
+    check.checked = loadChecks(key).has(name);
+    check.addEventListener("change", () => {
+      // 保存の中身は、押したときに読み直す（ほかのカードで付けたチェックを消さないため）
+      const checked = loadChecks(key);
+      if (check.checked) checked.add(name);
+      else checked.delete(name);
+      saveChecks(key, checked);
+      label.classList.toggle("items-done", check.checked);
+    });
+    const text = document.createElement("span");
+    text.className = "items-name";
+    text.textContent = name;
+    label.append(check, text);
+    label.classList.toggle("items-done", check.checked);
+    li.append(label);
+    box.append(li);
+  }
+  return box;
 }
 
 // ===== チェックの保存（localStorage） =====

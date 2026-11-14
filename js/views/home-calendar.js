@@ -17,12 +17,12 @@ export function createNextEventsSection(now) {
   const items = upcomingItems(today, state.settings.department || null, currentGrade());
   if (items.length === 0) {
     const none = document.createElement("p");
-    none.className = "home-none";
+    none.className = "home-none home-card";
     none.textContent = "30日以内の予定はありません";
     section.append(none);
   } else {
     const list = document.createElement("ul");
-    list.className = "calendar-list";
+    list.className = "calendar-list home-card";
     for (const item of items) {
       list.append(createCalendarRow(item, itemWhenText(item, today)));
     }
@@ -32,7 +32,7 @@ export function createNextEventsSection(now) {
   const link = document.createElement("a");
   link.className = "home-more";
   link.href = "#calendar";
-  link.textContent = "学年暦をすべて見る";
+  link.textContent = "学年暦をすべて見る ＞";
   section.append(link);
   return section;
 }

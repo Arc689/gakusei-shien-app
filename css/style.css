@@ -4,7 +4,9 @@
   --accent-light: #f0f9ff;  /* アクセントの薄い色（選んだもの・お知らせの背景） */
   --surface: #ffffff;       /* カード・入力欄・ボタン・見出し・タブなど「中身の背景」（白） */
   --text: #0f172a;          /* 文字の色（濃いネイビー） */
-  --text-sub: #64748b;      /* 補足の文字の色 */
+  --text-sub: #475569;      /* 補足の文字の色（白の上で 7.58、薄い灰色の上でも 4.5 以上） */
+  --card-radius: 12px;      /* カードの角の丸み */
+  --card-shadow: 0 2px 6px rgba(0, 0, 0, 0.04); /* カードの薄い影 */
   --border: #cbd5e1;        /* 線の色 */
   --bg: #f8fafc;            /* ページ全体の背景（ごく薄い灰色） */
   --danger: #dc2626;        /* 注意の色（期限切れ・エラー・削除） */
@@ -497,9 +499,9 @@ h4.board-heading { font-size: 15px; }
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
-  margin-right: -8px;
+  width: 44px; /* 押しやすい大きさ（44px 四方） */
+  height: 44px;
+  margin-right: -10px;
   color: var(--text-sub);
 }
 
@@ -858,10 +860,20 @@ h4.board-heading { font-size: 15px; }
 
 /* ===== ホーム ===== */
 .today-greeting {
-  margin: 0 0 4px;
+  margin: 0 0 2px;
   color: var(--accent);
   font-size: 14px;
   font-weight: bold;
+}
+
+/* 日付（左）と学期（右）を1行に */
+.today-date-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 8px;
+  margin-bottom: 14px;
 }
 
 .today-date {
@@ -871,9 +883,41 @@ h4.board-heading { font-size: 15px; }
 }
 
 .today-term {
-  margin: 0 0 16px;
+  margin: 0;
   color: var(--text-sub);
   font-size: 14px;
+}
+
+/* ホームのまとまりの見出し（今日の授業） */
+.home-title {
+  margin: 0 0 10px;
+  font-size: 16px;
+}
+
+/* ホームの白いカード（持ち物・次の予定・何もないときの文） */
+.home-card {
+  padding: 4px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--card-radius);
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
+}
+
+p.home-card {
+  margin: 0;
+  padding: 12px 14px;
+}
+
+/* 一覧（ul）のカード。後ろにある .items-list などの「余白なし」より強くする */
+ul.home-card {
+  margin: 0;
+  padding: 4px 14px;
+}
+
+/* カードの中の最後の行は、下の線を消す */
+.home-card > li:last-child,
+.home-card > li:last-child .items-row {
+  border-bottom: none;
 }
 
 /* 「今日の授業はありません」など */
@@ -981,8 +1025,9 @@ h4.board-heading { font-size: 15px; }
 
 /* 学年暦からのお知らせ（振替・講義がない日・試験期間など） */
 .today-notice {
-  margin: 0 0 12px;
+  margin: 0 0 16px;
   padding: 10px 12px;
+  border: 1px solid #bae6fd;
   border-radius: 8px;
   background: var(--accent-light);
   font-size: 14px;
@@ -990,10 +1035,12 @@ h4.board-heading { font-size: 15px; }
 
 .today-notice-noClass,
 .today-notice-break {
+  border-color: #e2e8f0;
   background: #f0efec;
 }
 
 .today-notice-exam {
+  border-color: #fde68a;
   background: #fff3bf;
 }
 
@@ -1011,7 +1058,7 @@ h4.board-heading { font-size: 15px; }
 
 /* 持ち物 */
 .home-items {
-  margin-top: 28px;
+  margin-top: 24px;
 }
 
 /* 「今日／明日」の切り替え */
@@ -1088,7 +1135,7 @@ h4.board-heading { font-size: 15px; }
 
 /* 締切が近い課題 */
 .home-assignments {
-  margin-top: 28px;
+  margin-top: 24px;
 }
 
 .home-assignments h2 {
@@ -1097,105 +1144,160 @@ h4.board-heading { font-size: 15px; }
 }
 
 .home-more {
-  display: inline-block;
-  margin-top: 4px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px; /* 押しやすい高さ */
   color: var(--accent);
   font-size: 14px;
+  font-weight: bold;
+  text-decoration: none;
 }
 
 /* 今日の授業の一覧 */
 .today-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+/* 授業1つ分のカード（左にアクセントの太い線） */
 .today-item {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  padding: 12px;
-  margin-bottom: 8px;
+  padding: 12px 14px;
   border: 1px solid var(--border);
-  border-left: 4px solid var(--accent); /* 左にアクセントの線 */
-  border-radius: 8px;
+  border-left: 5px solid var(--accent);
+  border-radius: var(--card-radius);
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
+}
+
+/* 1行目：時限と時間（左）、教室（右） */
+.today-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+  margin-bottom: 4px;
 }
 
 .today-time {
-  flex-shrink: 0;
-  width: 80px;
-  text-align: center;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--accent-light);
 }
 
 .today-time strong {
-  display: block;
   color: var(--accent);
-  font-size: 18px;
+  font-size: 14px;
 }
 
 .today-time span {
-  color: var(--text-sub);
-  font-size: 11px;
-}
-
-.today-info {
-  min-width: 0; /* 長い科目名で横にはみ出さないようにする */
-}
-
-.today-name {
-  margin: 0;
-  font-weight: bold;
-  overflow-wrap: anywhere;
+  color: var(--text-sub); /* 薄い青の上で 7.11 */
+  font-size: 12px;
 }
 
 .today-room {
-  margin: 0;
+  min-width: 0;
   color: var(--text-sub);
-  font-size: 14px;
+  font-size: 13px;
+  text-align: right;
+  overflow-wrap: anywhere;
 }
 
 /* 教室の場所へのリンク（キャンパスの教室のページへ） */
 .today-room a {
   color: var(--accent);
+  font-weight: bold;
+  text-decoration: none;
 }
 
-/* 出席の記録のボタン（出席・欠席・遅刻・公欠）。押してあるものに色が付く */
-.attendance-buttons {
+.today-name {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: bold;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+/* カードの中の持ち物（薄い灰色の箱に、チェックつきで並べる） */
+.course-items {
   display: flex;
   flex-wrap: wrap;
+  gap: 0 14px;
+  margin: 0 0 4px;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: #f1f5f9;
+  list-style: none;
+}
+
+.course-item {
+  display: inline-flex;
+  align-items: center;
   gap: 6px;
+  min-height: 40px; /* 押しやすい高さ */
+  color: var(--text-sub); /* 灰色の上で 6.92 */
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.course-item input {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.course-item .items-name {
+  color: var(--text);
+}
+
+/* 出席の記録のボタン（出席・欠席・遅刻・公欠）。カードの横いっぱいに4つ並べる */
+.attendance-buttons {
+  display: flex;
+  gap: 5px;
   margin-top: 8px;
 }
 
 .attendance-buttons button {
-  min-height: 38px; /* 32px → 38px に広げて押し間違いを防止 */
-  padding: 6px 11px; /* 案は 14px。375px の幅で4つが1行に入るように 11px にした */
+  flex: 1;
+  min-width: 0;
+  max-width: 120px; /* パソコンの広い画面で伸びすぎないように */
+  min-height: 38px;
+  padding: 4px 0;
   border-radius: 999px; /* 丸みのあるカプセル型 */
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--text-sub);
   font: inherit;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   cursor: pointer;
   transition: all 0.15s ease;
 }
 
-/* 押した状態の見た目（色は下の、出席・欠席・遅刻・公欠ごとの色） */
+/* 押した状態の見た目。出席は青・欠席は赤で塗りつぶし、遅刻は黄・公欠は灰（どれも見やすさ 4.5 以上） */
 .attendance-buttons button[aria-pressed="true"] {
   font-weight: bold;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
 }
-.attendance-buttons .attendance-present[aria-pressed="true"] { border-color: #1d4ed8; background: #eff4ff; color: #1d4ed8; }
-.attendance-buttons .attendance-absent[aria-pressed="true"] { border-color: #b42318; background: #fdeceb; color: #b42318; }
-.attendance-buttons .attendance-late[aria-pressed="true"] { border-color: #8a6100; background: #fff3bf; color: #8a6100; }
-.attendance-buttons .attendance-excused[aria-pressed="true"] { border-color: #555; background: #f0efec; color: #555; }
+.attendance-buttons .attendance-present[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: #fff; }
+.attendance-buttons .attendance-absent[aria-pressed="true"] { border-color: var(--danger); background: var(--danger); color: #fff; }
+.attendance-buttons .attendance-late[aria-pressed="true"] { border-color: #b45309; background: #fef3c7; color: #92400e; }
+.attendance-buttons .attendance-excused[aria-pressed="true"] { border-color: #475569; background: #f1f5f9; color: #334155; }
 
 /* これまでの記録のまとめ。欠席の上限が近いときは赤 */
 .attendance-summary {
-  margin: 4px 0 0;
+  margin: 6px 0 0;
   color: var(--text-sub);
   font-size: 12px;
+  text-align: right;
 }
 
 .attendance-warn {
@@ -1358,7 +1460,8 @@ h4.board-heading { font-size: 15px; }
   padding: 10px 12px;
   border: 1px solid var(--border);
   border-left: 4px solid var(--accent);
-  border-radius: 8px;
+  border-radius: var(--card-radius);
+  box-shadow: var(--card-shadow);
   background: var(--surface);
   color: var(--text);
   font: inherit;
@@ -1385,7 +1488,8 @@ h4.board-heading { font-size: 15px; }
   margin: 8px 0 24px;
   padding: 16px;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--card-radius);
+  box-shadow: var(--card-shadow);
 }
 
 .grade-total {
@@ -1502,7 +1606,8 @@ h4.board-heading { font-size: 15px; }
   padding: 10px 12px;
   border: 1px solid var(--border);
   border-left: 4px solid var(--accent);
-  border-radius: 8px;
+  border-radius: var(--card-radius);
+  box-shadow: var(--card-shadow);
   background: var(--surface);
   color: var(--text);
   font: inherit;
@@ -1770,10 +1875,13 @@ h4.board-heading { font-size: 15px; }
 
 /* --- キャンパスの詳しいページ --- */
 .campus-back {
-  display: inline-block;
-  margin: 4px 0 12px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px; /* 押しやすい高さ */
+  margin: 0 0 8px;
   color: var(--accent);
   font-size: 14px;
+  font-weight: bold;
   text-decoration: none;
 }
 
