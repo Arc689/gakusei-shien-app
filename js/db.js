@@ -8,6 +8,8 @@
 //   users/{uid}/assignments/{自動ID}              … 課題（学期に関係なく1つのリスト）
 //   users/{uid}/grades/{自動ID}                   … 成績・単位のメモ（学期に関係なく1つのリスト。1つの授業が1件）
 //   posts/{自動ID}・replies/{自動ID}・reports/{種類_ID_uid} … 掲示板（ログインした人みんなが読める。下の「掲示板」）
+//   postSecrets/{書き込みのID}・postEditors/{書き込みのID_uid}・postHistory/{書き込みのID_回数} … 掲示板の共同編集
+//     （合言葉・合言葉で入った直す人・直した記録。下の「共同編集」）
 //   ※ {uid} は、Firebase がログインした人ごとに付ける番号
 //   ※ 科目の ID を「曜日-時限」にしているので、同じ学期の同じコマに2つの科目は入らない
 import {
@@ -30,7 +32,7 @@ import {
   increment,
 } from "./firebase.js";
 import { DEFAULT_SETTINGS, courseId } from "./state.js";
-import { TERMS, DEFAULT_ASSIGNMENT_KIND, DEFAULT_GOAL_CREDITS, BOARD_PAGE_SIZE } from "./constants.js";
+import { TERMS, DEFAULT_ASSIGNMENT_KIND, DEFAULT_GOAL_CREDITS, BOARD_PAGE_SIZE, BOARD_HISTORY_LIMIT, BOARD_CODE_CHARS, BOARD_CODE_LENGTH } from "./constants.js";
 
 // ===== オフラインのとき =====
 
@@ -392,6 +394,9 @@ function pickPost(d) {
   return {
     id: d.id, type: x.type, title: x.title, body: x.body, authorUid: x.authorUid, authorName: x.authorName,
     hidden: x.hidden, reportCount: x.reportCount, likeCount: x.likeCount ?? 0, solvedReplyId: x.solvedReplyId ?? "",
+    // 共同編集（前に書いた書き込みにはないので、ないときの値を入れる）
+    editMode: x.editMode ?? "owner", editorCount: x.editorCount ?? 0, revision: x.revision ?? 0,
+    updatedByUid: x.updatedByUid ?? x.authorUid, updatedByName: x.updatedByName ?? x.authorName,
     createdAt: x.createdAt?.toDate?.() ?? null, updatedAt: x.updatedAt?.toDate?.() ?? null,
   };
 }
@@ -416,29 +421,90 @@ export async function loadPost(id) {
   return d.exists() ? pickPost(d) : null;
 }
 
-// 書き込みを保存する（新しく書く：id が null。直す：その id。直せるのは種類・題名・本文だけ）
-export async function savePost(id, { type, title, body }, author) {
+// 書き込みを保存する
+//   post：新しく書くときは null、直すときは読み込んだ書き込み（直した回数 revision を使って、先に直されていないか確かめる）
+//   input：{ type, title, body, editMode }（書いた本人以外が直すときは、type・editMode は使わない）
+//   user：{ uid, name }（保存する人）
+//   返す値：書き込みの id
+export async function savePost(post, { type, title, body, editMode = "owner" }, user) {
   assertOnline();
-  if (id === null) {
+  if (post === null) {
     const ref = doc(collection(db, "posts"));
-    await setDoc(ref, {
-      type, title, body, authorUid: author.uid, authorName: author.name,
-      hidden: false, reportCount: 0, likeCount: 0, solvedReplyId: "", createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
+    const batch = writeBatch(db);
+    batch.set(ref, {
+      type, title, body, authorUid: user.uid, authorName: user.name,
+      hidden: false, reportCount: 0, likeCount: 0, solvedReplyId: "",
+      editMode, editorCount: 0, revision: 0, updatedByUid: user.uid, updatedByName: user.name,
+      createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
     });
+    batch.set(historyRef(ref.id, 0), historyData(ref.id, 0, title, body, user));
+    if (editMode === "invited") batch.set(doc(db, "postSecrets", ref.id), { code: makeCode() });
+    await batch.commit();
     return ref.id;
   }
-  await updateDoc(doc(db, "posts", id), { type, title, body, updatedAt: serverTimestamp() });
-  return id;
+  const isAuthor = post.authorUid === user.uid;
+  const changes = { title, body };
+  if (isAuthor) Object.assign(changes, { type, editMode });
+  await saveRevision(post, changes, user);
+  // 「選んだ人だけ」にしたのに合言葉がまだないときは作る（書いた本人だけ）
+  if (isAuthor && editMode === "invited" && (await loadEditCode(post.id)) === null) {
+    await setDoc(doc(db, "postSecrets", post.id), { code: makeCode() });
+  }
+  return post.id;
+}
+
+// 題名・本文などを直して、直した回数を1つ増やし、直した記録を作る（1つの「取引」でまとめて行う）
+//   読み込んだときから、ほかの人が先に直していたら、保存せずに「edit-conflict」のエラーにする
+async function saveRevision(post, changes, user) {
+  const ref = doc(db, "posts", post.id);
+  const revision = await runTransaction(db, async (tx) => {
+    const now = await tx.get(ref);
+    if (!now.exists()) throw Object.assign(new Error("deleted"), { code: "not-found" });
+    const current = now.data().revision ?? 0;
+    if (current !== post.revision) throw Object.assign(new Error("conflict"), { code: "edit-conflict" });
+    const next = current + 1;
+    tx.update(ref, { ...changes, revision: next, updatedByUid: user.uid, updatedByName: user.name, updatedAt: serverTimestamp() });
+    tx.set(historyRef(post.id, next), historyData(post.id, next, changes.title, changes.body, user));
+    return next;
+  });
+  // 最新の20件だけ残す（21件前の記録を消す。消せなくても困らない）
+  const old = revision - BOARD_HISTORY_LIMIT;
+  if (old >= 0) deleteDoc(historyRef(post.id, old)).catch(() => {});
+  return revision;
+}
+
+function historyRef(postId, revision) {
+  return doc(db, "postHistory", `${postId}_${revision}`);
+}
+
+function historyData(postId, revision, title, body, user) {
+  return { postId, revision, title, body, editorUid: user.uid, editorName: user.name, createdAt: serverTimestamp() };
 }
 
 // 書き込みを消す（その書き込みへの回答も消す。書いた本人と管理者だけ）
 export async function deletePost(id) {
   assertOnline();
   const replies = await getDocs(query(collection(db, "replies"), where("postId", "==", id)));
-  const batch = writeBatch(db);
-  for (const r of replies.docs) batch.delete(r.ref);
-  batch.delete(doc(db, "posts", id));
-  await batch.commit();
+  const refs = [...replies.docs.map((r) => r.ref), ...(await coEditRefs(id))];
+  // 1回にまとめられるのは500件までなので、書き込み本体は最後の回で消す
+  for (let i = 0; i < refs.length; i += 499) {
+    const batch = writeBatch(db);
+    for (const ref of refs.slice(i, i + 499)) batch.delete(ref);
+    if (i + 499 >= refs.length) batch.delete(doc(db, "posts", id));
+    await batch.commit();
+  }
+  if (refs.length === 0) await deleteDoc(doc(db, "posts", id));
+}
+
+// その書き込みの、共同編集のデータ（合言葉・直す人・直した記録）の場所の一覧（書き込みを消すとき用）
+async function coEditRefs(postId) {
+  const post = await getDoc(doc(db, "posts", postId));
+  const revision = post.exists() ? (post.data().revision ?? 0) : 0;
+  const refs = [doc(db, "postSecrets", postId)];
+  for (let r = Math.max(0, revision - BOARD_HISTORY_LIMIT); r <= revision; r++) refs.push(historyRef(postId, r));
+  const editors = await getDocs(query(collection(db, "postEditors"), where("postId", "==", postId)));
+  refs.push(...editors.docs.map((d) => d.ref));
+  return refs;
 }
 
 // その書き込みへの回答を、古い順に読み込む（並べかえは、ここでする。Firestore の複合インデックスがいらないように）
@@ -527,6 +593,97 @@ export async function loadReports() {
   return snapshot.docs.map((d) => ({ id: d.id, ...d.data(), createdAt: d.data().createdAt?.toDate?.() ?? null }));
 }
 
+// ===== 共同編集 =====
+
+// 合言葉を作る（まぎらわしい 0・O・1・I を使わない英大文字と数字の8文字）
+function makeCode() {
+  const values = crypto.getRandomValues(new Uint32Array(BOARD_CODE_LENGTH));
+  return [...values].map((v) => BOARD_CODE_CHARS[v % BOARD_CODE_CHARS.length]).join("");
+}
+
+// 合言葉を読む（書いた本人と管理者だけ。まだなければ null）
+export async function loadEditCode(postId) {
+  const d = await getDoc(doc(db, "postSecrets", postId));
+  return d.exists() ? d.data().code : null;
+}
+
+// 合言葉を作り直す（前の合言葉では入れなくなる。もう入っている人はそのまま）
+export async function renewEditCode(postId) {
+  assertOnline();
+  const code = makeCode();
+  await setDoc(doc(db, "postSecrets", postId), { code });
+  return code;
+}
+
+// 書いた本人：直せる人の設定だけを変える（自分だけ・みんな・選んだ人だけ）
+export async function setEditMode(postId, editMode) {
+  assertOnline();
+  await updateDoc(doc(db, "posts", postId), { editMode });
+  if (editMode === "invited" && (await loadEditCode(postId)) === null) {
+    await setDoc(doc(db, "postSecrets", postId), { code: makeCode() });
+  }
+}
+
+// 合言葉を入れて「直す人」になる（直す人の記録を作り、入った人の数を1つ増やす。ルールで合言葉と人数を確かめる）
+export async function joinAsEditor(postId, code, user) {
+  assertOnline();
+  const batch = writeBatch(db);
+  batch.set(doc(db, "postEditors", `${postId}_${user.uid}`), {
+    postId, uid: user.uid, name: user.name, code, createdAt: serverTimestamp(),
+  });
+  batch.update(doc(db, "posts", postId), { editorCount: increment(1) });
+  await batch.commit();
+}
+
+// 自分が、合言葉で入った「直す人」か
+export async function isPostEditor(postId, uid) {
+  try {
+    return (await getDoc(doc(db, "postEditors", `${postId}_${uid}`))).exists();
+  } catch {
+    return false;
+  }
+}
+
+// 直す人の一覧（書いた本人と管理者だけ。入った順）
+export async function loadEditors(postId) {
+  const snapshot = await getDocs(query(collection(db, "postEditors"), where("postId", "==", postId)));
+  return snapshot.docs
+    .map((d) => ({ uid: d.data().uid, name: d.data().name, createdAt: d.data().createdAt?.toDate?.() ?? null }))
+    .sort((a, b) => (a.createdAt ?? 0) - (b.createdAt ?? 0));
+}
+
+// 直す人から外す（書いた本人・管理者・その人自身）。記録を消し、入った人の数を1つ減らす
+export async function removeEditor(postId, uid) {
+  assertOnline();
+  const batch = writeBatch(db);
+  batch.delete(doc(db, "postEditors", `${postId}_${uid}`));
+  batch.update(doc(db, "posts", postId), { editorCount: increment(-1) });
+  await batch.commit();
+}
+
+// 直した記録を、新しい順に読み込む（最新20件。書いた本人と管理者だけ）
+export async function loadHistory(post) {
+  const list = [];
+  for (let r = post.revision; r >= 0 && r > post.revision - BOARD_HISTORY_LIMIT; r--) {
+    try {
+      const d = await getDoc(historyRef(post.id, r));
+      if (d.exists()) {
+        const x = d.data();
+        list.push({ revision: x.revision, title: x.title, body: x.body, editorName: x.editorName, createdAt: x.createdAt?.toDate?.() ?? null });
+      }
+    } catch {
+      // 読めない記録（前の版のアプリで直した回など）は飛ばす
+    }
+  }
+  return list;
+}
+
+// 前の版に戻す（書いた本人・管理者）。戻すのも「直す」の1回として記録に残る
+export async function revertPost(post, version, user) {
+  assertOnline();
+  await saveRevision(post, { title: version.title, body: version.body }, user);
+}
+
 // ===== 自分のデータを全部消す =====
 
 // その人のデータを全部消す（設定、全学期の時間割と集中講義、課題、成績、掲示板の書き込み・回答・通報・役に立った）
@@ -549,7 +706,20 @@ export async function deleteAllUserData(uid) {
   const myPosts = await getDocs(query(collection(db, "posts"), where("authorUid", "==", uid)));
   for (const p of myPosts.docs) {
     const replies = await getDocs(query(collection(db, "replies"), where("postId", "==", p.id)));
-    refs.push(...replies.docs.map((d) => d.ref), p.ref);
+    refs.push(...replies.docs.map((d) => d.ref), ...(await coEditRefs(p.id)), p.ref);
+  }
+  // 共同編集：ほかの人の書き込みで「直す人」になっているものから抜ける（入った人の数も減らす）
+  const myPostIds = new Set(myPosts.docs.map((p) => p.id));
+  const memberships = await getDocs(query(collection(db, "postEditors"), where("uid", "==", uid)));
+  for (const m of memberships.docs) {
+    if (myPostIds.has(m.data().postId)) continue;
+    await removeEditor(m.data().postId, uid).catch(() => deleteDoc(m.ref)); // 書き込みが消えていたら、記録だけ消す
+  }
+  // 共同編集：ほかの人の書き込みの「直した記録」に残った自分の名前を「退会した人」にする（直した中身は残す）
+  const myHistory = await getDocs(query(collection(db, "postHistory"), where("editorUid", "==", uid)));
+  for (const h of myHistory.docs) {
+    if (myPostIds.has(h.data().postId)) continue;
+    await updateDoc(h.ref, { editorName: "退会した人" }).catch(() => {});
   }
   const myReplies = await getDocs(query(collection(db, "replies"), where("authorUid", "==", uid)));
   refs.push(...myReplies.docs.map((d) => d.ref).filter((r) => !refs.some((x) => x.path === r.path)));
@@ -577,6 +747,10 @@ export function dataErrorMessage(error) {
       return "その曜日・時限には、すでに科目が登録されています。";
     case "offline":
       return "オフラインのため保存できません。インターネットにつながってから、もう一度試してください。";
+    case "edit-conflict":
+      return "ほかの人が先に直しました。書き込みを開き直して、新しい内容を見てから直してください。";
+    case "not-found":
+      return "この書き込みは消されています。";
     case "permission-denied":
       return "データを読み書きする権限がありません。Firestore のセキュリティルールを反映したか確認してください。";
     case "unavailable":

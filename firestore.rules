@@ -226,11 +226,19 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('boardRulesAgreed', false) == true;
     }
 
-    // likeCount（役に立ったの数）・solvedReplyId（解決にした回答）は、あってもなくてもよい（前に書いた書き込みにはないため）
+    // likeCount（役に立ったの数）・solvedReplyId（解決にした回答）と、共同編集の欄
+    // （editMode：直せる人、editorCount：合言葉で入った人の数、revision：直した回数、updatedByUid・updatedByName：最後に直した人）は、
+    // あってもなくてもよい（前に書いた書き込みにはないため）
     function isValidPost(data) {
-      return data.keys().hasOnly(['type', 'title', 'body', 'authorUid', 'authorName', 'hidden', 'reportCount', 'likeCount', 'solvedReplyId', 'createdAt', 'updatedAt'])
+      return data.keys().hasOnly(['type', 'title', 'body', 'authorUid', 'authorName', 'hidden', 'reportCount', 'likeCount', 'solvedReplyId',
+                                  'editMode', 'editorCount', 'revision', 'updatedByUid', 'updatedByName', 'createdAt', 'updatedAt'])
         && (!('likeCount' in data) || (data.likeCount is int && data.likeCount >= 0))
         && (!('solvedReplyId' in data) || isShortString(data.solvedReplyId, 100))
+        && (!('editMode' in data) || data.editMode in ['owner', 'everyone', 'invited'])
+        && (!('editorCount' in data) || (data.editorCount is int && data.editorCount >= 0 && data.editorCount <= 20))
+        && (!('revision' in data) || (data.revision is int && data.revision >= 0))
+        && (!('updatedByUid' in data) || isShortString(data.updatedByUid, 128))
+        && (!('updatedByName' in data) || isShortString(data.updatedByName, 20))
         && data.keys().hasAll(['type', 'title', 'body', 'authorUid', 'authorName', 'hidden', 'reportCount', 'createdAt', 'updatedAt'])
         && data.type in ['question', 'tip', 'tutorial', 'notice']
         && isShortString(data.title, 60) && data.title.size() >= 1
@@ -268,6 +276,37 @@ service cloud.firestore {
           || (request.resource.data.likeCount == before - 1 && exists(path) && !existsAfter(path)));
     }
 
+    // ===== 共同編集 =====
+    // 直す人の記録（postEditors）の場所。ID は「書き込みのID_直す人の uid」
+    function editorPath(postId, uid) {
+      return /databases/$(database)/documents/postEditors/$(postId + '_' + uid);
+    }
+
+    // 直した記録（postHistory）の場所。ID は「書き込みのID_直した回数」
+    function historyPath(postId, revision) {
+      return /databases/$(database)/documents/postHistory/$(postId + '_' + string(revision));
+    }
+
+    // 書いた人以外で、この書き込みを直せる人か（掲示板に書ける人で、「みんな」か、合言葉で入った人）
+    function canCoEdit(postId, post) {
+      return canWrite()
+        && (post.get('editMode', 'owner') == 'everyone'
+          || (post.get('editMode', 'owner') == 'invited' && exists(editorPath(postId, request.auth.uid))));
+    }
+
+    // 題名・本文を直す保存として正しいか
+    //   ・直した回数（revision）をちょうど1つ増やす（2人が同時に直したとき、あとの人の保存が失敗する）
+    //   ・最後に直した人は自分
+    //   ・同じ保存で、直した記録（postHistory）を作っている
+    function isRevisionSave(postId) {
+      let after = request.resource.data;
+      return after.revision == resource.data.get('revision', 0) + 1
+        && after.updatedByUid == request.auth.uid
+        && after.updatedAt == request.time
+        && isValidPost(after)
+        && existsAfter(historyPath(postId, after.revision));
+    }
+
     // meta/admin：管理者だけが読める（アプリは、これを読めるかで管理者かを見分ける）
     match /meta/admin {
       allow read: if isAdmin();
@@ -283,14 +322,45 @@ service cloud.firestore {
         && request.resource.data.reportCount == 0
         && request.resource.data.get('likeCount', 0) == 0
         && request.resource.data.get('solvedReplyId', '') == ''
+        && request.resource.data.get('editorCount', 0) == 0
+        && request.resource.data.get('revision', 0) == 0
+        && request.resource.data.get('updatedByUid', request.auth.uid) == request.auth.uid
         && request.resource.data.createdAt == request.time
         && request.resource.data.updatedAt == request.time;
       allow update: if
-        // 書いた本人：種類・題名・本文だけ直せる
+        // 書いた本人：種類・題名・本文・直せる人を直せる（題名・本文を直すときは、直した回数を1つ増やして記録も作る。
+        // 前の版のアプリは回数を増やさないので、回数を変えない保存も、これまでどおり認める）
         (signedIn() && resource.data.authorUid == request.auth.uid
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['type', 'title', 'body', 'updatedAt'])
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['type', 'title', 'body', 'editMode', 'revision', 'updatedByUid', 'updatedByName', 'updatedAt'])
           && isValidPost(request.resource.data)
-          && request.resource.data.updatedAt == request.time)
+          && request.resource.data.updatedAt == request.time
+          && (request.resource.data.get('revision', 0) == resource.data.get('revision', 0) || isRevisionSave(postId)))
+        // 書いた本人：直せる人の設定だけを変える（中身は変えないので「編集済み」にしない）
+        || (signedIn() && resource.data.authorUid == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['editMode'])
+          && request.resource.data.editMode in ['owner', 'everyone', 'invited'])
+        // 直せる人（みんな・合言葉で入った人）：題名・本文だけ
+        || (signedIn() && canCoEdit(postId, resource.data)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title', 'body', 'revision', 'updatedByUid', 'updatedByName', 'updatedAt'])
+          && isRevisionSave(postId))
+        // 管理者：前の版に戻す（題名・本文だけ）
+        || (isAdmin()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title', 'body', 'revision', 'updatedByUid', 'updatedByName', 'updatedAt'])
+          && isRevisionSave(postId))
+        // 合言葉で入った人：入った人の数を1つ増やす（同じ保存で、自分の「直す人」の記録を作るときだけ。20人まで）
+        || (signedIn()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['editorCount'])
+          && request.resource.data.editorCount == resource.data.get('editorCount', 0) + 1
+          && request.resource.data.editorCount <= 20
+          && !exists(editorPath(postId, request.auth.uid))
+          && existsAfter(editorPath(postId, request.auth.uid)))
+        // 入った人の数を1つ減らす（書いた本人・管理者が外すとき、または自分の記録を消すとき）
+        || (signedIn()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['editorCount'])
+          && request.resource.data.editorCount == resource.data.get('editorCount', 0) - 1
+          && request.resource.data.editorCount >= 0
+          && (resource.data.authorUid == request.auth.uid || isAdmin()
+            || (exists(editorPath(postId, request.auth.uid)) && !existsAfter(editorPath(postId, request.auth.uid)))))
         // 管理者：隠す・戻す
         || (isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['hidden'])
           && request.resource.data.hidden is bool)
@@ -331,6 +401,72 @@ service cloud.firestore {
       allow delete: if signedIn() && (resource.data.authorUid == request.auth.uid || isAdmin()
         || !exists(/databases/$(database)/documents/posts/$(resource.data.postId))
         || get(/databases/$(database)/documents/posts/$(resource.data.postId)).data.authorUid == request.auth.uid);
+    }
+
+    // postSecrets/{postId}：合言葉（書いた本人と管理者だけが読み書きできる。書き込みとは別の場所に置いて、ほかの人に見えないようにする）
+    match /postSecrets/{postId} {
+      allow read: if isAdmin()
+        || (signedIn() && get(/databases/$(database)/documents/posts/$(postId)).data.authorUid == request.auth.uid);
+      allow create, update: if signedIn()
+        && getAfter(/databases/$(database)/documents/posts/$(postId)).data.authorUid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['code'])
+        && request.resource.data.code is string
+        && request.resource.data.code.matches('^[A-HJ-NP-Z2-9]{8}$');
+      allow delete: if isAdmin()
+        || (signedIn() && (!exists(/databases/$(database)/documents/posts/$(postId))
+          || get(/databases/$(database)/documents/posts/$(postId)).data.authorUid == request.auth.uid));
+    }
+
+    // postEditors/{editorId}：合言葉で入った「直す人」（ID は「書き込みのID_直す人の uid」）
+    //   作れるのは、正しい合言葉を入れた本人だけ（合言葉そのものは読めないが、ルールの中で照らし合わせる）
+    match /postEditors/{editorId} {
+      allow read: if isAdmin()
+        || (signedIn() && (resource.data.uid == request.auth.uid
+          || get(/databases/$(database)/documents/posts/$(resource.data.postId)).data.authorUid == request.auth.uid));
+      allow create: if canWrite()
+        && request.resource.data.keys().hasOnly(['postId', 'uid', 'name', 'code', 'createdAt'])
+        && request.resource.data.keys().hasAll(['postId', 'uid', 'name', 'code', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && editorId == request.resource.data.postId + '_' + request.auth.uid
+        && isShortString(request.resource.data.name, 20)
+        && get(/databases/$(database)/documents/posts/$(request.resource.data.postId)).data.get('editMode', 'owner') == 'invited'
+        && request.resource.data.code == get(/databases/$(database)/documents/postSecrets/$(request.resource.data.postId)).data.code
+        && request.resource.data.createdAt == request.time;
+      allow delete: if isAdmin()
+        || (signedIn() && (resource.data.uid == request.auth.uid
+          || !exists(/databases/$(database)/documents/posts/$(resource.data.postId))
+          || get(/databases/$(database)/documents/posts/$(resource.data.postId)).data.authorUid == request.auth.uid));
+    }
+
+    // postHistory/{historyId}：直した記録（ID は「書き込みのID_直した回数」。1回の保存ごとに1つ）
+    //   読めるのは、書いた本人・管理者と、その版を直した本人
+    //   作れるのは、書き込みを保存するのと同じとき（中身が保存後の書き込みと同じこと）
+    match /postHistory/{historyId} {
+      allow read: if isAdmin()
+        || (signedIn() && (resource.data.editorUid == request.auth.uid
+          || get(/databases/$(database)/documents/posts/$(resource.data.postId)).data.authorUid == request.auth.uid));
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['postId', 'revision', 'title', 'body', 'editorUid', 'editorName', 'createdAt'])
+        && request.resource.data.keys().hasAll(['postId', 'revision', 'title', 'body', 'editorUid', 'editorName', 'createdAt'])
+        && request.resource.data.revision is int
+        && historyId == request.resource.data.postId + '_' + string(request.resource.data.revision)
+        && request.resource.data.editorUid == request.auth.uid
+        && isShortString(request.resource.data.editorName, 20)
+        && request.resource.data.createdAt == request.time
+        && getAfter(/databases/$(database)/documents/posts/$(request.resource.data.postId)).data.get('revision', 0) == request.resource.data.revision
+        && getAfter(/databases/$(database)/documents/posts/$(request.resource.data.postId)).data.title == request.resource.data.title
+        && getAfter(/databases/$(database)/documents/posts/$(request.resource.data.postId)).data.body == request.resource.data.body
+        && getAfter(/databases/$(database)/documents/posts/$(request.resource.data.postId)).data.updatedAt == request.time;
+      // 名前だけ「退会した人」に変える（直した本人が「データをすべて削除する」をしたとき）
+      allow update: if signedIn() && resource.data.editorUid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['editorName'])
+        && request.resource.data.editorName == '退会した人';
+      // 消せるのは、管理者・書いた本人（書き込みを消すとき）と、20回より前の記録（最新20件だけ残すため）
+      //   書き込みの ID は、記録の ID の「_」より前から取る（書き込みを消すとき、ない記録を消そうとしても失敗しないように）
+      allow delete: if isAdmin()
+        || (signedIn() && (!exists(/databases/$(database)/documents/posts/$(historyId.split('_')[0]))
+          || get(/databases/$(database)/documents/posts/$(historyId.split('_')[0])).data.authorUid == request.auth.uid
+          || resource.data.revision <= get(/databases/$(database)/documents/posts/$(resource.data.postId)).data.get('revision', 0) - 20));
     }
 
     // likes/{likeId}：「役に立った」（1人1回。ID は「種類_書き込みのID_押した人の uid」）

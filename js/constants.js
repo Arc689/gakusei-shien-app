@@ -173,6 +173,20 @@ export const BOARD_STUDENT_DOMAIN = "mail.meio-u.ac.jp";
 // 一覧で一度に読み込む書き込みの数
 export const BOARD_PAGE_SIZE = 50;
 
+// 共同編集：直せる人（posts の editMode）。※ firestore.rules と合わせている
+export const BOARD_EDIT_MODES = [
+  { id: "owner", label: "自分だけ" },
+  { id: "everyone", label: "みんな" },
+  { id: "invited", label: "選んだ人だけ（合言葉）" },
+];
+
+// 共同編集：合言葉で入れる人数・残す記録の数・合言葉の文字（まぎらわしい 0・O・1・I を使わない）と長さ
+// ※ firestore.rules と合わせている
+export const BOARD_MAX_EDITORS = 20;
+export const BOARD_HISTORY_LIMIT = 20;
+export const BOARD_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+export const BOARD_CODE_LENGTH = 8;
+
 // 成績・単位のメモ（成績の一覧の status に保存する id）
 //   単位の合計に数えるのは「取得」だけ
 export const GRADE_STATUSES = [

@@ -132,7 +132,8 @@ export function openPostDialog(post, onSaved) {
     save.disabled = true;
     error.textContent = "";
     try {
-      const id = await savePost(post?.id ?? null, input, { uid: state.user.uid, name: state.settings.nickname });
+      input.editMode = post?.editMode ?? "owner"; // 直せる人（選ぶ欄は次の段階で足す）
+      const id = await savePost(post ?? null, input, { uid: state.user.uid, name: state.settings.nickname });
       dialog.close();
       onSaved(id);
     } catch (e) {
