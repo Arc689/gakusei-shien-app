@@ -3,7 +3,7 @@ import { loginWithGoogle, loginErrorMessage } from "../auth.js";
 
 export function renderLogin(container) {
   const title = document.createElement("h1");
-  title.textContent = "授業支援アプリ";
+  title.textContent = "まるごと名桜ナビ";
 
   const button = document.createElement("button");
   button.type = "button";

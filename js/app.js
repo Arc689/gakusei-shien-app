@@ -82,7 +82,7 @@ function showCurrentView() {
 
   // 見出しを変えて、画面の中身を作る
   document.getElementById("page-title").textContent = view.title;
-  document.title = `${view.title} | 授業支援アプリ`;
+  document.title = `${view.title} | まるごと名桜ナビ`;
   view.render(document.getElementById(`view-${viewName}`), usable ? params : []);
   renderedDate = dateKey(new Date());
 }

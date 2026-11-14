@@ -99,7 +99,7 @@
 | `tools/scrape_syllabus.py` | シラバスのサイトから科目を集める |
 | `tools/check_syllabus.py` | シラバスのデータが型どおりかをチェックする |
 | `tools/build_catalog.py` | シラバスと時間割を照らし合わせて、アプリ用のファイルを作る |
-| `tools/make_icons.py` | 仮のアイコンを作る |
+| `tools/make_icons.py` | 前の仮のアイコンを作る（今は使っていない） |
 | `tools/build_campus.py` | 窓口の CSV から `data/campus.json` の窓口を作り直す |
 | `data/src/campus-offices.csv` | メンバーが調べた窓口の一覧（元のデータ。公開はしない） |
 | `docs/data.md` | データの作り方 |
@@ -161,12 +161,12 @@
 
 ## PWA（ホーム画面に追加できるアプリ）
 
-スマホのホーム画面に「学生支援」という名前で追加できます。https で公開したページか、`localhost` で動きます。
+スマホのホーム画面に「名桜ナビ」という名前で追加できます（正式な名前は「まるごと名桜ナビ」）。https で公開したページか、`localhost` で動きます。
 
 | ファイル | 役割 |
 |---|---|
-| `manifest.webmanifest` | アプリの名前（学生支援）・アイコン・色 |
-| `icons/` | アイコン（仮のもの。`python tools/make_icons.py` で作り直せる。デザインができたら画像を差し替える） |
+| `manifest.webmanifest` | アプリの名前（name：まるごと名桜ナビ、short_name：名桜ナビ。iPhone の名前は index.html の apple-mobile-web-app-title）・アイコン・色 |
+| `icons/` | アイコン（2026-11-14 からメンバーがデザインしたもの。元の絵から白いふちを除き、角の外を内側の色で塗って、各大きさに縮めた。Android 用の maskable は、絵を 80% に縮めて、まわりを同じ絵のぼかしで埋めたもの。`tools/make_icons.py` は前の仮のアイコンを作るプログラム） |
 | `sw.js` | Service Worker。アプリのファイルと授業のデータをブラウザに保存しておく |
 | `js/pwa.js` | Service Worker の登録と、「新しいバージョンがあります［更新］」の表示 |
 
