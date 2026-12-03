@@ -64,7 +64,7 @@ export function searchCampus(data, keyword) {
     return words.every((w) => all.includes(w));
   };
   return [
-    ...data.guides.filter((g) => hit(g.title, g.category, g.answer, (g.lists ?? []).map((l) => l.names)))
+    ...data.guides.filter((g) => hit(g.title, g.category, g.answer, (g.lists ?? []).map((l) => l.names.map((n) => n.name ?? n))))
       .map((item) => ({ kind: "guide", item })),
     ...data.buildings.filter((b) => hit(b.name, b.aliases)).map((item) => ({ kind: "building", item })),
     ...data.offices.filter((o) => hit(o.name, o.fullName ?? "", o.aliases ?? [], o.category, o.services))

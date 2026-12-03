@@ -50,14 +50,35 @@ function guidePage(data, guide) {
     parts.push(section);
   }
 
-  // 名前の一覧（例：サークルの名前。なくてもよい）。名前だけを出す（くわしい内容は、上の大学のページで見る）
+  // 名前の一覧（例：サークルの名前。なくてもよい）。くわしい内容は、大学のページやリンク先で見る
+  //   1件は「名前」の文字か、{ name, links: [{ label, url }] }（Instagram・活動レポートなどへのリンク）
   for (const list of guide.lists ?? []) {
     const section = createSection(list.title);
     const ul = document.createElement("ul");
     ul.className = "campus-names";
-    for (const name of list.names) {
+    for (const entry of list.names) {
       const li = document.createElement("li");
-      li.textContent = name;
+      const name = document.createElement("span");
+      name.className = "campus-name";
+      name.textContent = entry.name ?? entry;
+      li.append(name);
+      const links = entry.links ?? [];
+      if (links.length > 0) {
+        const row = document.createElement("span");
+        row.className = "campus-name-links";
+        for (const link of links) {
+          // アプリの外のページなので、新しいタブで開く
+          const a = document.createElement("a");
+          a.className = "btn-small";
+          a.href = link.url;
+          a.target = "_blank";
+          a.rel = "noopener";
+          a.textContent = link.label;
+          a.setAttribute("aria-label", `${name.textContent}の${link.label}（新しいタブで開く）`);
+          row.append(a);
+        }
+        li.append(row);
+      }
       ul.append(li);
     }
     section.append(ul);

@@ -2107,7 +2107,7 @@
       "interests": [
         "club"
       ],
-      "answer": "大学の「クラブ・サークル」のページに、体育系32・文化系27の団体の活動内容と、Instagram などへのリンクがあります。下の名前は、そのページの一覧です（大学のページの更新：2026-10-23）。",
+      "answer": "大学の「クラブ・サークル」のページに、体育系32・文化系27の団体の活動内容と、Instagram などへのリンクがあります。下の名前とリンクは、そのページの一覧です（大学のページの更新：2026-10-23）。",
       "links": [
         {
           "type": "url",
@@ -2119,70 +2119,601 @@
         {
           "title": "体育系（32団体）",
           "names": [
-            "硬式野球部",
-            "陸上競技部",
-            "男子ハンドボール部",
-            "女子ハンドボール部",
-            "男子バスケットボール部",
-            "女子バスケットボール部",
-            "男子バレーボール部",
-            "女子バレーボール部",
-            "水泳競技部",
-            "男子サッカー部",
-            "女子サッカー部",
-            "フットサルサークル",
-            "硬式テニス部",
-            "ラグビー部",
-            "卓球部",
-            "男女バドミントン部",
-            "男子ソフトボール部",
-            "女子ソフトボール部",
-            "空手道部",
-            "剣道部",
-            "名桜大学チアリーディング部",
-            "トライアスロン部",
-            "ウエイトリフティング部",
-            "軟式野球部",
-            "バレーボールサークル",
-            "バスケットボールサークル",
-            "Paddle&Surf",
-            "ソフトテニスサークル",
-            "サッカーサークル",
-            "名桜大学ダーツサークル",
-            "蹴球サークル",
-            "名桜大学弓道部"
+            {
+              "name": "硬式野球部",
+              "links": [
+                {
+                  "label": "Instagram",
+                  "url": "https://www.instagram.com/meio_baseball/"
+                },
+                {
+                  "label": "活動レポート",
+                  "url": "https://www.meio-u.ac.jp/admission/life/activity/report/baseball"
+                }
+              ]
+            },
+            {
+              "name": "陸上競技部",
+              "links": [
+                {
+                  "label": "Instagram",
+                  "url": "https://www.instagram.com/meio.univ.tf/"
+                },
+                {
+                  "label": "活動レポート",
+                  "url": "https://www.meio-u.ac.jp/admission/life/activity/report/athletics"
+                }
+              ]
+            },
+            {
+              "name": "男子ハンドボール部",
+              "links": [
+                {
+                  "label": "Instagram",
+                  "url": "https://instagram.com/meio.uni.handball?r=nametag"
+                },
+                {
+                  "label": "活動レポート",
+                  "url": "https://www.meio-u.ac.jp/admission/life/activity/report/handball"
+                }
+              ]
+            },
+            {
+              "name": "女子ハンドボール部",
+              "links": [
+                {
+                  "label": "Instagram",
+                  "url": "https://www.instagram.com/meio.handball/"
+                },
+                {
+                  "label": "X（Twitter）",
+                  "url": "https://twitter.com/meiohand"
+                },
+                {
+                  "label": "活動レポート",
+                  "url": "https://www.meio-u.ac.jp/admission/life/activity/report/handball"
+                }
+              ]
+            },
+            {
+              "name": "男子バスケットボール部",
+              "links": [
+                {
+                  "label": "Instagram",
+                  "url": "https://www.instagram.com/meio.basketball/"
+                },
+                {
+                  "label": "活動レポート",
+                  "url": "https://www.meio-u.ac.jp/admission/life/activity/report/basketball"
+                }
+              ]
+            },
+            {
+              "name": "女子バスケットボール部",
+              "links": [
+                {
+                  "label": "Instagram",
+                  "url": "https://www.instagram.com/meio_basketball_g/"
+                },
+                {
+                  "label": "活動レポート",
+                  "url": "https://www.meio-u.ac.jp/admission/life/activity/report/basketball"
+                }
+              ]
+            },
+            {
+              "name": "男子バレーボール部",
+              "links": [
+                {
+                  "label": "Instagram",
+                  "url": "https://www.instagram.com/meio_volleyball/"
+                },
+                {
+                  "label": "活動レポート",
+                  "url": "https://www.meio-u.ac.jp/admission/life/activity/report/volleyball"
+                }
+              ]
+            },
+            {
+              "name": "女子バレーボール部",
+              "links": [
+                {
+                  "label": "Instagram",
+                  "url": "https://www.instagram.com/meio_u_volley/"
+                },
+                {
+                  "label": "活動レポート",
+                  "url": "https://www.meio-u.ac.jp/admission/life/activity/report/volleyball"
+                }
+              ]
+            },
+            {
+              "name": "水泳競技部",
+              "links": [
+                {
+                  "label": "Instagram",
+                  "url": "https://www.instagram.com/must_okinawa/"
+                },
+                {
+                  "label": "活動レポート",
+                  "url": "https://www.meio-u.ac.jp/admission/life/activity/report/swim"
+                }
+              ]
+            },
+            {
+              "name": "男子サッカー部",
+              "links": [
+                {
+                  "label": "Instagram",
+                  "url": "https://www.instagram.com/meio_soccer_official/?igshid=11in6hi0r92q2"
+                },
+                {
+                  "label": "活動レポート",
+                  "url": "https://www.meio-u.ac.jp/admission/life/activity/report/soccer"
+                }
+              ]
+            },
+            {
+              "name": "女子サッカー部",
+              "links": [
+                {
+                  "label": "Instagram",
+                  "url": "https://www.instagram.com/meio_joccer/"
+                },
+                {
+                  "label": "活動レポート",
+                  "url": "https://www.meio-u.ac.jp/admission/life/activity/report/soccer"
+                }
+              ]
+            },
+            {
+              "name": "フットサルサークル",
+              "links": [
+                {
+                  "label": "活動レポート",
+                  "url": "https://www.meio-u.ac.jp/admission/life/activity/report/futsal"
+                }
+              ]
+            },
+            {
+              "name": "硬式テニス部",
+              "links": [
+                {
+                  "label": "活動レポート",
+                  "url": "https://www.meio-u.ac.jp/admission/life/activity/report/cat801"
+                }
+              ]
+            },
+            {
+              "name": "ラグビー部",
+              "links": [
+                {
+                  "label": "Instagram",
+                  "url": "https://www.instagram.com/meio_rugby_official/"
+                },
+                {
+                  "label": "Facebook",
+                  "url": "https://www.facebook.com/meiorugby/"
+                },
+                {
+                  "label": "活動レポート",
+                  "url": "https://www.meio-u.ac.jp/admission/life/activity/report/rugby"
+                }
+              ]
+            },
+            {
+              "name": "卓球部",
+              "links": [
+                {
+                  "label": "活動レポート",
+                  "url": "https://www.meio-u.ac.jp/admission/life/activity/report/table-tennis"
+                }
+              ]
+            },
+            {
+              "name": "男女バドミントン部",
+              "links": [
+                {
+                  "label": "Instagram",
+                  "url": "https://www.instagram.com/meio_badminton/"
+                },
+                {
+                  "label": "活動レポート",
+                  "url": "https://www.meio-u.ac.jp/admission/life/activity/report/badminton"
+                }
+              ]
+            },
+            {
+              "name": "男子ソフトボール部",
+              "links": [
+                {
+                  "label": "Instagram",
+                  "url": "https://www.instagram.com/meio_softball_official/"
+                },
+                {
+                  "label": "活動レポート",
+                  "url": "https://www.meio-u.ac.jp/admission/life/activity/report/softball"
+                }
+              ]
+            },
+            {
+              "name": "女子ソフトボール部",
+              "links": [
+                {
+                  "label": "Instagram",
+                  "url": "https://www.instagram.com/_meio_soft/"
+                },
+                {
+                  "label": "活動レポート",
+                  "url": "https://www.meio-u.ac.jp/admission/life/activity/report/softball"
+                }
+              ]
+            },
+            {
+              "name": "空手道部",
+              "links": [
+                {
+                  "label": "Instagram",
+                  "url": "https://www.instagram.com/meio_karate_do/"
+                },
+                {
+                  "label": "活動レポート",
+                  "url": "https://www.meio-u.ac.jp/admission/life/activity/report/karate"
+                }
+              ]
+            },
+            {
+              "name": "剣道部",
+              "links": [
+                {
+                  "label": "Instagram",
+                  "url": "https://www.instagram.com/meio_kendo/"
+                },
+                {
+                  "label": "活動レポート",
+                  "url": "https://www.meio-u.ac.jp/admission/life/activity/report/kendo"
+                }
+              ]
+            },
+            {
+              "name": "名桜大学チアリーディング部",
+              "links": [
+                {
+                  "label": "Instagram",
+                  "url": "https://www.instagram.com/cheer_meio/"
+                },
+                {
+                  "label": "活動レポート",
+                  "url": "https://www.meio-u.ac.jp/admission/life/activity/report/cat971"
+                }
+              ]
+            },
+            {
+              "name": "トライアスロン部",
+              "links": [
+                {
+                  "label": "Instagram",
+                  "url": "https://www.instagram.com/meio_triathlon/"
+                },
+                {
+                  "label": "活動レポート",
+                  "url": "https://www.meio-u.ac.jp/admission/life/activity/report/triathlon"
+                }
+              ]
+            },
+            {
+              "name": "ウエイトリフティング部",
+              "links": [
+                {
+                  "label": "活動レポート",
+                  "url": "https://www.meio-u.ac.jp/admission/life/activity/report/cat972/"
+                }
+              ]
+            },
+            {
+              "name": "軟式野球部",
+              "links": [
+                {
+                  "label": "活動レポート",
+                  "url": "https://www.meio-u.ac.jp/admission/life/activity/report/soft-baseball/"
+                }
+              ]
+            },
+            {
+              "name": "バレーボールサークル",
+              "links": [
+                {
+                  "label": "Instagram",
+                  "url": "https://www.instagram.com/meio_volleyballcircle/"
+                }
+              ]
+            },
+            {
+              "name": "バスケットボールサークル",
+              "links": []
+            },
+            {
+              "name": "Paddle&Surf",
+              "links": [
+                {
+                  "label": "Instagram",
+                  "url": "https://www.instagram.com/paddle.surf/"
+                }
+              ]
+            },
+            {
+              "name": "ソフトテニスサークル",
+              "links": []
+            },
+            {
+              "name": "サッカーサークル",
+              "links": [
+                {
+                  "label": "Instagram",
+                  "url": "https://www.instagram.com/meio_soccercircle/"
+                }
+              ]
+            },
+            {
+              "name": "名桜大学ダーツサークル",
+              "links": []
+            },
+            {
+              "name": "蹴球サークル",
+              "links": []
+            },
+            {
+              "name": "名桜大学弓道部",
+              "links": [
+                {
+                  "label": "Instagram",
+                  "url": "https://www.instagram.com/meio_kyudo/"
+                }
+              ]
+            }
           ]
         },
         {
           "title": "文化系（27団体）",
           "names": [
-            "名桜エイサー",
-            "HIP HOPサークル",
-            "K-POPサークル",
-            "ミュージックサークル",
-            "ポルトガル語研究会",
-            "VAG（The Volunteer Activity Group）",
-            "吹奏楽部",
-            "ヘルスサポート",
-            "ウェルナビ",
-            "IGCC（Internastional Global Communication Circle）",
-            "MSI（Meio Student Infirmary）",
-            "現代中国語研究会",
-            "学生リーダー",
-            "名護市学習支援教室ぴゅあ",
-            "green bird",
-            "名桜社交ダンス部",
-            "名桜映像写真サークル",
-            "国際ボランティア研究会（IVL）",
-            "食育推進支援サークル",
-            "思春期応援団やんばるがんばるぴあまーる",
-            "フィッシングサークル",
-            "性教育支援団体あいあむ",
-            "Social Innovation Club",
-            "名桜大学STDIO",
-            "RESAS研究会",
-            "アミューズメントゲームサークル",
-            "名桜ゆいスポきっず"
+            {
+              "name": "名桜エイサー",
+              "links": [
+                {
+                  "label": "Instagram",
+                  "url": "https://www.instagram.com/meio_eisa/"
+                },
+                {
+                  "label": "活動レポート",
+                  "url": "https://www.meio-u.ac.jp/admission/life/activity/report/eisa"
+                }
+              ]
+            },
+            {
+              "name": "HIP HOPサークル",
+              "links": [
+                {
+                  "label": "Instagram",
+                  "url": "https://www.instagram.com/nazakura__/"
+                },
+                {
+                  "label": "活動レポート",
+                  "url": "https://www.meio-u.ac.jp/admission/life/activity/report/hiphop"
+                }
+              ]
+            },
+            {
+              "name": "K-POPサークル",
+              "links": [
+                {
+                  "label": "Instagram",
+                  "url": "https://www.instagram.com/meio_kpop/"
+                },
+                {
+                  "label": "活動レポート",
+                  "url": "https://www.meio-u.ac.jp/admission/life/activity/report/k-pop"
+                }
+              ]
+            },
+            {
+              "name": "ミュージックサークル",
+              "links": [
+                {
+                  "label": "Instagram",
+                  "url": "https://www.instagram.com/meio_music_circle/"
+                },
+                {
+                  "label": "活動レポート",
+                  "url": "https://www.meio-u.ac.jp/admission/life/activity/report/music"
+                }
+              ]
+            },
+            {
+              "name": "ポルトガル語研究会",
+              "links": [
+                {
+                  "label": "Instagram",
+                  "url": "https://www.instagram.com/por.club_meio/"
+                },
+                {
+                  "label": "活動レポート",
+                  "url": "https://www.meio-u.ac.jp/admission/life/activity/report/portugal"
+                }
+              ]
+            },
+            {
+              "name": "VAG（The Volunteer Activity Group）",
+              "links": [
+                {
+                  "label": "Instagram",
+                  "url": "https://www.instagram.com/meio_vag/"
+                }
+              ]
+            },
+            {
+              "name": "吹奏楽部",
+              "links": [
+                {
+                  "label": "Instagram",
+                  "url": "https://www.instagram.com/meiobrass/"
+                },
+                {
+                  "label": "活動レポート",
+                  "url": "https://www.meio-u.ac.jp/admission/life/activity/report/windband"
+                }
+              ]
+            },
+            {
+              "name": "ヘルスサポート",
+              "links": [
+                {
+                  "label": "Instagram",
+                  "url": "https://www.instagram.com/meio.health_support/"
+                },
+                {
+                  "label": "Facebook",
+                  "url": "https://www.facebook.com/meio.HealthSupport"
+                },
+                {
+                  "label": "活動レポート",
+                  "url": "https://www.meio-u.ac.jp/admission/life/activity/report/health-support"
+                }
+              ]
+            },
+            {
+              "name": "ウェルナビ",
+              "links": [
+                {
+                  "label": "活動レポート",
+                  "url": "https://www.meio-u.ac.jp/welnavi/"
+                }
+              ]
+            },
+            {
+              "name": "IGCC（Internastional Global Communication Circle）",
+              "links": [
+                {
+                  "label": "活動レポート",
+                  "url": "https://www.meio-u.ac.jp/admission/life/activity/report/igccinternational-global-communication-circle"
+                }
+              ]
+            },
+            {
+              "name": "MSI（Meio Student Infirmary）",
+              "links": []
+            },
+            {
+              "name": "現代中国語研究会",
+              "links": []
+            },
+            {
+              "name": "学生リーダー",
+              "links": [
+                {
+                  "label": "Instagram（投稿）",
+                  "url": "https://www.instagram.com/p/Cb_Z5yjvJux/?img_index=1"
+                }
+              ]
+            },
+            {
+              "name": "名護市学習支援教室ぴゅあ",
+              "links": [
+                {
+                  "label": "活動レポート",
+                  "url": "https://www.meio-u.ac.jp/admission/life/activity/report/pua/"
+                }
+              ]
+            },
+            {
+              "name": "green bird",
+              "links": []
+            },
+            {
+              "name": "名桜社交ダンス部",
+              "links": [
+                {
+                  "label": "Instagram",
+                  "url": "https://www.instagram.com/meio_ballroom/"
+                },
+                {
+                  "label": "活動レポート",
+                  "url": "https://www.meio-u.ac.jp/admission/life/activity/report/cat973/"
+                }
+              ]
+            },
+            {
+              "name": "名桜映像写真サークル",
+              "links": [
+                {
+                  "label": "Instagram",
+                  "url": "https://www.instagram.com/meio_movie.photo/"
+                }
+              ]
+            },
+            {
+              "name": "国際ボランティア研究会（IVL）",
+              "links": []
+            },
+            {
+              "name": "食育推進支援サークル",
+              "links": [
+                {
+                  "label": "Instagram",
+                  "url": "https://www.instagram.com/syokuikusuishin/"
+                },
+                {
+                  "label": "活動レポート",
+                  "url": "https://www.meio-u.ac.jp/admission/life/activity/report/cat974/"
+                }
+              ]
+            },
+            {
+              "name": "思春期応援団やんばるがんばるぴあまーる",
+              "links": []
+            },
+            {
+              "name": "フィッシングサークル",
+              "links": [
+                {
+                  "label": "Instagram",
+                  "url": "https://www.instagram.com/meio_fishing/"
+                }
+              ]
+            },
+            {
+              "name": "性教育支援団体あいあむ",
+              "links": []
+            },
+            {
+              "name": "Social Innovation Club",
+              "links": []
+            },
+            {
+              "name": "名桜大学STDIO",
+              "links": []
+            },
+            {
+              "name": "RESAS研究会",
+              "links": [
+                {
+                  "label": "活動レポート",
+                  "url": "https://www.meio-u.ac.jp/admission/life/activity/report/resas/"
+                }
+              ]
+            },
+            {
+              "name": "アミューズメントゲームサークル",
+              "links": []
+            },
+            {
+              "name": "名桜ゆいスポきっず",
+              "links": [
+                {
+                  "label": "Instagram",
+                  "url": "https://www.instagram.com/meio.yuisupo.kids/"
+                }
+              ]
+            }
           ]
         }
       ],

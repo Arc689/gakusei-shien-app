@@ -2087,6 +2087,26 @@ ul.home-card {
   font-size: 15px;
 }
 
+.campus-name {
+  display: block;
+}
+
+/* 名前の下の Instagram・活動レポートなどのボタン */
+.campus-name-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.campus-name-links .btn-small {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  font-size: 13px;
+  text-decoration: none;
+}
+
 .campus-answer {
   margin: 0 0 8px;
   padding: 12px;
