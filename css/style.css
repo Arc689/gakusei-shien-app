@@ -2068,6 +2068,25 @@ ul.home-card {
 }
 
 /* こんなときは の答え */
+/* こんなときは の名前の一覧（例：サークルの名前）。広い画面では2列にする */
+.campus-names {
+  margin: 0;
+  padding: 4px 14px;
+  border-radius: var(--card-radius);
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
+  list-style: none;
+  columns: 2 14em;
+  column-gap: 24px;
+}
+
+.campus-names li {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  break-inside: avoid;
+  font-size: 15px;
+}
+
 .campus-answer {
   margin: 0 0 8px;
   padding: 12px;

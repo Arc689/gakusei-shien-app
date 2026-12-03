@@ -49,6 +49,20 @@ function guidePage(data, guide) {
     section.append(createList(links));
     parts.push(section);
   }
+
+  // 名前の一覧（例：サークルの名前。なくてもよい）。名前だけを出す（くわしい内容は、上の大学のページで見る）
+  for (const list of guide.lists ?? []) {
+    const section = createSection(list.title);
+    const ul = document.createElement("ul");
+    ul.className = "campus-names";
+    for (const name of list.names) {
+      const li = document.createElement("li");
+      li.textContent = name;
+      ul.append(li);
+    }
+    section.append(ul);
+    parts.push(section);
+  }
   return parts;
 }
 

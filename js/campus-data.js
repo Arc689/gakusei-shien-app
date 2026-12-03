@@ -54,6 +54,7 @@ export function matchRoom(data, roomText) {
 }
 
 // キーワードで、こんなときは・建物・窓口・教室をまとめて探す
+//   こんなときは は、題名・分類・答えと、名前の一覧（lists。例：サークルの名前）から探す
 //   返す形：[{ kind: "guide" | "building" | "office" | "room", item }, ...]
 export function searchCampus(data, keyword) {
   const words = (keyword ?? "").split(/\s+/).map(normalizeText).filter((w) => w !== "");
@@ -63,7 +64,8 @@ export function searchCampus(data, keyword) {
     return words.every((w) => all.includes(w));
   };
   return [
-    ...data.guides.filter((g) => hit(g.title, g.category, g.answer)).map((item) => ({ kind: "guide", item })),
+    ...data.guides.filter((g) => hit(g.title, g.category, g.answer, (g.lists ?? []).map((l) => l.names)))
+      .map((item) => ({ kind: "guide", item })),
     ...data.buildings.filter((b) => hit(b.name, b.aliases)).map((item) => ({ kind: "building", item })),
     ...data.offices.filter((o) => hit(o.name, o.fullName ?? "", o.aliases ?? [], o.category, o.services))
       .map((item) => ({ kind: "office", item })),
