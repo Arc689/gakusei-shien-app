@@ -1,7 +1,7 @@
 // ホーム画面（今日の授業と出席の記録、持ち物、次の予定、締切が近い課題）
-import { DAY_NAMES, PERIODS, TERMS } from "../constants.js";
+import { DAY_NAMES, PERIODS, TERMS, ASSIGNMENT_KINDS, DEFAULT_ASSIGNMENT_KIND } from "../constants.js";
 import { state, coursesOfDay } from "../state.js";
-import { dueGroup, compareDue } from "../due.js";
+import { dueGroup, compareDue, dueText } from "../due.js";
 import { createAssignmentItem } from "./assignments.js";
 import { createItemsSection, createCourseItems } from "./home-items.js";
 import { createAttendanceButtons } from "./home-attendance.js";
@@ -12,6 +12,9 @@ import { campusHref } from "./campus-parts.js";
 
 // ホームに出す課題のグループ（期限切れ・今日・明日）
 const HOME_DUE_GROUPS = ["overdue", "today", "tomorrow"];
+
+// 授業のカードに出す締切の数（それより多いときは「ほか○件」）
+const COURSE_DUE_MAX = 3;
 
 // ホーム画面を container の中に表示する
 export function renderHome(container) {
@@ -142,7 +145,7 @@ function createAssignmentsSection(now, onChange) {
 }
 
 // 授業1つ分のカードを作る
-//   1行目：時限と時間（左）・教室（右）、2行目：科目名、その下：持ち物（チェックつき）・出席の記録のボタン
+//   1行目：時限と時間（左）・教室（右）、2行目：科目名、その下：持ち物（チェックつき）・出席の記録のボタン・この授業の締切
 function createItem(course, today, onChange) {
   const item = document.createElement("li");
   item.className = "today-item";
@@ -173,7 +176,52 @@ function createItem(course, today, onChange) {
   const items = createCourseItems(course, today); // 持ち物がなければ出さない
   if (items) item.append(items);
   item.append(createAttendanceButtons(course, onChange));
+  const deadlines = createCourseDeadlines(course, today); // まだ終わっていない締切がなければ出さない
+  if (deadlines) item.append(deadlines);
   return item;
+}
+
+// 授業のカードの中に出す、その授業の締切（まだ終わっていないもの。締切が早い順に COURSE_DUE_MAX 件まで）
+//   締切の画面で、この学期の同じ科目名の科目を選んだもの（週2回の授業なら、どちらのコマのカードにも出す）
+//   押すと締切のタブへ。なければ null を返す
+function createCourseDeadlines(course, now) {
+  const termPrefix = `${state.settings.currentTerm}/`;
+  const entries = Object.values(state.assignments)
+    .filter((a) => !a.done && a.courseRef?.startsWith(termPrefix) && a.courseName === course.name)
+    .sort(compareDue);
+  if (entries.length === 0) return null;
+
+  const box = document.createElement("a");
+  box.className = "course-due";
+  box.href = "#assignments";
+  box.setAttribute("aria-label", `「${course.name}」の締切 ${entries.length}件。締切の画面を開く`);
+  const list = document.createElement("ul");
+  for (const a of entries.slice(0, COURSE_DUE_MAX)) {
+    const group = dueGroup(a, now);
+    const li = document.createElement("li");
+    li.className = `course-due-item due-${group}`;
+    // 種類の印は、締切の画面と同じ色の部品（kind-badge）を使う
+    const k = ASSIGNMENT_KINDS.find((x) => x.id === (a.kind ?? DEFAULT_ASSIGNMENT_KIND)) ?? ASSIGNMENT_KINDS[0];
+    const kind = document.createElement("span");
+    kind.className = `kind-badge kind-${k.id}`;
+    kind.textContent = k.short;
+    const title = document.createElement("span");
+    title.className = "course-due-title";
+    title.textContent = a.title;
+    const when = document.createElement("span");
+    when.className = "course-due-when";
+    when.textContent = group === "overdue" ? `${dueText(a)}（期限切れ）` : dueText(a);
+    li.append(kind, title, when);
+    list.append(li);
+  }
+  box.append(list);
+  if (entries.length > COURSE_DUE_MAX) {
+    const more = document.createElement("p");
+    more.className = "course-due-more";
+    more.textContent = `ほか${entries.length - COURSE_DUE_MAX}件`;
+    box.append(more);
+  }
+  return box;
 }
 
 // 教室名が「キャンパス」のデータにある教室なら、その教室のページへのリンクにする

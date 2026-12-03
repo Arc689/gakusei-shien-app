@@ -1388,6 +1388,63 @@ ul.home-card {
   font-weight: bold;
 }
 
+/* 授業のカードの中の、その授業の締切（押すと締切のタブへ） */
+.course-due {
+  display: block;
+  margin-top: 8px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: #f1f5f9;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.course-due ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.course-due-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  padding: 4px 0;
+  font-size: 14px;
+}
+
+.course-due-title {
+  flex: 1;
+  min-width: 8em;
+  font-weight: bold;
+}
+
+.course-due-when {
+  color: var(--text-sub);
+  font-size: 13px;
+}
+
+/* 今日・明日が締切のものは目立たせ、期限切れは赤 */
+.course-due-item.due-today .course-due-when,
+.course-due-item.due-tomorrow .course-due-when {
+  color: #b45309;
+  font-weight: bold;
+}
+
+.course-due-item.due-overdue .course-due-when {
+  color: #b91c1c; /* --danger より少し濃い赤（灰色の背景の上でも読みやすく） */
+  font-weight: bold;
+}
+
+.course-due-more {
+  margin: 2px 0 0;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: bold;
+  text-align: right;
+}
+
 /* ===== 時間割 ===== */
 
 /* 学期の選択欄 */
