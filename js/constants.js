@@ -103,6 +103,10 @@ export const ATTENDANCE_STATUSES = [
 // 欠席の上限（科目ごとに自分で入れる回数）の最大。firestore.rules と合わせている
 export const MAX_ABSENCE_LIMIT = 99;
 
+// 新しく科目を足すとき、欠席の上限に最初から入れておく回数（自分で変えられる。すでにある科目は変えない）
+//   チームで決めた目安。本当の上限は授業ごとにちがうので、シラバスや先生の説明を見て直してもらう
+export const DEFAULT_ABSENCE_LIMIT = 4;
+
 // ===== プロフィール（最初のログインで入れてもらう） =====
 
 // 学部・学科（設定の department に、学科の id を保存する）

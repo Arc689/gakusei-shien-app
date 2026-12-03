@@ -1,5 +1,5 @@
 // 科目の登録・編集ダイアログ（画面の上に重ねて出す小窓）
-import { PERIODS, DAY_NAMES, MAX_LENGTH, MAX_ABSENCE_LIMIT } from "../constants.js";
+import { PERIODS, DAY_NAMES, MAX_LENGTH, MAX_ABSENCE_LIMIT, DEFAULT_ABSENCE_LIMIT } from "../constants.js";
 import { saveCourse, deleteCourse, dataErrorMessage } from "../db.js";
 import { state, courseId, findCourse, visibleDays, visiblePeriods, normalizeItems } from "../state.js";
 import {
@@ -40,7 +40,7 @@ export function openCourseDialog(day, period, onChange) {
   // 持ち物（1行に1つ）。ホームの「今日の持ち物」に出る
   const itemsInput = createTextArea(course?.items, MAX_LENGTH.items);
   itemsInput.placeholder = "1行に1つ（例）\n運動靴\nタオル";
-  // 欠席の上限（自分で入れる回数。空なら入れていない）
+  // 欠席の上限（自分で入れる回数。空なら入れていない）。新しく足すときは、最初から目安の回数を入れておく
   const limitInput = document.createElement("input");
   limitInput.type = "number";
   limitInput.inputMode = "numeric";
@@ -48,7 +48,7 @@ export function openCourseDialog(day, period, onChange) {
   limitInput.max = String(MAX_ABSENCE_LIMIT);
   limitInput.step = "1";
   limitInput.placeholder = "例：4（空なら出さない）";
-  limitInput.value = course?.absenceLimit ?? "";
+  limitInput.value = isEdit ? (course.absenceLimit ?? "") : String(DEFAULT_ABSENCE_LIMIT);
   // 出席の記録の欄（編集のときだけ）
   const attendanceEditor = isEdit ? createAttendanceEditor(course, limitInput) : null;
 
@@ -120,7 +120,7 @@ export function openCourseDialog(day, period, onChange) {
     roomLinkArea,
     createField("先生名", teacherInput),
     createField("持ち物（1行に1つ。同じ科目名のコマにもまとめて入ります）", itemsInput),
-    createField("欠席の上限（回）。シラバスや先生の説明を見て、自分で入れます", limitInput),
+    createField(`欠席の上限（回）。新しい科目は${DEFAULT_ABSENCE_LIMIT}回から。シラバスや先生の説明を見て、ちがえば直します`, limitInput),
     ...(attendanceEditor ? [attendanceEditor.element] : []),
     createField("メモ", memoInput),
     error,
