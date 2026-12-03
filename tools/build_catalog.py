@@ -296,13 +296,14 @@ def main():
         if k is None or k not in reasons:
             alias_problems.append(f"{pair['code']}：シラバスにないか、もうつながっている")
             continue
-        used = set(match.values())
+        # 時間割の1行に、いくつかのクラスがまとめて書いてあることがある（例：教養演習II の「(ス1)~(ス4)」）ので、
+        # ほかのシラバスとつながっている行にもつないでよい
         found = [i for i, t in enumerate(tt_courses)
-                 if i not in used and t["name"] == pair["name"] and same_class(t["class"], pair.get("class", ""))
+                 if t["name"] == pair["name"] and same_class(t["class"], pair.get("class", ""))
                  and slot_set(syl_courses[k]) & slot_set(t)]
         if len(found) != 1:
-            alias_problems.append(f"{pair['code']}：時間割の「{pair['name']}」（{pair.get('class') or 'クラスなし'}）が"
-                                  f"{len(found)}件（コマが同じで、まだつながっていないもの）")
+            alias_problems.append(f"{pair['code']}：時間割の「{pair['name']}」（{pair.get('class') or 'クラスなし'}）で"
+                                  f"コマが同じものが{len(found)}件")
             continue
         match[k] = found[0]
         del reasons[k]
