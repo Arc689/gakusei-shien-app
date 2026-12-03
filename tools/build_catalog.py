@@ -17,13 +17,23 @@
 #   1. 科目名が同じで、先生が1人以上同じ（空白は無視）で、曜日・時限が1つ以上同じ
 #      （候補が2件以上なら、クラスでしぼる）
 #   2. 1 で決まらなければ、科目名とクラスが同じ（クラスはかっこと空白を無視して比べる）
-#   どちらも、候補がちょうど1件のときだけつなぐ（2件以上なら、つながずに別々の科目のままにする）
+#   3. 1・2 でつながらなかったものは、先生が1人以上同じで、曜日・時限が1つ以上同じで、
+#      名前が「書き方のちがいだけ」のときにつなぐ（ゆるい比べ方。下の loose_name_match）
+#        ・空白・かっこ・「・」・全角／半角のちがいは無視する（例：テーピングマッサージ ＝ テーピング・マッサージ）
+#        ・シラバスの名前 ＝ 時間割の名前＋クラス（例：プログラミング基礎 (A) ＝ プログラミング基礎＋A）
+#        ・シラバスの名前＋クラス ＝ 時間割の名前（例：病態生理学＋含:病理学 ＝ 病態生理学(含:病理学)）
+#        ・シラバスのクラスの欄 ＝ 時間割の名前（例：人間発達論〔クラス：生涯発達論〕＝ 生涯発達論）
+#   4. それでもつながらない組は、人が確かめて対応表（--aliases、例：data/src/catalog-aliases.json）に書いたものだけつなぐ
+#      （ゼミの「専門演習IV」と「専門演習V」のように、先生とコマが同じでも別の授業があるので、自動ではつながない）
+#   どれも、候補がちょうど1件のときだけつなぐ（2件以上なら、つながずに別々の科目のままにする）
+#   つながらなかった組のうち、先生とコマが同じものは「確かめてほしい組」として最後に出す（対応表に書くかを人が決める）
 import argparse
 import datetime
 import json
 import os
 import re
 import sys
+import unicodedata
 
 SEMESTER_LABELS = {"s1": "前期", "s2": "後期"}
 
@@ -49,6 +59,31 @@ def same_class(a, b):
 
 def slot_set(course):
     return {(s["day"], s["period"]) for s in course["slots"]}
+
+
+def loose(text):
+    # ゆるく比べるための形：全角／半角をそろえ（NFKC）、空白・かっこ・「・」を除く
+    text = unicodedata.normalize("NFKC", text)
+    return re.sub(r"[\s()\[\]・･]", "", text)
+
+
+def same_teacher_slot(syl, tt):
+    # 先生が1人以上同じで、曜日・時限が1つ以上同じか
+    teachers = {no_space(x) for x in syl["teachers"]}
+    return bool(teachers & {no_space(x) for x in tt["teachers"]}) and bool(slot_set(syl) & slot_set(tt))
+
+
+def loose_name_match(syl, tt):
+    # 名前が「書き方のちがいだけ」か（上の説明の 3）
+    s_name, s_class = loose(syl["name"]), loose(syl["class"])
+    t_name, t_class = loose(tt["name"]), loose(tt["class"])
+    if s_name == t_name and (s_class == t_class or not s_class or not t_class):
+        return True
+    if t_class and s_name == t_name + t_class:
+        return True
+    if s_class and not t_class and t_name == s_name + s_class:
+        return True
+    return bool(s_class) and s_class == t_name and not t_class
 
 
 def find_match(syl, timetable):
@@ -131,7 +166,15 @@ def catalog_entry(syl=None, tt=None):
         # 対象の学科・学年（例：["文化2", "観光2"]。「文化2」は国際文化学科の2年以上が取れる）。
         # 時間割にしかない情報なので、シラバスだけの科目は []
         "targets": clean_targets(tt["targets"]) if tt else [],
+        # 時間割での名前（シラバスと書き方がちがうときだけ。例：「プログラミング基礎（A）」）。
+        # アプリは「授業を探す」のキーワードと、登録済みの科目を探すときに使う
+        **({"ttName": tt_name(tt)} if syl is not None and tt is not None and tt_name(tt) != tt_name(syl) else {}),
     }
+
+
+def tt_name(course):
+    # アプリの科目名の形（「名前（クラス）」。js/views/form-parts.js の courseNameText と同じ）
+    return f"{course['name']}（{course['class']}）" if course["class"] else course["name"]
 
 
 # メールアドレスの形（例：xxx@meio-u.ac.jp）。「@1,000円」のような書き方は当てはまらない
@@ -182,6 +225,7 @@ def main():
     parser.add_argument("--no-sections", action="store_true", help="本文を入れない")
     parser.add_argument("--with-email", action="store_true", help="先生のメールアドレスを入れる")
     parser.add_argument("--with-graduate", action="store_true", help="大学院の科目も入れる")
+    parser.add_argument("--aliases", help="人が確かめた、名前のちがう組の対応表（例：data/src/catalog-aliases.json）")
     args = parser.parse_args()
 
     syllabus = load(args.syllabus)
@@ -198,19 +242,54 @@ def main():
     skipped_graduate = len(syllabus["courses"]) - len(syl_courses)
 
     # --- 照らし合わせ ---
-    entries = []
-    used_tt = set()      # シラバスとつながった時間割の科目の番号
+    match = {}           # シラバスの科目の番号 → 時間割の科目の番号
     counts = {}          # 決まった方法・決まらなかった理由ごとの件数
-    unmatched = []       # つながらなかったシラバスの科目（報告用）
-    for syl in syl_courses:
+    reasons = {}         # つながらなかったシラバスの科目の番号 → 理由
+    # 1・2：科目名が同じもの
+    for k, syl in enumerate(syl_courses):
         index, reason = find_match(syl, tt_courses)
-        counts[reason] = counts.get(reason, 0) + 1
         if index is None:
-            entries.append(catalog_entry(syl=syl))
-            unmatched.append((syl, reason))
+            reasons[k] = reason
         else:
-            entries.append(catalog_entry(syl=syl, tt=tt_courses[index]))
-            used_tt.add(index)
+            match[k] = index
+            counts[reason] = counts.get(reason, 0) + 1
+    # 3：名前が書き方のちがいだけのもの（まだつながっていない時間割の科目から探す）
+    for k in sorted(reasons):
+        used = set(match.values())
+        found = [i for i, t in enumerate(tt_courses)
+                 if i not in used and same_teacher_slot(syl_courses[k], t) and loose_name_match(syl_courses[k], t)]
+        if len(found) == 1:
+            match[k] = found[0]
+            del reasons[k]
+            counts["名前の書き方のちがい＋先生＋コマ"] = counts.get("名前の書き方のちがい＋先生＋コマ", 0) + 1
+    # 4：人が確かめた対応表
+    aliases = load(args.aliases)["pairs"] if args.aliases else []
+    by_code = {s["code"]: k for k, s in enumerate(syl_courses)}
+    alias_problems = []
+    for pair in aliases:
+        k = by_code.get(pair["code"])
+        if k is None or k not in reasons:
+            alias_problems.append(f"{pair['code']}：シラバスにないか、もうつながっている")
+            continue
+        used = set(match.values())
+        found = [i for i, t in enumerate(tt_courses)
+                 if i not in used and t["name"] == pair["name"] and same_class(t["class"], pair.get("class", ""))
+                 and slot_set(syl_courses[k]) & slot_set(t)]
+        if len(found) != 1:
+            alias_problems.append(f"{pair['code']}：時間割の「{pair['name']}」（{pair.get('class') or 'クラスなし'}）が"
+                                  f"{len(found)}件（コマが同じで、まだつながっていないもの）")
+            continue
+        match[k] = found[0]
+        del reasons[k]
+        counts["対応表"] = counts.get("対応表", 0) + 1
+    for reason in reasons.values():
+        counts[reason] = counts.get(reason, 0) + 1
+
+    entries = []
+    used_tt = set(match.values())  # シラバスとつながった時間割の科目の番号
+    unmatched = [(syl_courses[k], reasons[k]) for k in sorted(reasons)]  # つながらなかったシラバスの科目（報告用）
+    for k, syl in enumerate(syl_courses):
+        entries.append(catalog_entry(syl=syl, tt=tt_courses[match[k]]) if k in match else catalog_entry(syl=syl))
 
     # シラバスとつながらなかった時間割の科目も、「授業を探す」に出す
     tt_only = [t for i, t in enumerate(tt_courses) if i not in used_tt]
@@ -263,6 +342,18 @@ def main():
     for syl, reason in unmatched:
         if reason != "時間割に同じ科目名がない":
             print(f"  - {syl['code']} {syl['name']}（{syl['class'] or 'クラスなし'}）／{'、'.join(syl['teachers'])}：{reason}")
+    for p in alias_problems:
+        print(f"！ 対応表：{p}")
+    # 確かめてほしい組：つながらなかったシラバスの科目と、先生・コマが同じで、つながっていない時間割の科目
+    print("確かめてほしい組（先生とコマが同じで、名前がちがう。同じ授業なら対応表に書く）：")
+    n = 0
+    for syl, _ in unmatched:
+        for t in tt_only:
+            if same_teacher_slot(syl, t):
+                n += 1
+                print(f"  - {syl['code']} {tt_name(syl)} ⇔ 時間割「{t['name']}」（{t['class'] or 'クラスなし'}）"
+                      f"／{'、'.join(syl['teachers'])}")
+    print(f"  {n}組")
 
 
 if __name__ == "__main__":
