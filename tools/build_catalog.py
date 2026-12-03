@@ -17,7 +17,8 @@
 #   1. 科目名が同じで、先生が1人以上同じ（空白は無視）で、曜日・時限が1つ以上同じ
 #      （候補が2件以上なら、クラスでしぼる）
 #   2. 1 で決まらなければ、科目名とクラスが同じ（クラスはかっこと空白を無視して比べる）
-#   3. 1・2 でつながらなかったものは、先生が1人以上同じで、曜日・時限が1つ以上同じで、
+#   3. 1・2 でつながらなかったものは、先生が1人以上同じで（先生の書き方のちがいは無視。時間割の先生が
+#      「○○学科教員」「未定」なら問わない。下の same_teacher_slot）、曜日・時限が1つ以上同じで、
 #      名前が「書き方のちがいだけ」のときにつなぐ（ゆるい比べ方。下の loose_name_match）
 #        ・空白・かっこ・「・」・全角／半角のちがいは無視する（例：テーピングマッサージ ＝ テーピング・マッサージ）
 #        ・シラバスの名前 ＝ 時間割の名前＋クラス（例：プログラミング基礎 (A) ＝ プログラミング基礎＋A）
@@ -67,10 +68,31 @@ def loose(text):
     return re.sub(r"[\s()\[\]・･]", "", text)
 
 
+# 時間割で、先生の名前の代わりに書いてあるもの（例：「健康情報学科教員」「未定」）
+GENERIC_TEACHER = re.compile(r".+学科教員|未定")
+
+
+def teacher_key(name):
+    # 先生の名前をゆるく比べるための形：全角／半角をそろえ、空白と「・」を除く
+    return re.sub(r"[\s・･]", "", unicodedata.normalize("NFKC", name))
+
+
+def is_generic_teacher(tt):
+    # 時間割の先生が「○○学科教員」「未定」だけか
+    return bool(tt["teachers"]) and all(GENERIC_TEACHER.fullmatch(teacher_key(x)) for x in tt["teachers"])
+
+
 def same_teacher_slot(syl, tt):
-    # 先生が1人以上同じで、曜日・時限が1つ以上同じか
-    teachers = {no_space(x) for x in syl["teachers"]}
-    return bool(teachers & {no_space(x) for x in tt["teachers"]}) and bool(slot_set(syl) & slot_set(tt))
+    # 先生が1人以上同じで、曜日・時限が1つ以上同じか（ゆるい比べ方。3 の段階と報告で使う）
+    #   ・空白と「・」は無視する（「シンティア ウィッカー」＝「シンティア・ウィッカー」）
+    #   ・時間割の先生の欄に、シラバスの先生の名前が含まれていれば同じ（「嘉納英明・山城千秋」に「山城 千秋」）
+    #   ・時間割の先生が「○○学科教員」「未定」なら、先生は問わない（コマだけで比べる）
+    if not slot_set(syl) & slot_set(tt):
+        return False
+    if is_generic_teacher(tt):
+        return True
+    tt_all = "、".join(teacher_key(x) for x in tt["teachers"])
+    return any(teacher_key(x) and teacher_key(x) in tt_all for x in syl["teachers"])
 
 
 def loose_name_match(syl, tt):
@@ -253,15 +275,18 @@ def main():
         else:
             match[k] = index
             counts[reason] = counts.get(reason, 0) + 1
-    # 3：名前が書き方のちがいだけのもの（まだつながっていない時間割の科目から探す）
+    # 3：名前が書き方のちがいだけのもの
+    #   時間割の1行に、いくつかの授業がまとめて書いてあることがある（例：健康情報専門演習II の9つのゼミが
+    #   「健康情報学科教員」の1行）ので、1・2 と同じく、1つの時間割の科目に2つ以上のシラバスをつないでもよい
     for k in sorted(reasons):
-        used = set(match.values())
         found = [i for i, t in enumerate(tt_courses)
-                 if i not in used and same_teacher_slot(syl_courses[k], t) and loose_name_match(syl_courses[k], t)]
+                 if same_teacher_slot(syl_courses[k], t) and loose_name_match(syl_courses[k], t)]
         if len(found) == 1:
             match[k] = found[0]
             del reasons[k]
-            counts["名前の書き方のちがい＋先生＋コマ"] = counts.get("名前の書き方のちがい＋先生＋コマ", 0) + 1
+            how = ("名前の書き方のちがい＋コマ（時間割の先生が「○○学科教員」など）" if is_generic_teacher(tt_courses[found[0]])
+                   else "名前の書き方のちがい＋先生＋コマ")
+            counts[how] = counts.get(how, 0) + 1
     # 4：人が確かめた対応表
     aliases = load(args.aliases)["pairs"] if args.aliases else []
     by_code = {s["code"]: k for k, s in enumerate(syl_courses)}
