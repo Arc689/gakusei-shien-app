@@ -9,6 +9,7 @@ import { state, DEFAULT_SETTINGS, hasProfile } from "./state.js";
 import { dateKey } from "./due.js";
 import { setupPwa } from "./pwa.js";
 import { setupDialogSize } from "./dialog-size.js";
+import { setupDialogClose } from "./dialog-close.js";
 import { renderLogin } from "./views/login.js";
 import { renderProfileSetup } from "./views/profile-setup.js";
 import { renderHome } from "./views/home.js";
@@ -204,6 +205,9 @@ setupPwa();
 
 // 小窓の大きさを変えられるようにする（右上のボタンで画面いっぱい、パソコンでは右下の角で自由に）
 setupDialogSize();
+
+// 小窓の外側（暗い部分）を押しても閉じられるようにする（入力した内容があれば、閉じる前に聞く）
+setupDialogClose();
 
 // 「キャンパス」のタブは、出してよいとき（公開の設定が true か、自分の PC で開いているとき）だけ表示する
 document.querySelector('.tab[data-view="campus"]').hidden = !campusEnabled();
