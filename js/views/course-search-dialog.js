@@ -97,8 +97,9 @@ export function openCourseSearch(target, onSelect) {
     const shown = candidates.filter(({ course, slot }) => {
       if (gradeCheck.checked && !isForMe(course)) return false;
       if (syllabusCheck.checked && !course.code) return false;
-      // キーワード：全部の言葉が、科目名・クラス・先生・教室・授業コード・対象のどこかに入っているか
-      const text = [course.name, course.class, ...course.teachers, ...slot.rooms, course.code, ...(course.targets ?? [])]
+      // キーワード：全部の言葉が、科目名・クラス・時間割での名前・先生・教室・授業コード・対象のどこかに入っているか
+      // 時間割での名前（ttName。シラバスと書き方がちがう授業だけ）でも見つかるようにする
+      const text = [course.name, course.class, course.ttName ?? "", ...course.teachers, ...slot.rooms, course.code, ...(course.targets ?? [])]
         .join(" ").toLowerCase();
       return words.every((w) => text.includes(w));
     });

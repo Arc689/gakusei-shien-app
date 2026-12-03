@@ -312,14 +312,17 @@ async function saveOtherSlots(input, slots) {
 // ===== 教室の候補（教室がいくつもある授業で、自分の教室を選ぶ） =====
 
 // 教室の候補のボタンを area に出す。押すと、その教室だけを教室の欄に入れる
-//   rooms：大学の時間割にある、そのコマの教室の一覧。2つ未満なら何も出さない
+//   rooms：大学の時間割にある、そのコマの教室の一覧。2つ以上なら出す。1つなら、教室の欄が空のときだけ出す
 function showRoomChoices(area, rooms, roomInput) {
   area.replaceChildren();
   area.className = "room-choices";
-  if (!rooms || rooms.length < 2) return;
+  // 教室が1つだけなら、教室の欄が空のときだけ出す（前に教室が入らないまま登録した科目に、入れ直せるように）
+  if (!rooms || rooms.length === 0 || (rooms.length === 1 && roomInput.value.trim() !== "")) return;
   const note = document.createElement("p");
   note.className = "room-choices-note";
-  note.textContent = `大学の時間割には、教室が${rooms.length}つ書いてあります。どれが自分の教室か、シラバスや先生の説明で確かめて押してください。`;
+  note.textContent = rooms.length === 1
+    ? "大学の時間割には、次の教室が書いてあります。押すと教室の欄に入ります。"
+    : `大学の時間割には、教室が${rooms.length}つ書いてあります。どれが自分の教室か、シラバスや先生の説明で確かめて押してください。`;
   const list = document.createElement("div");
   list.className = "room-choices-list";
   list.setAttribute("role", "group");
@@ -346,13 +349,16 @@ function showRoomChoices(area, rooms, roomInput) {
 
 // 登録してある科目と同じ授業を大学のデータから探し、そのコマの教室の一覧を返す（見つからなければ []）
 //   授業コードがあれば授業コードで、なければ科目名（「授業を探す」で入る形）で探す
+//   科目名は、時間割での名前（ttName。シラバスと書き方がちがう授業だけにある）とも比べる
+//   （前に、時間割にしかなかった形の名前で登録した科目のため）
 async function findCatalogRooms(course, day, period) {
   const catalog = await loadCatalog(currentSemester());
   if (!catalog) return [];
   const slotOf = (c) => c.slots.find((s) => s.day === day && s.period === period);
   const found = course.syllabusId
     ? catalog.courses.find((c) => c.code === course.syllabusId && slotOf(c))
-    : catalog.courses.find((c) => !c.intensive && courseNameText(c) === course.name && slotOf(c));
+    : catalog.courses.find((c) => !c.intensive && slotOf(c)
+      && (courseNameText(c) === course.name || c.ttName?.slice(0, MAX_LENGTH.name) === course.name));
   return found ? slotOf(found).rooms : [];
 }
 
