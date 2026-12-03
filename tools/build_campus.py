@@ -13,6 +13,7 @@
 # 決まり：
 #   ・窓口ID（例：W01）は、アプリの中では小文字（w01）にする。こんなときは のリンクもこの id を使う
 #   ・メモに「【アプリに出さない】」とある行は入れない
+#   ・メモに「【休み・注意】文」とあれば、その文を「休み・注意」にする（自動で作る文の代わり。文はメモの終わりまで）
 #   ・CSV にない窓口（id が w で始まらないもの。例：大学の代表電話 main-office）は、そのまま残す
 #   ・出どころと確かめた日の両方があれば「確かめた」（verified）にする。なければ「確認中」
 #   ・建物は、場所の文字に建物の名前が入っていれば、その建物にする（2つ以上入っていたら決めない）
@@ -25,6 +26,7 @@ import sys
 
 CAMPUS_FILE = "data/campus.json"
 HIDE_MARK = "【アプリに出さない】"
+NOTE_MARK = "【休み・注意】"
 NOT_LISTED = "公式記載なし"
 
 # CSV の見出し → 使う名前（見出しに「（」以降の説明が付いていても、前の部分で見分ける）
@@ -104,7 +106,12 @@ def to_office(row, buildings):
         closed = "電話・受付時間は公式サイトに記載がありません" if not phone else "受付時間は公式サイトに記載がありません"
     elif not phone:
         closed = "電話は公式サイトに記載がありません"
-    url = next(iter(re.findall(r"https?://\S+", row["memo"] + " " + row["source"])), "")
+    # メモに「【休み・注意】」があれば、その後ろの文を使う（例：問い合わせの方法）
+    memo = row["memo"]
+    if NOTE_MARK in memo:
+        memo, note = memo.split(NOTE_MARK, 1)
+        closed = note.strip()
+    url = next(iter(re.findall(r"https?://\S+", memo + " " + row["source"])), "")
     # 表示する名前：ふだんは略称・通称（例：学生課）。略称が英字だけ（例：LLC）のときは、
     # 正式名称から英語のかっこを除いたもの（例：言語学習センター）にし、略称は探す欄で引けるようにする
     short = row["name"]
