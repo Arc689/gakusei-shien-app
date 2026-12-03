@@ -122,7 +122,16 @@ def find_match(syl, timetable):
         and slot_set(syl) & slot_set(timetable[i])
     ]
     if len(by_teacher_slot) == 1:
-        return by_teacher_slot[0], "科目名＋先生＋コマ"
+        # クラスがちがい、科目名・クラス・コマまで同じ行がほかに1件あれば、そちらにする
+        # （例：教養演習II（国文5）。先生の1人〔小番 達〕が国文1 の先生でもあり、もう1人の書き方が
+        #   シラバス「金 孝珍」と時間割「キム・ヒョジン」でちがうため、国文1 の行とつながってしまう）
+        i = by_teacher_slot[0]
+        if not same_class(timetable[i]["class"], syl["class"]):
+            exact = [j for j in same_name if same_class(timetable[j]["class"], syl["class"])
+                     and slot_set(syl) & slot_set(timetable[j])]
+            if len(exact) == 1:
+                return exact[0], "科目名＋クラス＋コマ"
+        return i, "科目名＋先生＋コマ"
     if len(by_teacher_slot) > 1:
         # 候補が2件以上なら、クラスでしぼる（同じ先生・同じコマで、クラスだけちがう授業があるため）
         narrowed = [i for i in by_teacher_slot if same_class(timetable[i]["class"], syl["class"])]
