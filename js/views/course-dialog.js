@@ -1,7 +1,8 @@
 // 科目の登録・編集ダイアログ（画面の上に重ねて出す小窓）
 import { PERIODS, DAY_NAMES, MAX_LENGTH, MAX_ABSENCE_LIMIT, DEFAULT_ABSENCE_LIMIT } from "../constants.js";
 import { saveCourse, deleteCourse, dataErrorMessage } from "../db.js";
-import { state, courseId, findCourse, visibleDays, visiblePeriods, normalizeItems } from "../state.js";
+import { state, courseId, findCourse, visibleDays, visiblePeriods, normalizeItems, currentSemester } from "../state.js";
+import { loadCatalog } from "../catalog.js";
 import {
   createField, createTextInput, createTextArea, createButton,
   courseNameText, teachersText, roomsText,
@@ -82,9 +83,22 @@ export function openCourseDialog(day, period, onChange) {
       nameInput.value = courseNameText(found);
       teacherInput.value = teachersText(found.teachers);
       roomInput.value = roomsText(slot.rooms);
+      showRoomChoices(roomChoiceArea, slot.rooms, roomInput);
       error.textContent = "";
     });
   });
+
+  // 教室が2つ以上ある授業（大学の時間割に、教室がいくつも書いてある授業）は、
+  // 教室の欄の下に候補のボタンを出し、自分の教室を選んでもらう
+  const roomChoiceArea = document.createElement("div");
+  if (isEdit) {
+    // 登録してある科目は、大学のデータから同じ授業を探して、候補を出す（見つからなければ出さない）
+    findCatalogRooms(course, day, period)
+      .then((rooms) => showRoomChoices(roomChoiceArea, rooms, roomInput))
+      .catch(() => {
+        // 読み込めなければ、候補を出さないだけ
+      });
+  }
 
   // 授業コードがある科目を編集するときは「シラバスを見る」ボタンを出す
   const syllabusButton = createButton("📄 シラバスを見る", "btn btn-outline btn-search");
@@ -117,6 +131,7 @@ export function openCourseDialog(day, period, onChange) {
     createField("科目名（必須）", nameInput),
     dayPeriodRow,
     createField("教室", roomInput),
+    roomChoiceArea,
     roomLinkArea,
     createField("先生名", teacherInput),
     createField("持ち物（1行に1つ。同じ科目名のコマにもまとめて入ります）", itemsInput),
@@ -266,6 +281,7 @@ function slotsText(slots) {
 }
 
 // ほかのコマにも登録する。教室はそのコマのものにする
+//   ただし、選んだ教室（候補のボタンで選んだ1部屋）がそのコマの教室にもあれば、同じ教室にする
 // すでに科目が入っているコマには登録せず、最後にまとめて知らせる
 async function saveOtherSlots(input, slots) {
   const skipped = [];
@@ -274,7 +290,7 @@ async function saveOtherSlots(input, slots) {
       ...input,
       day: s.day,
       period: s.period,
-      room: roomsText(s.rooms),
+      room: s.rooms.includes(input.room) ? input.room : roomsText(s.rooms),
       attendance: {}, // 出席の記録はコマごとなので、新しいコマは空から
     };
     try {
@@ -291,6 +307,53 @@ async function saveOtherSlots(input, slots) {
   if (skipped.length > 0) {
     alert(`${slotsText(skipped)} には、すでに科目が登録されているので、登録しませんでした。`);
   }
+}
+
+// ===== 教室の候補（教室がいくつもある授業で、自分の教室を選ぶ） =====
+
+// 教室の候補のボタンを area に出す。押すと、その教室だけを教室の欄に入れる
+//   rooms：大学の時間割にある、そのコマの教室の一覧。2つ未満なら何も出さない
+function showRoomChoices(area, rooms, roomInput) {
+  area.replaceChildren();
+  area.className = "room-choices";
+  if (!rooms || rooms.length < 2) return;
+  const note = document.createElement("p");
+  note.className = "room-choices-note";
+  note.textContent = `大学の時間割には、教室が${rooms.length}つ書いてあります。どれが自分の教室か、シラバスや先生の説明で確かめて押してください。`;
+  const list = document.createElement("div");
+  list.className = "room-choices-list";
+  list.setAttribute("role", "group");
+  list.setAttribute("aria-label", "教室の候補");
+  const buttons = rooms.map((room) => {
+    const button = createButton(room, "btn-small");
+    button.addEventListener("click", () => {
+      roomInput.value = room.slice(0, MAX_LENGTH.room);
+      // 入力欄を変えたことを知らせる（小窓を閉じる前に「閉じますか？」と聞くため。js/dialog-close.js）
+      roomInput.dispatchEvent(new Event("input", { bubbles: true }));
+      update();
+    });
+    return button;
+  });
+  // 今の教室の欄と同じ候補は、押してある見た目にする
+  const update = () => {
+    buttons.forEach((b, i) => b.setAttribute("aria-pressed", String(roomInput.value === rooms[i])));
+  };
+  roomInput.addEventListener("input", update);
+  update();
+  list.append(...buttons);
+  area.append(note, list);
+}
+
+// 登録してある科目と同じ授業を大学のデータから探し、そのコマの教室の一覧を返す（見つからなければ []）
+//   授業コードがあれば授業コードで、なければ科目名（「授業を探す」で入る形）で探す
+async function findCatalogRooms(course, day, period) {
+  const catalog = await loadCatalog(currentSemester());
+  if (!catalog) return [];
+  const slotOf = (c) => c.slots.find((s) => s.day === day && s.period === period);
+  const found = course.syllabusId
+    ? catalog.courses.find((c) => c.code === course.syllabusId && slotOf(c))
+    : catalog.courses.find((c) => !c.intensive && courseNameText(c) === course.name && slotOf(c));
+  return found ? slotOf(found).rooms : [];
 }
 
 // ===== 部品を作る関数 =====

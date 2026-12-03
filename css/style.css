@@ -1850,6 +1850,38 @@ ul.home-card {
   margin: -4px 0 12px;
 }
 
+/* 教室の候補（教室がいくつもある授業で、自分の教室を選ぶボタン） */
+.room-choices:empty {
+  display: none;
+}
+
+.room-choices {
+  margin: -4px 0 12px;
+}
+
+.room-choices-note {
+  margin: 0 0 6px;
+  color: var(--text-sub);
+  font-size: 13px;
+}
+
+.room-choices-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.room-choices-list .btn-small {
+  min-height: 40px;
+  text-align: left;
+}
+
+/* 今の教室の欄と同じ候補 */
+.room-choices-list .btn-small[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+}
+
 /* ===== キャンパス ===== */
 
 /* 仮のデータのときのお知らせ */
